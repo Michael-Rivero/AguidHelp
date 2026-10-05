@@ -113,3 +113,11 @@ AguidHelp/
 - Autenticação e pagamentos são **simulados** para fins de demonstração.
 - A tela "Minha conta · LGPD" oferece **exportação de dados** e **exclusão/anonimização** (RF25).
 - A geolocalização usa a API nativa do navegador, com **fallback manual** caso o usuário negue a permissão.
+## Contexto completo para outras IAs
+
+Para compartilhar o conhecimento do projeto em um único arquivo, envie
+[Documentacao/CONTEXTO_PARA_IA.md](Documentacao/CONTEXTO_PARA_IA.md).
+O documento reúne arquitetura, regras de negócio, dados, rotas, limitações verificadas
+ e um snapshot integral do código e dos arquivos operacionais locais ignorados pelo Git.
+Os arquivos PNG e DOCX devem ser enviados à parte quando necessários.
+O snapshot foi preparado em 05/10/2026 e deve ser atualizado após mudanças no projeto.
