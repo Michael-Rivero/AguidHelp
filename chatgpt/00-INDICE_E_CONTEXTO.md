@@ -61,5 +61,6 @@ Este pacote contém os arquivos salvos e os documentos consolidados. Históricos
 
 ## Áudio do modelo de entrega
 
+- `Fontes/05-Modelo/MODELO_ENTREGA_PI_NOVO_PREENCHIDO_PTBR.wav`: leitura integral com voz brasileira local Piper `pt_BR-faber-medium`, na ordem original, incluindo tabela, capítulos e referências. Duração aproximada: 26 min 47 s.
 - `Fontes/05-Modelo/MODELO_ENTREGA_PI_NOVO_PREENCHIDO.wav`: leitura integral do texto do documento preenchido, na ordem original, incluindo tabela, capítulos e referências. Duração aproximada: 45 min 21 s.
-- A voz local disponível no mecanismo de síntese é Microsoft Zira Desktop (en-US); o conteúdo falado é o texto integral em português, mas a pronúncia pode apresentar sotaque estrangeiro.
+- O arquivo com sufixo `_PTBR` é a versão recomendada, pois usa pronúncia brasileira. O WAV sem sufixo é a versão anterior com a voz Microsoft Zira Desktop (en-US).
