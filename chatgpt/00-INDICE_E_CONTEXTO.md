@@ -10,6 +10,7 @@ Este diretório reúne os arquivos produzidos, revisados ou usados na consolida�
 4. `Projeto/Documentacao/AGUIDHELP_Estudo_Revisado_Processos_Telas_Requisitos.docx` — processos, telas, imagens e fluxo corrigidos.
 5. `Fontes/05-Modelo/MODELO_ENTREGA_PI_NOVO_PREENCHIDO.docx` — documento acadêmico preenchido.
 6. `Projeto/README.md` — instruções e visão do repositório do aplicativo.
+7. `Projeto/Documentacao/ANALISE_REFERENCIAS_MARYHELP_PX_AGUIDHELP.md` — comparação de negócio, navegação e diretrizes visuais para evoluir uma tela por vez.
 
 ## Conteúdo das pastas
 
@@ -49,6 +50,10 @@ Use a V-01.03 como referência dos nomes e significados de RF01 a RF25. As lista
 ## Estado do produto
 
 O MVP acadêmico apresenta uma aplicação web responsiva e instalável como PWA. Pagamentos, documentos, repasses, mapas e autenticação de produção são demonstrativos ou ainda dependem de integração real. As limitações e pendências estão descritas no documento preenchido e no mapa unificado.
+
+## Referências de negócio e evolução visual
+
+Mary Help e Motorista PX foram analisados como referências externas. O protótipo do Aguid@Help continua sendo a referência visual principal; as referências externas orientam localização, catálogo, unidades, qualificação, oportunidades, checklist, autonomia e repasses. A implementação será revisada uma tela por vez, começando pela Tela 09 — Aguid@Educação.
 
 ## Atualização da Tela 09
 
