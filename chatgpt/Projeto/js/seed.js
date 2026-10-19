@@ -51,7 +51,7 @@ function GROW_SEED() {
       ],
     },
     cursos: [
-      { id: "c1", titulo: "Fundamentos de limpeza profissional", desc: "Produtos, panos, diluições e boas práticas para cada superfície.", nivel: "Básico", aulas: 3, min: 12 },
+      { id: "c1", titulo: "Fundamentos de limpeza profissional", desc: "Produtos, panos, diluições e boas práticas para cada superfície.", nivel: "Básico", aulas: 3, min: 12, video: "assets/educacao-tecnicas-limpeza.mp4", poster: "assets/educacao-video-poster.png", videoDuracao: "00:08" },
       { id: "c2", titulo: "Faxina residencial e comercial na prática", desc: "Rotina de trabalho, checklist e organização do atendimento.", nivel: "Intermediário", aulas: 4, min: 18 },
       { id: "c3", titulo: "Pós-obra: como entregar um padrão impecável", desc: "Técnicas específicas para limpeza pesada e finalização.", nivel: "Avançado", aulas: 5, min: 22 },
       { id: "c4", titulo: "Atendimento, postura e segurança no local", desc: "Como se apresentar, se comunicar e agir com segurança.", nivel: "Básico", aulas: 2, min: 9 },

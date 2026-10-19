@@ -4,3 +4,8 @@ iniciar-servidor.ps1
 *.bat
 *.cmd
 cloudflared.exe
+.edge_tts/
+.gtts/
+.piper/
+.piper_model/
+.video_tools/

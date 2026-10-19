@@ -493,50 +493,75 @@ function viewProfEducacao() {
   const u = usuarioAtual();
   const dados = DB.dados();
   const render = () => {
+    const cursos = dados.config.cursos || [];
     const selados = (u.cursos || []).filter((c) => c.concluido).length;
+    const progressoGeral = cursos.length ? Math.round(cursos.reduce((s, c) => s + ((u.cursos || []).find((x) => x.idCurso === c.id)?.progresso || 0), 0) / cursos.length) : 0;
+    const horas = cursos.reduce((s, c) => s + (Number(c.min) || 0), 0);
+    const nivel = progressoGeral >= 75 ? "Avançado" : progressoGeral >= 40 ? "Intermediário" : "Iniciante";
+    const destaques = cursos.slice(0, 2);
     app.innerHTML = `
-      <h2>🎓 Aguid@Educação</h2>
-      <p class="card-sub" style="margin-bottom:14px">Treinamentos em vídeo para padronizar a qualidade (RF07).</p>
-
-      <div class="card" style="background:linear-gradient(140deg,#7c3aed,#2563eb);color:#fff;border:0">
-        <div class="flex-between">
-          <div><b>Seu progresso de capacitação</b><div style="opacity:.9;font-size:.8rem">${selados} de ${dados.config.cursos.length} cursos concluídos</div></div>
-          <span style="font-size:1.8rem">🏅</span>
-        </div>
-        <div class="barra" style="background:rgba(255,255,255,.25);margin-top:10px"><span style="width:${dados.config.cursos.length ? Math.round((selados / dados.config.cursos.length) * 100) : 0}%;background:#fff"></span></div>
-        ${selados >= 2 ? `<div class="chip" style="background:#fff;color:#7c3aed;margin-top:8px">Selo "Profissional Qualificado Aguid" concedido! 🎖️</div>` : ""}
+      <div class="education-heading">
+        <div><h2>Tela 09 – Aguid@Educação</h2><p>Invista no seu conhecimento e impulsione sua carreira.</p><span>Cursos, trilhas e conteúdos para você se destacar ainda mais.</span></div>
+        <span class="education-heading-icon">🎓</span>
       </div>
-
-      <div class="lista">
-        ${dados.config.cursos.map((c) => {
-          const meu = (u.cursos || []).find((x) => x.idCurso === c.id);
-          const prog = meu ? meu.progresso : 0;
-          return `
-          <div class="item" data-curso="${c.id}">
-            <span class="item-icone">🎬</span>
-            <div class="item-corpo">
-              <div class="item-titulo">${c.titulo} ${prog === 100 ? "✅" : ""}</div>
-              <div class="item-sub">${c.desc}</div>
-              <div class="barra" style="margin-top:8px"><span style="width:${prog}%"></span></div>
-              <div class="item-sub" style="margin-top:4px">${c.nivel} · ${c.aulas} aulas · ${c.min} min · ${prog}% concluído</div>
+      <div class="education-kpis">
+        <div class="education-kpi"><span class="education-kpi-icon">🎓</span><div><small>Cursos concluídos</small><strong>${selados}</strong><a href="#" data-scroll-cursos>Continue assim!</a></div></div>
+        <div class="education-kpi"><span class="education-kpi-icon">📖</span><div><small>Horas de aprendizado</small><strong>${Math.floor(horas / 60)}h ${horas % 60}m</strong><em>Trilha atual</em></div></div>
+        <div class="education-kpi"><span class="education-kpi-icon">🏆</span><div><small>Certificados conquistados</small><strong>${(u.selos || []).length}</strong><a href="#certificados">Ver todos</a></div></div>
+        <div class="education-kpi"><span class="education-kpi-icon">↗</span><div><small>Nível atual</small><strong>${nivel}</strong><em>${Math.max(0, 100 - progressoGeral)} pts para o próximo nível</em><div class="education-mini-progress"><span style="width:${progressoGeral}%"></span></div></div></div>
+      </div>
+      <div class="education-columns">
+        <div class="education-main-column">
+          <section class="education-card" id="cursos">
+            <div class="education-card-head"><div><h3>Cursos em andamento</h3><p>Assista aos vídeos e avance no seu ritmo.</p></div><button class="btn btn-ghost btn-sm" data-ver-cursos>Ver todos</button></div>
+            <div class="education-course-list">
+              ${destaques.map((c) => {
+                const meu = (u.cursos || []).find((x) => x.idCurso === c.id);
+                const prog = meu ? meu.progresso : 0;
+                return `<article class="education-course-row" data-curso="${c.id}">
+                  <div class="education-thumbnail" style="${c.poster ? `background-image:url('${c.poster}')` : ""}"><span>▶</span></div>
+                  <div class="education-course-info"><h4>${c.titulo}</h4><p>${c.desc}</p><div class="education-progress-line"><div class="barra"><span style="width:${prog}%"></span></div><b>${prog}%</b></div></div>
+                  <div class="education-course-meta"><span>◷ ${c.videoDuracao || `${c.min} min`}</span><button class="btn ${prog === 100 ? "btn-contorno" : "btn-pri"} btn-sm">${prog === 100 ? "Rever" : prog > 0 ? "Continuar" : "Iniciar"}</button></div>
+                </article>`;
+              }).join("")}
             </div>
-            <button class="btn ${prog === 100 ? "btn-contorno" : "btn-pri"} btn-sm">${prog === 100 ? "Rever" : prog > 0 ? "Continuar" : "Iniciar"}</button>
-          </div>`;
-        }).join("")}
+          </section>
+          <section class="education-card">
+            <div class="education-card-head"><div><h3>Trilhas de aprendizagem</h3><p>Organize seu próximo passo profissional.</p></div><button class="btn btn-ghost btn-sm">Ver todas as trilhas</button></div>
+            <div class="education-trails">
+              ${[
+                ["⭐", "Trilha Profissional de Limpeza", "Do básico ao avançado: torne-se um especialista.", 70, "8/12 cursos", "blue"],
+                ["◌", "Sustentabilidade na Limpeza", "Práticas sustentáveis e produtos ecológicos.", 40, "3/5 cursos", "green"],
+                ["♙", "Gestão e Carreira", "Desenvolva habilidades de gestão e empreendedorismo.", 20, "1/5 cursos", "purple"],
+              ].map((t) => `<div class="education-trail"><span class="education-trail-icon ${t[5]}">${t[0]}</span><h4>${t[1]}</h4><p>${t[2]}</p><div class="education-progress-line"><div class="barra"><span style="width:${t[3]}%"></span></div><b>${t[3]}%</b></div><small>${t[4]}</small></div>`).join("")}
+            </div>
+          </section>
+          <section class="education-card">
+            <div class="education-card-head"><div><h3>Categorias de cursos</h3></div><button class="btn btn-ghost btn-sm">Ver todas</button></div>
+            <div class="education-categories">${[["♨", "Técnicas", "18 cursos"], ["▣", "Higienização", "10 cursos"], ["♧", "Atendimento", "8 cursos"], ["↗", "Gestão e Negócios", "6 cursos"], ["♢", "Segurança", "7 cursos"], ["◒", "Sustentabilidade", "5 cursos"]].map((c) => `<div><span>${c[0]}</span><b>${c[1]}</b><small>${c[2]}</small></div>`).join("")}</div>
+          </section>
+          <div class="education-tip"><span>ⓘ</span><div><b>Aprendizado que gera oportunidades!</b><p>Profissionais certificados têm mais chances de receber serviços e melhores avaliações.</p></div><button class="btn btn-contorno btn-sm">Ver benefícios →</button></div>
+        </div>
+        <aside class="education-side-column">
+          <section class="education-card" id="certificados"><div class="education-card-head"><h3>Certificados recentes</h3><button class="btn btn-ghost btn-sm">Ver todos</button></div>${(u.selos || []).slice(0, 3).map((s) => `<div class="education-certificate"><span>♢</span><div><b>${s}</b><small>Concluído recentemente</small></div><em>Válido</em></div>`).join("") || `<p class="card-sub">Conclua um curso para desbloquear certificados.</p>`}<a class="education-link" href="#certificados">Ver todos os certificados →</a></section>
+          <section class="education-card"><div class="education-card-head"><h3>Recomendados para você</h3><button class="btn btn-ghost btn-sm">Ver todos</button></div>${cursos.slice(2, 4).map((c) => `<div class="education-recommended" data-curso="${c.id}"><span class="education-recommended-thumb">▶</span><div><b>${c.titulo}</b><small>◷ ${c.min} min</small></div><button class="btn btn-contorno btn-sm">Iniciar curso</button></div>`).join("")}</section>
+          <section class="education-help"><span>◉</span><h3>Precisa de ajuda?</h3><p>Fale com nossa equipe de suporte educacional.</p><button class="btn btn-contorno btn-sm">Falar com o suporte →</button></section>
+        </aside>
       </div>`;
-
-    $$("[data-curso]").forEach((el) => el.onclick = () => abrirCurso(dados.config.cursos.find((x) => x.id === el.dataset.curso), u, render));
+    $$('[data-curso]').forEach((el) => el.onclick = () => abrirCurso(cursos.find((x) => x.id === el.dataset.curso), u, render));
+    $$('[data-ver-cursos], [data-scroll-cursos]').forEach((el) => el.onclick = (e) => { e.preventDefault(); $("#cursos")?.scrollIntoView({ behavior: "smooth" }); });
   };
   render();
 }
 
 function abrirCurso(curso, u, render) {
   const quiz = CURSOS_QUIZ[curso.id] || [];
-  let respondidas = 0;
+  const respondidas = new Set();
+  let videoAssistido = !curso.video;
   abrirModal(`
-    <h3>🎬 ${curso.titulo}</h3>
-    <div class="aviso aviso-info">Apresentação do conteúdo (vídeo hospedado pela plataforma — simulado no MVP).</div>
-    <div class="card" style="background:linear-gradient(140deg,#0f172a,#1e293b);color:#fff;min-height:120px;display:grid;place-items:center;font-size:2.2rem">▶️</div>
+    <div class="education-modal-heading"><div><span class="chip chip-pri">${curso.nivel}</span><h3>${curso.titulo}</h3><p>${curso.desc}</p></div><button class="icon-btn" id="cFechaTopo" aria-label="Fechar">×</button></div>
+    ${curso.video ? `<div class="education-player"><video id="cursoVideo" controls preload="metadata" poster="${curso.poster || ""}"><source src="${curso.video}" type="video/mp4">Seu navegador não consegue reproduzir este vídeo.</video><div class="education-player-meta"><span>▶ Vídeo demonstrativo</span><b>${curso.videoDuracao || "Aula em vídeo"}</b></div></div>` : `<div class="education-video-empty"><span>▶</span><b>Vídeo desta aula em produção</b><small>O questionário já está disponível para teste.</small></div>`}
+    <div class="aviso aviso-info">Assista ao conteúdo e responda ao questionário para registrar seu progresso.</div>
     <h3 style="margin:14px 0 6px">📝 Questionário rápido</h3>
     <div class="card-sub" style="margin-bottom:10px">Responda para concluir o curso e ganhar o selo de qualificação.</div>
     ${quiz.map((q, qi) => `
@@ -550,8 +575,9 @@ function abrirCurso(curso, u, render) {
       <button class="btn btn-contorno btn-sm" id="cCancela">Fechar</button>
       <button class="btn btn-pri btn-sm" id="cConclui">Concluir curso</button>
     </div>`);
-
-  $$("input[data-q]").forEach((r) => r.onchange = () => respondidas++);
+  $("#cursoVideo")?.addEventListener("ended", () => { videoAssistido = true; toast("Vídeo concluído. Agora responda ao questionário.", "ok"); });
+  $("#cFechaTopo").onclick = fecharModal;
+  $$('input[data-q]').forEach((r) => r.onchange = () => respondidas.add(Number(r.dataset.q)));
   $("#cCancela").onclick = fecharModal;
   $("#cConclui").onclick = () => {
     let certas = 0;
@@ -559,7 +585,8 @@ function abrirCurso(curso, u, render) {
       const escolhida = document.querySelector(`input[name="q${qi}"]:checked`);
       if (escolhida && Number(escolhida.dataset.r) === q.r) certas++;
     });
-    if (respondidas < quiz.length) { toast("Responda todas as perguntas.", "erro"); return; }
+    if (!videoAssistido) { toast("Assista ao vídeo até o final antes de concluir.", "erro"); return; }
+    if (respondidas.size < quiz.length) { toast("Responda todas as perguntas.", "erro"); return; }
     if (certas < quiz.length) { toast(`Você acertou ${certas}/${quiz.length}. Reveja o conteúdo e tente de novo!`, "erro"); return; }
     u.cursos = u.cursos || [];
     const ex = u.cursos.find((x) => x.idCurso === curso.id);

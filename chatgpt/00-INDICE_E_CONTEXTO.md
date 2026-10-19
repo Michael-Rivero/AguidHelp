@@ -50,6 +50,10 @@ Use a V-01.03 como referência dos nomes e significados de RF01 a RF25. As lista
 
 O MVP acadêmico apresenta uma aplicação web responsiva e instalável como PWA. Pagamentos, documentos, repasses, mapas e autenticação de produção são demonstrativos ou ainda dependem de integração real. As limitações e pendências estão descritas no documento preenchido e no mapa unificado.
 
+## Atualização da Tela 09
+
+A área Aguid@Educação foi reorganizada para seguir o protótipo: indicadores de progresso, cursos em andamento, trilhas, categorias, certificados, recomendações e suporte. O curso c1 agora possui player para o vídeo local `Projeto/assets/educacao-tecnicas-limpeza.mp4` e exige assistir ao vídeo e acertar o questionário para concluir.
+
 ## Integrantes
 
 - Michael Rivero Jauregui — RA 2024200503

@@ -1,20 +1,22 @@
-﻿/* Aguid@Help — Service Worker (PWA): instalação offline */
-const CACHE = "aguidhelp-v6";
+/* Aguid@Help — Service Worker (PWA): instalação offline */
+const CACHE = "aguidhelp-v7";
 const CACHE_STATIC = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
-  "./css/app.css?v=6",
-  "./js/database.js?v=6",
-  "./js/seed.js?v=6",
-  "./js/ui.js?v=6",
-  "./js/views-comuns.js?v=6",
-  "./js/views-cliente.js?v=6",
-  "./js/views-profissional.js?v=6",
-  "./js/views-admin.js?v=6",
-  "./js/app.js?v=6",
+  "./css/app.css?v=7",
+  "./js/database.js?v=7",
+  "./js/seed.js?v=7",
+  "./js/ui.js?v=7",
+  "./js/views-comuns.js?v=7",
+  "./js/views-cliente.js?v=7",
+  "./js/views-profissional.js?v=7",
+  "./js/views-admin.js?v=7",
+  "./js/app.js?v=7",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
+  "./assets/educacao-tecnicas-limpeza.mp4",
+  "./assets/educacao-video-poster.png",
 ];
 
 self.addEventListener("install", (e) => {

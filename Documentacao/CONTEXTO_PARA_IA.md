@@ -79,7 +79,7 @@ Profissional: cadastro pendente → envio de nomes de documentos em_analise → 
 
 Serviço: oportunidade → aceito → em_andamento → concluido → avaliado; cancelado por recusa. Check-in usa GPS para informar distância, mas não bloqueia presença fora do local; fallback manual é simulado. Check-out exige checklist completo, registra horário e aumenta saldoPendente pelo líquido. Evidências registram nomes fictícios de arquivos, sem fotografia real.
 
-Financeiro: admin move saldoPendente para saldoDisponivel e extrato, individualmente ou em lote. Saque PIX é simulado. Cliente avalia concluído e atualiza reputação. Educação oferece conteúdo e quiz local; não representa integração com plataforma externa de aulas.
+Financeiro: admin move saldoPendente para saldoDisponivel e extrato, individualmente ou em lote. Saque PIX é simulado. Cliente avalia concluído e atualiza reputação. Educação oferece conteúdo, vídeo demonstrativo local e quiz; o curso c1 usa `assets/educacao-tecnicas-limpeza.mp4` com poster `assets/educacao-video-poster.png`, e a conclusão exige assistir ao vídeo e acertar o questionário. Não representa integração com plataforma externa de aulas.
 
 ## 7. Rotas e requisitos
 
