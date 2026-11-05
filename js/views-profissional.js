@@ -501,13 +501,13 @@ function viewProfEducacao() {
     const destaques = cursos.slice(0, 2);
     app.innerHTML = `
       <div class="education-heading">
-        <div><h2>Tela 09 – Aguid@Educação</h2><p>Invista no seu conhecimento e impulsione sua carreira.</p><span>Cursos, trilhas e conteúdos para você se destacar ainda mais.</span></div>
+        <div><h2>Aguid@Educação</h2><p>Aprenda, acompanhe seu progresso e desenvolva suas habilidades profissionais.</p><span>Cursos, trilhas, vídeos e questionários para você se qualificar e avançar na carreira.</span></div>
         <span class="education-heading-icon">🎓</span>
       </div>
       <div class="education-kpis">
         <div class="education-kpi"><span class="education-kpi-icon">🎓</span><div><small>Cursos concluídos</small><strong>${selados}</strong><a href="#" data-scroll-cursos>Continue assim!</a></div></div>
         <div class="education-kpi"><span class="education-kpi-icon">📖</span><div><small>Horas de aprendizado</small><strong>${Math.floor(horas / 60)}h ${horas % 60}m</strong><em>Trilha atual</em></div></div>
-        <div class="education-kpi"><span class="education-kpi-icon">🏆</span><div><small>Certificados conquistados</small><strong>${(u.selos || []).length}</strong><a href="#certificados">Ver todos</a></div></div>
+        <div class="education-kpi"><span class="education-kpi-icon">🏆</span><div><small>Certificados conquistados</small><strong>${(u.selos || []).length}</strong><a href="#certificados" data-scroll-certificados>Ver todos</a></div></div>
         <div class="education-kpi"><span class="education-kpi-icon">↗</span><div><small>Nível atual</small><strong>${nivel}</strong><em>${Math.max(0, 100 - progressoGeral)} pts para o próximo nível</em><div class="education-mini-progress"><span style="width:${progressoGeral}%"></span></div></div></div>
       </div>
       <div class="education-columns">
@@ -526,8 +526,8 @@ function viewProfEducacao() {
               }).join("")}
             </div>
           </section>
-          <section class="education-card">
-            <div class="education-card-head"><div><h3>Trilhas de aprendizagem</h3><p>Organize seu próximo passo profissional.</p></div><button class="btn btn-ghost btn-sm">Ver todas as trilhas</button></div>
+          <section class="education-card" id="trilhas">
+            <div class="education-card-head"><div><h3>Trilhas de aprendizagem</h3><p>Organize seu próximo passo profissional.</p></div><button class="btn btn-ghost btn-sm" data-scroll-trilhas>Ver todas as trilhas</button></div>
             <div class="education-trails">
               ${[
                 ["⭐", "Trilha Profissional de Limpeza", "Do básico ao avançado: torne-se um especialista.", 70, "8/12 cursos", "blue"],
@@ -536,20 +536,37 @@ function viewProfEducacao() {
               ].map((t) => `<div class="education-trail"><span class="education-trail-icon ${t[5]}">${t[0]}</span><h4>${t[1]}</h4><p>${t[2]}</p><div class="education-progress-line"><div class="barra"><span style="width:${t[3]}%"></span></div><b>${t[3]}%</b></div><small>${t[4]}</small></div>`).join("")}
             </div>
           </section>
-          <section class="education-card">
-            <div class="education-card-head"><div><h3>Categorias de cursos</h3></div><button class="btn btn-ghost btn-sm">Ver todas</button></div>
+          <section class="education-card" id="categorias">
+            <div class="education-card-head"><div><h3>Categorias de cursos</h3></div><button class="btn btn-ghost btn-sm" data-scroll-categorias>Ver todas</button></div>
             <div class="education-categories">${[["♨", "Técnicas", "18 cursos"], ["▣", "Higienização", "10 cursos"], ["♧", "Atendimento", "8 cursos"], ["↗", "Gestão e Negócios", "6 cursos"], ["♢", "Segurança", "7 cursos"], ["◒", "Sustentabilidade", "5 cursos"]].map((c) => `<div><span>${c[0]}</span><b>${c[1]}</b><small>${c[2]}</small></div>`).join("")}</div>
           </section>
-          <div class="education-tip"><span>ⓘ</span><div><b>Aprendizado que gera oportunidades!</b><p>Profissionais certificados têm mais chances de receber serviços e melhores avaliações.</p></div><button class="btn btn-contorno btn-sm">Ver benefícios →</button></div>
+          <div class="education-tip"><span>ⓘ</span><div><b>Aprendizado que gera oportunidades!</b><p>Profissionais certificados têm mais chances de receber serviços e melhores avaliações.</p></div><button class="btn btn-contorno btn-sm" data-ver-beneficios>Ver benefícios →</button></div>
         </div>
         <aside class="education-side-column">
-          <section class="education-card" id="certificados"><div class="education-card-head"><h3>Certificados recentes</h3><button class="btn btn-ghost btn-sm">Ver todos</button></div>${(u.selos || []).slice(0, 3).map((s) => `<div class="education-certificate"><span>♢</span><div><b>${s}</b><small>Concluído recentemente</small></div><em>Válido</em></div>`).join("") || `<p class="card-sub">Conclua um curso para desbloquear certificados.</p>`}<a class="education-link" href="#certificados">Ver todos os certificados →</a></section>
-          <section class="education-card"><div class="education-card-head"><h3>Recomendados para você</h3><button class="btn btn-ghost btn-sm">Ver todos</button></div>${cursos.slice(2, 4).map((c) => `<div class="education-recommended" data-curso="${c.id}"><span class="education-recommended-thumb">▶</span><div><b>${c.titulo}</b><small>◷ ${c.min} min</small></div><button class="btn btn-contorno btn-sm">Iniciar curso</button></div>`).join("")}</section>
-          <section class="education-help"><span>◉</span><h3>Precisa de ajuda?</h3><p>Fale com nossa equipe de suporte educacional.</p><button class="btn btn-contorno btn-sm">Falar com o suporte →</button></section>
+          <section class="education-card" id="certificados"><div class="education-card-head"><h3>Certificados recentes</h3><button class="btn btn-ghost btn-sm" data-scroll-certificados>Ver todos</button></div>${(u.selos || []).slice(0, 3).map((s) => `<div class="education-certificate"><span>♢</span><div><b>${s}</b><small>Concluído recentemente</small></div><em>Válido</em></div>`).join("") || `<p class="card-sub">Conclua um curso para desbloquear certificados.</p>`}<a class="education-link" href="#certificados" data-scroll-certificados>Ver todos os certificados →</a></section>
+          <section class="education-card"><div class="education-card-head"><h3>Recomendados para você</h3><button class="btn btn-ghost btn-sm" data-scroll-cursos>Ver todos</button></div>${cursos.slice(2, 4).map((c) => `<div class="education-recommended" data-curso="${c.id}"><span class="education-recommended-thumb">▶</span><div><b>${c.titulo}</b><small>◷ ${c.min} min</small></div><button class="btn btn-contorno btn-sm">Iniciar curso</button></div>`).join("")}</section>
+          <section class="education-help"><span>◉</span><h3>Precisa de ajuda?</h3><p>Fale com nossa equipe de suporte educacional.</p><button class="btn btn-contorno btn-sm" data-falar-suporte>Falar com o suporte →</button></section>
         </aside>
       </div>`;
     $$('[data-curso]').forEach((el) => el.onclick = () => abrirCurso(cursos.find((x) => x.id === el.dataset.curso), u, render));
     $$('[data-ver-cursos], [data-scroll-cursos]').forEach((el) => el.onclick = (e) => { e.preventDefault(); $("#cursos")?.scrollIntoView({ behavior: "smooth" }); });
+    $$('[data-scroll-certificados]').forEach((el) => el.onclick = (e) => { e.preventDefault(); $("#certificados")?.scrollIntoView({ behavior: "smooth", block: "start" }); });
+    $$('[data-scroll-trilhas]').forEach((el) => el.onclick = () => $("#trilhas")?.scrollIntoView({ behavior: "smooth", block: "start" }));
+    $$('[data-scroll-categorias]').forEach((el) => el.onclick = () => $("#categorias")?.scrollIntoView({ behavior: "smooth", block: "start" }));
+    $$('[data-ver-beneficios]').forEach((el) => el.onclick = () => {
+      abrirModal(`
+      <div class="education-modal-heading"><div><span class="chip chip-pri">Aguid@Educação</span><h3>Aprendizado que gera oportunidades</h3><p>A capacitação ajuda a padronizar o serviço e fortalecer a confiança do cliente.</p></div><button class="icon-btn" id="beneficiosFechaTopo" aria-label="Fechar">×</button></div>
+      <ul class="lista-check" style="margin:0">
+        <li>Mais preparo para executar diferentes tipos de limpeza.</li>
+        <li>Checklist para reduzir esquecimentos e retrabalho.</li>
+        <li>Certificados que apoiam a apresentação profissional.</li>
+        <li>Melhor acompanhamento do progresso e das próximas trilhas.</li>
+      </ul>
+      <div class="modal-acoes"><button class="btn btn-pri btn-sm" id="beneficiosFecha">Fechar</button></div>`);
+      $("#beneficiosFechaTopo").onclick = fecharModal;
+      $("#beneficiosFecha").onclick = fecharModal;
+    });
+    $$('[data-falar-suporte]').forEach((el) => el.onclick = () => navegar("/profissional/mensagens"));
   };
   render();
 }

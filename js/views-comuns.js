@@ -178,7 +178,7 @@ function viewCadastro() {
         </div>
         <div class="grid-2">
           <div class="field"><label>Telefone (WhatsApp)</label><input id="cTel" placeholder="(11) 99999-9999" /></div>
-          <div class="field"><label>CPF</label><input id="cCpf" placeholder="000.000.000-00" /></div>
+          <div class="field"><label for="cCpf">CPF</label><input id="cCpf" inputmode="numeric" maxlength="14" autocomplete="off" placeholder="000.000.000-00" /></div>
         </div>
         <div class="field"><label>Data de nascimento</label><input id="cNasc" type="date" /></div>
         <div id="areaProf" hidden>
@@ -211,15 +211,18 @@ function viewCadastro() {
     $("#areaProf").hidden = tp !== "profissional";
   });
 
+  $("#cCpf").addEventListener("input", (e) => { e.target.value = formatarCPF(e.target.value); });
+
   $("#btnCadastrar").onclick = () => {
     const nome = $("#cNome").value.trim();
     const email = $("#cEmail").value.trim();
     const senha = $("#cSenha").value;
     const tel = $("#cTel").value.trim();
-    const cpf = $("#cCpf").value.trim();
+    const cpf = formatarCPF($("#cCpf").value.trim());
     const nasc = $("#cNasc").value;
     if (!nome || !email || !senha || !tel || !cpf || !nasc) { toast("Preencha todos os campos.", "erro"); return; }
     if (senha.length < 4) { toast("Senha deve ter ao menos 4 caracteres.", "erro"); return; }
+    if (!validarCPF(cpf)) { toast("Informe um CPF válido.", "erro"); $("#cCpf").focus(); return; }
 
     const dados = DB.dados();
     const existe = [...dados.usuarios.clientes, ...dados.usuarios.profissionais].some((x) => x.email.toLowerCase() === email.toLowerCase());

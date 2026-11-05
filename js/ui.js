@@ -7,6 +7,32 @@
 const $ = (sel) => document.querySelector(sel);
 const $$ = (sel) => Array.from(document.querySelectorAll(sel));
 
+/* ---------- Validações compartilhadas ---------- */
+function validarCPF(cpf) {
+  const numero = String(cpf ?? "").replace(/\D/g, "");
+  if (numero.length !== 11 || /^(\d)\1{10}$/.test(numero)) return false;
+
+  let soma = 0;
+  for (let i = 0; i < 9; i++) soma += Number(numero[i]) * (10 - i);
+  let digito = (soma * 10) % 11;
+  if (digito === 10) digito = 0;
+  if (digito !== Number(numero[9])) return false;
+
+  soma = 0;
+  for (let i = 0; i < 10; i++) soma += Number(numero[i]) * (11 - i);
+  digito = (soma * 10) % 11;
+  if (digito === 10) digito = 0;
+  return digito === Number(numero[10]);
+}
+
+function formatarCPF(cpf) {
+  const numero = String(cpf ?? "").replace(/\D/g, "").slice(0, 11);
+  return numero
+    .replace(/(\d{3})(\d)/, "$1.$2")
+    .replace(/(\d{3})(\d)/, "$1.$2")
+    .replace(/(\d{3})(\d{1,2})$/, "$1-$2");
+}
+
 function toast(msg, tipo) {
   const box = $("#toasts");
   const el = document.createElement("div");
