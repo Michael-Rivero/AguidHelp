@@ -178,7 +178,7 @@ function viewCadastro() {
         </div>
         <div class="grid-2">
           <div class="field"><label>Telefone (WhatsApp)</label><input id="cTel" placeholder="(11) 99999-9999" /></div>
-          <div class="field"><label for="cCpf">CPF</label><input id="cCpf" inputmode="numeric" maxlength="14" autocomplete="off" placeholder="000.000.000-00" /></div>
+          <div class="field"><label for="cCpf">CPF</label><input id="cCpf" inputmode="numeric" maxlength="14" autocomplete="off" placeholder="000.000.000-00" aria-describedby="cCpfAviso" /><small id="cCpfAviso" hidden style="display:block;color:var(--vermelho);font-size:.72rem;margin-top:4px">CPF inválido. Confira os dígitos informados.</small></div>
         </div>
         <div class="field"><label>Data de nascimento</label><input id="cNasc" type="date" /></div>
         <div id="areaProf" hidden>
@@ -211,7 +211,16 @@ function viewCadastro() {
     $("#areaProf").hidden = tp !== "profissional";
   });
 
-  $("#cCpf").addEventListener("input", (e) => { e.target.value = formatarCPF(e.target.value); });
+  const cpfInput = $("#cCpf");
+  const atualizarEstadoCPF = () => {
+    cpfInput.value = formatarCPF(cpfInput.value);
+    const digitos = cpfInput.value.replace(/\D/g, "");
+    const invalido = digitos.length === 11 && !validarCPF(cpfInput.value);
+    cpfInput.setAttribute("aria-invalid", invalido ? "true" : "false");
+    $("#cCpfAviso").hidden = !invalido;
+  };
+  cpfInput.addEventListener("input", atualizarEstadoCPF);
+  cpfInput.addEventListener("blur", atualizarEstadoCPF);
 
   $("#btnCadastrar").onclick = () => {
     const nome = $("#cNome").value.trim();
