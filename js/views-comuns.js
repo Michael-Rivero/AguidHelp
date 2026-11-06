@@ -303,6 +303,7 @@ function montarMenus() {
   } else {
     MENU_ITENS_SESSAO = [
       { icone: ICONES.admin, label: "Dashboard", hash: "/admin/dashboard" },
+      { icone: ICONES.perfil, label: "Gestão de usuários", hash: "/admin/usuarios" },
       { icone: ICONES.moderacao, label: "Moderação de perfis", hash: "/admin/moderacao" },
       { icone: ICONES.monitor, label: "Monitoramento", hash: "/admin/monitoramento" },
       { icone: ICONES.repasses, label: "Repasses financeiros", hash: "/admin/repasses" },

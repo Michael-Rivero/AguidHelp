@@ -63,6 +63,131 @@ function viewAdminDashboard() {
   $("#app .item[data-servico]").forEach((el) => el.onclick = () => navegar("/admin/monitoramento"));
 }
 
+/* ---------- Gestão de usuários ---------- */
+function viewAdminUsuarios() {
+  const app = $("#app");
+  const dados = DB.dados();
+  let busca = "";
+  let filtroPerfil = "todos";
+
+  const montarLista = () => [
+    ...dados.usuarios.clientes.map((u) => ({ ...u, tipo: "Cliente" })),
+    ...dados.usuarios.profissionais.map((u) => ({ ...u, tipo: "Profissional" })),
+  ];
+
+  const servicosDoUsuario = (u) => dados.servicos.filter((s) =>
+    u.tipo === "Cliente" ? s.idCliente === u.id : s.idProfissional === u.id
+  );
+
+  const rotuloStatus = (u) => {
+    if (u.excluido) return `<span class="chip chip-cinza">Anonimizado</span>`;
+    return u.tipo === "Profissional" ? chipStatus(u.status) : `<span class="chip chip-verde">Ativo</span>`;
+  };
+
+  const anonimizarUsuario = (u) => {
+    u.nome = "(dados anonimizados)";
+    u.email = `anonimizado-${u.id}@aguidhelp.local`;
+    u.telefone = "";
+    u.cpf = "";
+    u.senha = uid("anon");
+    u.biografia = "";
+    u.foto = null;
+    u.excluido = true;
+  };
+
+  const render = () => {
+    const termo = busca.trim().toLowerCase();
+    const lista = montarLista().filter((u) => {
+      const batePerfil = filtroPerfil === "todos" || u.tipo === filtroPerfil;
+      const bateBusca = !termo || [u.nome, u.email, u.cpf, u.telefone].some((v) => String(v || "").toLowerCase().includes(termo));
+      return batePerfil && bateBusca;
+    });
+    const totalAtivos = montarLista().filter((u) => !u.excluido).length;
+    const totalAnonimizados = montarLista().filter((u) => u.excluido).length;
+
+    app.innerHTML = `
+      <h2>👥 Gestão de usuários</h2>
+      <p class="card-sub" style="margin-bottom:14px">Consulte clientes e profissionais. A exclusão preserva históricos de serviços quando necessário.</p>
+
+      <div class="grid-3">
+        <div class="card kpi-card"><div class="kpi-valor">${montarLista().length}</div><div class="kpi-rotulo">Contas cadastradas</div></div>
+        <div class="card kpi-card"><div class="kpi-valor">${totalAtivos}</div><div class="kpi-rotulo">Contas ativas</div></div>
+        <div class="card kpi-card"><div class="kpi-valor">${totalAnonimizados}</div><div class="kpi-rotulo">Anonimizadas</div></div>
+      </div>
+
+      <div class="card">
+        <div class="grid-2">
+          <div class="field"><label for="uBusca">Pesquisar</label><input id="uBusca" value="${busca}" placeholder="Nome, e-mail, CPF ou telefone" /></div>
+          <div class="field"><label for="uPerfil">Perfil</label><select id="uPerfil"><option value="todos">Todos</option><option value="Cliente" ${filtroPerfil === "Cliente" ? "selected" : ""}>Clientes</option><option value="Profissional" ${filtroPerfil === "Profissional" ? "selected" : ""}>Profissionais</option></select></div>
+        </div>
+      </div>
+
+      <div class="card scroll-x">
+        <table class="tabela">
+          <thead><tr><th>Usuário</th><th>Perfil</th><th>Contato</th><th>Status</th><th>Serviços</th><th>Ações</th></tr></thead>
+          <tbody>
+            ${lista.length ? lista.map((u) => `
+              <tr>
+                <td><div class="flex" style="gap:8px"><span class="avatar">${inicialNome(u.nome)}</span><div><b>${u.nome}</b><div class="card-sub">${u.email}</div></div></div></td>
+                <td>${u.tipo}</td>
+                <td><div>${u.telefone || "—"}</div><div class="card-sub">${u.cpf || "CPF anonimizado"}</div></td>
+                <td>${rotuloStatus(u)}</td>
+                <td>${servicosDoUsuario(u).length}</td>
+                <td><div class="acoes"><button class="btn btn-ghost btn-sm" data-usuario-ver="${u.tipo}:${u.id}">Ver</button>${!u.excluido ? `<button class="btn btn-vermelho btn-sm" data-usuario-excluir="${u.tipo}:${u.id}">Excluir</button>` : ""}</div></td>
+              </tr>`).join("") : `<tr><td colspan="6"><div class="vazio">Nenhum usuário encontrado.</div></td></tr>`}
+          </tbody>
+        </table>
+      </div>`;
+
+    $("#uBusca").oninput = (e) => { busca = e.target.value; render(); const campo = $("#uBusca"); campo.focus(); campo.setSelectionRange(campo.value.length, campo.value.length); };
+    $("#uPerfil").onchange = (e) => { filtroPerfil = e.target.value; render(); };
+
+    $$('[data-usuario-ver]').forEach((botao) => botao.onclick = () => {
+      const [tipo, id] = botao.dataset.usuarioVer.split(":");
+      const u = tipo === "Cliente" ? dados.usuarios.clientes.find((x) => x.id === id) : dados.usuarios.profissionais.find((x) => x.id === id);
+      if (!u) return;
+      abrirModal(`
+        <h3>👤 ${u.nome}</h3>
+        <div class="lista" style="margin-top:10px">
+          <div class="linha"><span>Perfil</span><b>${tipo}</b></div>
+          <div class="linha"><span>E-mail</span><b>${u.email || "—"}</b></div>
+          <div class="linha"><span>Telefone</span><b>${u.telefone || "—"}</b></div>
+          <div class="linha"><span>CPF</span><b>${u.cpf || "Anonimizado"}</b></div>
+          <div class="linha"><span>Serviços relacionados</span><b>${servicosDoUsuario({ ...u, tipo }).length}</b></div>
+          ${tipo === "Profissional" ? `<div class="linha"><span>Status</span><b>${u.status || "—"}</b></div><div class="linha"><span>Áreas</span><b>${(u.areas || []).join(", ") || "—"}</b></div>` : ""}
+        </div>
+        <div class="modal-acoes"><button class="btn btn-contorno btn-sm" id="uFecha">Fechar</button></div>`);
+      $("#uFecha").onclick = fecharModal;
+    });
+
+    $$('[data-usuario-excluir]').forEach((botao) => botao.onclick = () => {
+      const [tipo, id] = botao.dataset.usuarioExcluir.split(":");
+      const listaBase = tipo === "Cliente" ? dados.usuarios.clientes : dados.usuarios.profissionais;
+      const u = listaBase.find((x) => x.id === id);
+      if (!u) return;
+      const nomeAnterior = u.nome;
+      const relacionados = servicosDoUsuario({ ...u, tipo });
+      const texto = relacionados.length
+        ? `A conta possui ${relacionados.length} serviço(s) relacionado(s). Para preservar o histórico, os dados pessoais serão anonimizados.`
+        : "A conta será removida da lista de usuários. Esta ação não poderá ser desfeita pelo painel.";
+      confirmar(`<h3>Excluir ${u.nome}?</h3><p class="card-sub">${texto}</p>`, () => {
+        if (relacionados.length) {
+          anonimizarUsuario(u);
+          toast("Conta anonimizada e histórico preservado.", "ok");
+        } else {
+          const i = listaBase.findIndex((x) => x.id === id);
+          if (i >= 0) listaBase.splice(i, 1);
+          toast("Conta excluída.", "ok");
+        }
+        dados.logs.unshift({ id: uid("log"), data: `${hojeISO(0)} ${agoraHora()}`, msg: `${tipo} ${nomeAnterior} removido ou anonimizado pela administração.` });
+        DB.salvar();
+        render();
+      });
+    });
+  };
+  render();
+}
+
 /* ---------- Moderação (RF17) ---------- */
 function viewAdminModeracao() {
   const app = $("#app");

@@ -16,7 +16,7 @@ verificados e qualificados (residencial, comercial e pós-obra), com gestão com
 |---|---|
 | 🧑‍💼 **Cliente** | Agenda com orçamento instantâneo, escolhe profissional, paga (simulado), acompanha status em tempo real, avalia e assina planos recorrentes |
 | 🧑‍🔧 **Profissional** | Monta perfil/competências, envia documentos, acompanha aprovação, aceita oportunidades, faz check-in/out com checklist de qualidade, recebe e saca (PIX) e treina na Aguid@Educação |
-| 🛡️ **Administrador** | Dashboard gerencial (BI), curadoria/aprovação de perfis, monitoramento em tempo real, repasses financeiros e configuração de preços/comissões/checklists |
+| 🛡️ **Administrador** | Dashboard gerencial (BI), gestão de usuários, curadoria/aprovação de perfis, monitoramento em tempo real, repasses financeiros e configuração de preços/comissões/checklists |
 
 ### Requisitos funcionais contemplados (RF01–RF25)
 
@@ -69,7 +69,7 @@ verificados e qualificados (residencial, comercial e pós-obra), com gestão com
 2. **Profissional (Carlos)** → Mural de oportunidades → aceitar → no serviço agendado fazer **check-in** (geolocalização) → marcar **checklist** → **check-out**.
 3. **Cliente (Ana)** → Meus pedidos → avaliar o serviço (⭐).
 4. **Profissional (Carlos)** → Financeiro: saldo pendente → solicitar saque PIX.
-5. **Admin** → Dashboard (BI) → Moderação: aprovar **Maria Jesus** → Repasses: liberar em lote → Configuração: mudar preço/comissão e ver o efeito no orçamento.
+5. **Admin** → Dashboard (BI) → Gestão de usuários: consultar e remover contas quando necessário → Moderação: aprovar **Maria Jesus** → Repasses: liberar em lote → Configuração: mudar preço/comissão e ver o efeito no orçamento.
 6. **Maria** (após aprovada) → Mural liberado.
 
 ---

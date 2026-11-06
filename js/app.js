@@ -31,6 +31,7 @@ const ROTAS = {
 
   // Admin
   "/admin/dashboard": { fn: () => viewAdminDashboard(), perfil: "admin" },
+  "/admin/usuarios": { fn: () => viewAdminUsuarios(), perfil: "admin" },
   "/admin/moderacao": { fn: () => viewAdminModeracao(), perfil: "admin" },
   "/admin/monitoramento": { fn: () => viewAdminMonitoramento(), perfil: "admin" },
   "/admin/repasses": { fn: () => viewAdminRepasses(), perfil: "admin" },
