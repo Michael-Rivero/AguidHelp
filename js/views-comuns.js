@@ -167,30 +167,31 @@ function viewCadastro() {
       <button class="btn btn-ghost btn-sm" onclick="navegar('/login')">← Voltar ao login</button>
       <div class="card">
         <h3>🆕 Criar conta no Aguid@Help</h3>
+        <p class="card-sub" style="margin:8px 0 14px">Campos com * são obrigatórios. Informações complementares podem ser preenchidas depois no perfil.</p>
         <div class="login-papel" style="margin:12px 0 14px">
           <button class="papel-btn ativo" data-cp="cliente"><span class="em">🧑‍💼</span>Cliente</button>
           <button class="papel-btn" data-cp="profissional"><span class="em">🧑‍🔧</span>Profissional</button>
         </div>
-        <div class="field"><label>Nome completo</label><input id="cNome" placeholder="Seu nome completo" /></div>
+        <div class="field"><label for="cNome">Nome completo *</label><input id="cNome" required placeholder="Seu nome completo" /></div>
         <div class="grid-2">
-          <div class="field"><label>E-mail</label><input id="cEmail" type="email" placeholder="voce@email.com" /></div>
-          <div class="field"><label>Senha</label><input id="cSenha" type="password" placeholder="Mín. 4 dígitos" /></div>
+          <div class="field"><label for="cEmail">E-mail *</label><input id="cEmail" type="email" required placeholder="voce@email.com" /></div>
+          <div class="field"><label for="cSenha">Senha *</label><input id="cSenha" type="password" required placeholder="Mín. 4 dígitos" /></div>
         </div>
         <div class="grid-2">
-          <div class="field"><label>Telefone (WhatsApp)</label><input id="cTel" placeholder="(11) 99999-9999" /></div>
-          <div class="field"><label for="cCpf">CPF</label><input id="cCpf" inputmode="numeric" maxlength="14" autocomplete="off" placeholder="000.000.000-00" aria-describedby="cCpfAviso" /><small id="cCpfAviso" hidden style="display:block;color:var(--vermelho);font-size:.72rem;margin-top:4px">CPF inválido. Confira os dígitos informados.</small></div>
+          <div class="field"><label for="cTel">Telefone (WhatsApp) *</label><input id="cTel" required placeholder="(11) 99999-9999" /></div>
+          <div class="field"><label for="cCpf">CPF *</label><input id="cCpf" inputmode="numeric" maxlength="14" autocomplete="off" required placeholder="000.000.000-00" aria-describedby="cCpfAviso" /><small id="cCpfAviso" hidden style="display:block;color:var(--vermelho);font-size:.72rem;margin-top:4px">CPF inválido. Confira os dígitos informados.</small></div>
         </div>
-        <div class="field"><label>Data de nascimento</label><input id="cNasc" type="date" /></div>
+        <div class="field"><label for="cNasc">Data de nascimento *</label><input id="cNasc" type="date" required /></div>
         <div id="areaProf" hidden>
-          <div class="field"><label>Áreas de atuação</label>
-            <select id="cAreas">
+          <div class="field"><label for="cAreas">Área de atuação *</label>
+            <select id="cAreas" required>
               <option value="Residencial">Residencial</option>
               <option value="Comercial">Comercial</option>
               <option value="Pós-obra">Pós-obra</option>
             </select>
           </div>
-          <div class="field"><label>Serviços que oferece</label>
-            <select id="cServicos">
+          <div class="field"><label for="cServicos">Serviço principal *</label>
+            <select id="cServicos" required>
               <option>Faxina simples</option><option>Faxina pesada</option>
               <option>Limpeza pós-obra</option><option>Passadoria</option><option>Limpeza de escritórios</option>
             </select>
