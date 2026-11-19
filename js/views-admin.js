@@ -211,12 +211,13 @@ function viewAdminModeracao() {
                 </td>
                 <td>${p.areas.join(", ") || "—"}</td>
                 <td><span class="tag">${p.documentos.length}/4</span></td>
-                <td>${chipStatus(p.status)}</td>
+                <td>${p.excluido ? `<span class="chip chip-cinza">Anonimizado</span>` : chipStatus(p.status)}</td>
                 <td>
                   <div class="acoes">
-                    <button class="btn btn-ghost btn-sm" data-docs="${p.id}">📄</button>
+                    ${!p.excluido ? `<button class="btn btn-ghost btn-sm" data-docs="${p.id}">📄</button>
                     ${p.status !== "aprovado" ? `<button class="btn btn-verde btn-sm" data-aprov="${p.id}">Aprovar</button>` : ""}
-                    ${p.status !== "reprovado" ? `<button class="btn btn-vermelho btn-sm" data-reprov="${p.id}">Reprovar</button>` : ""}
+                    ${p.status !== "reprovado" ? `<button class="btn btn-vermelho btn-sm" data-reprov="${p.id}">Reprovar</button>` : ""}` : `<span class="card-sub">Sem ações</span>`}
+                    ${!p.excluido ? `<button class="btn btn-vermelho btn-sm" data-remover-cadastro="${p.id}">Remover</button>` : ""}
                   </div>
                 </td>
               </tr>`).join("")}
@@ -272,6 +273,35 @@ function viewAdminModeracao() {
         dados.logs.unshift({ id: uid("log"), data: `${hojeISO(0)} ${agoraHora()}`, msg: `${p.nome} reprovado(a): ${p.motivoRecusa}` });
         DB.salvar(); fecharModal(); render(); toast("Cadastro reprovado.");
       };
+    });
+    $$('[data-remover-cadastro]').forEach((b) => b.onclick = () => {
+      const p = lista.find((x) => x.id === b.dataset.removerCadastro);
+      if (!p) return;
+      const relacionados = dados.servicos.filter((s) => s.idProfissional === p.id);
+      const nomeAnterior = p.nome;
+      const texto = relacionados.length
+        ? `Este cadastro possui ${relacionados.length} serviço(s) relacionado(s). Os dados pessoais serão anonimizados para preservar o histórico.`
+        : "O cadastro será removido da lista de profissionais. Esta ação não poderá ser desfeita pelo painel.";
+      confirmar(`<h3>Remover ${p.nome}?</h3><p class="card-sub">${texto}</p>`, () => {
+        if (relacionados.length) {
+          p.nome = "(dados anonimizados)";
+          p.email = `anonimizado-${p.id}@aguidhelp.local`;
+          p.telefone = "";
+          p.cpf = "";
+          p.senha = uid("anon");
+          p.biografia = "";
+          p.foto = null;
+          p.excluido = true;
+          toast("Cadastro anonimizado e histórico preservado.", "ok");
+        } else {
+          const indice = dados.usuarios.profissionais.findIndex((x) => x.id === p.id);
+          if (indice >= 0) dados.usuarios.profissionais.splice(indice, 1);
+          toast("Cadastro removido.", "ok");
+        }
+        dados.logs.unshift({ id: uid("log"), data: `${hojeISO(0)} ${agoraHora()}`, msg: `Profissional ${nomeAnterior} removido ou anonimizado pela administração.` });
+        DB.salvar();
+        render();
+      });
     });
   };
   render();

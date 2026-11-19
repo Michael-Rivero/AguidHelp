@@ -1,6 +1,7 @@
 # Gestão de usuários no painel administrativo
 
 O painel administrativo possui a rota `/admin/usuarios`, acessível pelo menu **Gestão de usuários**.
+Na rota `/admin/moderacao`, a tabela de curadoria também oferece o botão **Remover** ao lado de **Aprovar** e **Reprovar**, para que a decisão de exclusão possa ser tomada durante a análise documental.
 
 ## Recursos
 
@@ -10,6 +11,7 @@ O painel administrativo possui a rota `/admin/usuarios`, acessível pelo menu **
 - Visualização dos dados cadastrais e da quantidade de serviços relacionados.
 - Exclusão de contas sem serviços associados.
 - Anonimização de contas que possuem histórico de serviços, preservando os registros operacionais.
+- Remoção direta de cadastros profissionais na tela de moderação, com a mesma confirmação e regra de preservação de histórico.
 
 ## Regra de exclusão
 

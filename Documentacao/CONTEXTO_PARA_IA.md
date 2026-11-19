@@ -88,7 +88,7 @@ Financeiro: admin move saldoPendente para saldoDisponivel e extrato, individualm
 Rotas públicas: /login e /cadastro; saída: /sair. Prefixo no navegador: #.
 Cliente: /cliente/home, /agendar, /pedidos, /enderecos, /pagamentos, /mensagens, /conta e /servico/:id (todos sob /cliente).
 Profissional: /profissional/home, /perfil, /documentos, /mural, /servicos, /financeiro, /educacao, /mensagens, /conta e /servico/:id (todos sob /profissional).
-Admin: /admin/dashboard, /moderacao, /monitoramento, /repasses e /config (todos sob /admin).
+Admin: /admin/dashboard, /usuarios, /moderacao, /monitoramento, /repasses e /config (todos sob /admin).
 Guardas conferem sessão/perfil no frontend. Rotas de detalhe buscam serviço pelo id e não verificam propriedade do serviço.
 
 RF01–07: perfil, documentos, adesão, mural, execução, financeiro, educação.
