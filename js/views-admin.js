@@ -84,17 +84,6 @@ function viewAdminUsuarios() {
     return u.tipo === "Profissional" ? chipStatus(u.status) : `<span class="chip chip-verde">Ativo</span>`;
   };
 
-  const anonimizarUsuario = (u) => {
-    u.nome = "(dados anonimizados)";
-    u.email = `anonimizado-${u.id}@aguidhelp.local`;
-    u.telefone = "";
-    u.cpf = "";
-    u.senha = uid("anon");
-    u.biografia = "";
-    u.foto = null;
-    u.excluido = true;
-  };
-
   const render = () => {
     const termo = busca.trim().toLowerCase();
     const lista = montarLista().filter((u) => {
@@ -133,8 +122,8 @@ function viewAdminUsuarios() {
                 <td><div><b>${u.cpf || "—"}</b></div>${u.cpf ? `<div class="card-sub">${validarCPF(u.cpf) ? "CPF válido" : "CPF inválido"}</div>` : `<div class="card-sub">Anonimizado</div>`}</td>
                 <td>${u.telefone || "—"}</td>
                 <td>${rotuloStatus(u)}</td>
-                <td>${servicosDoUsuario(u).length}</td>
-                <td><div class="acoes"><button class="btn btn-ghost btn-sm" data-usuario-ver="${u.tipo}:${u.id}">Ver</button>${u.tipo === "Profissional" && !u.excluido ? `${u.status !== "aprovado" ? `<button class="btn btn-verde btn-sm" data-usuario-aprovar="${u.id}">Aprovar</button>` : ""}${u.status !== "reprovado" ? `<button class="btn btn-contorno btn-sm" data-usuario-reprovar="${u.id}">Reprovar</button>` : ""}` : ""}${!u.excluido ? `<button class="btn btn-vermelho btn-sm" data-usuario-excluir="${u.tipo}:${u.id}">Remover</button>` : ""}</div></td>
+                <td>${u.excluido ? (u.servicosAnonimizados || 0) : servicosDoUsuario(u).length}</td>
+                <td><div class="acoes"><button class="btn btn-ghost btn-sm" data-usuario-ver="${u.tipo}:${u.id}">Ver</button>${u.tipo === "Profissional" && !u.excluido ? `${u.status !== "aprovado" ? `<button class="btn btn-verde btn-sm" data-usuario-aprovar="${u.id}">Aprovar</button>` : ""}${u.status !== "reprovado" ? `<button class="btn btn-contorno btn-sm" data-usuario-reprovar="${u.id}">Reprovar</button>` : ""}` : ""}${!u.excluido ? `<button class="btn btn-vermelho btn-sm" data-usuario-excluir="${u.tipo}:${u.id}">Excluir dados pessoais</button>` : ""}</div></td>
               </tr>`).join("") : `<tr><td colspan="7"><div class="vazio">Nenhum usuário encontrado.</div></td></tr>`}
           </tbody>
         </table>
@@ -205,21 +194,20 @@ function viewAdminUsuarios() {
       const listaBase = tipo === "Cliente" ? dados.usuarios.clientes : dados.usuarios.profissionais;
       const u = listaBase.find((x) => x.id === id);
       if (!u) return;
-      const nomeAnterior = u.nome;
       const relacionados = servicosDoUsuario({ ...u, tipo });
       const texto = relacionados.length
-        ? `A conta possui ${relacionados.length} serviço(s) relacionado(s). Para preservar o histórico, os dados pessoais serão anonimizados.`
-        : "A conta será removida da lista de usuários. Esta ação não poderá ser desfeita pelo painel.";
-      confirmar(`<h3>Excluir ${u.nome}?</h3><p class="card-sub">${texto}</p>`, () => {
+        ? `Os dados pessoais serão apagados definitivamente e ${relacionados.length} serviço(s) permanecerão apenas como histórico anonimizado. O mesmo CPF poderá ser cadastrado novamente.`
+        : "Todos os dados pessoais serão apagados e o cadastro será removido. O mesmo CPF poderá ser cadastrado novamente.";
+      confirmar(`<h3>Excluir dados pessoais de ${u.nome}?</h3><p class="card-sub">${texto}</p>`, () => {
         if (relacionados.length) {
-          anonimizarUsuario(u);
-          toast("Conta anonimizada e histórico preservado.", "ok");
+          anonimizarDadosUsuario(dados, u, tipo);
+          toast("Dados pessoais apagados; histórico anonimizado.", "ok");
         } else {
           const i = listaBase.findIndex((x) => x.id === id);
           if (i >= 0) listaBase.splice(i, 1);
           toast("Conta excluída.", "ok");
         }
-        dados.logs.unshift({ id: uid("log"), data: `${hojeISO(0)} ${agoraHora()}`, msg: `${tipo} ${nomeAnterior} removido ou anonimizado pela administração.` });
+        dados.logs.unshift({ id: uid("log"), data: `${hojeISO(0)} ${agoraHora()}`, msg: `${tipo}: dados pessoais excluídos pela administração; histórico preservado de forma anonimizada.` });
         DB.salvar();
         render();
       });
@@ -257,7 +245,7 @@ function viewAdminModeracao() {
                     ${!p.excluido ? `<button class="btn btn-ghost btn-sm" data-docs="${p.id}">📄</button>
                     ${p.status !== "aprovado" ? `<button class="btn btn-verde btn-sm" data-aprov="${p.id}">Aprovar</button>` : ""}
                     ${p.status !== "reprovado" ? `<button class="btn btn-vermelho btn-sm" data-reprov="${p.id}">Reprovar</button>` : ""}` : `<span class="card-sub">Sem ações</span>`}
-                    ${!p.excluido ? `<button class="btn btn-vermelho btn-sm" data-remover-cadastro="${p.id}">Remover</button>` : ""}
+                    ${!p.excluido ? `<button class="btn btn-vermelho btn-sm" data-remover-cadastro="${p.id}">Excluir dados</button>` : ""}
                   </div>
                 </td>
               </tr>`).join("")}
@@ -318,27 +306,19 @@ function viewAdminModeracao() {
       const p = lista.find((x) => x.id === b.dataset.removerCadastro);
       if (!p) return;
       const relacionados = dados.servicos.filter((s) => s.idProfissional === p.id);
-      const nomeAnterior = p.nome;
       const texto = relacionados.length
-        ? `Este cadastro possui ${relacionados.length} serviço(s) relacionado(s). Os dados pessoais serão anonimizados para preservar o histórico.`
-        : "O cadastro será removido da lista de profissionais. Esta ação não poderá ser desfeita pelo painel.";
-      confirmar(`<h3>Remover ${p.nome}?</h3><p class="card-sub">${texto}</p>`, () => {
+        ? `Os dados pessoais serão apagados e ${relacionados.length} serviço(s) permanecerão apenas como histórico anonimizado. O mesmo CPF poderá ser cadastrado novamente.`
+        : "Todos os dados pessoais serão apagados e o cadastro será removido. O mesmo CPF poderá ser cadastrado novamente.";
+      confirmar(`<h3>Excluir dados pessoais de ${p.nome}?</h3><p class="card-sub">${texto}</p>`, () => {
         if (relacionados.length) {
-          p.nome = "(dados anonimizados)";
-          p.email = `anonimizado-${p.id}@aguidhelp.local`;
-          p.telefone = "";
-          p.cpf = "";
-          p.senha = uid("anon");
-          p.biografia = "";
-          p.foto = null;
-          p.excluido = true;
-          toast("Cadastro anonimizado e histórico preservado.", "ok");
+          anonimizarDadosUsuario(dados, p, "Profissional");
+          toast("Dados pessoais apagados; histórico anonimizado.", "ok");
         } else {
           const indice = dados.usuarios.profissionais.findIndex((x) => x.id === p.id);
           if (indice >= 0) dados.usuarios.profissionais.splice(indice, 1);
-          toast("Cadastro removido.", "ok");
+          toast("Dados pessoais apagados e cadastro removido.", "ok");
         }
-        dados.logs.unshift({ id: uid("log"), data: `${hojeISO(0)} ${agoraHora()}`, msg: `Profissional ${nomeAnterior} removido ou anonimizado pela administração.` });
+        dados.logs.unshift({ id: uid("log"), data: `${hojeISO(0)} ${agoraHora()}`, msg: "Profissional: dados pessoais excluídos pela administração; histórico preservado de forma anonimizada." });
         DB.salvar();
         render();
       });

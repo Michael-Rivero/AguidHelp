@@ -88,6 +88,60 @@ function gerarCodigoVerificacao() {
   return String(Math.floor(100000 + Math.random() * 900000));
 }
 
+/* Remove dados pessoais e desassocia o histórico operacional do titular. */
+function anonimizarDadosUsuario(dados, usuario, tipo) {
+  const relacionados = (dados.servicos || []).filter((s) =>
+    tipo === "Cliente" ? s.idCliente === usuario.id : s.idProfissional === usuario.id
+  );
+  const nomeAnterior = usuario.nome;
+  relacionados.forEach((s) => {
+    if (tipo === "Cliente") {
+      s.idCliente = null;
+      s.nomeCliente = "Cliente anonimizado";
+      s.endereco = { apelido: "Endereço removido", rua: "Endereço removido", cidade: "—", cep: "", lat: null, lng: null, principal: false };
+    } else {
+      s.idProfissional = null;
+    }
+    s.chat = [];
+    s.observacoes = "";
+    if (s.avaliacao) {
+      s.avaliacao = { nota: s.avaliacao.nota, criterios: s.avaliacao.criterios || {} };
+    }
+  });
+
+  usuario.nome = "(dados anonimizados)";
+  usuario.email = `anonimizado-${usuario.id}@aguidhelp.local`;
+  usuario.telefone = "";
+  usuario.cpf = "";
+  usuario.nascimento = "";
+  usuario.senha = uid("anon");
+  usuario.emailVerificado = false;
+  usuario.telefoneVerificado = false;
+  usuario.biografia = "";
+  usuario.experiencia = "";
+  usuario.foto = null;
+  usuario.enderecos = [];
+  usuario.formasPagamento = [];
+  usuario.assinaturas = [];
+  usuario.documentos = [];
+  usuario.localizacao = null;
+  usuario.areas = [];
+  usuario.servicosOferecidos = [];
+  usuario.competencias = {};
+  usuario.cursos = [];
+  usuario.selos = [];
+  usuario.excluido = true;
+  usuario.servicosAnonimizados = (Number(usuario.servicosAnonimizados) || 0) + relacionados.length;
+
+  if (nomeAnterior && nomeAnterior !== "(dados anonimizados)") {
+    dados.logs = (dados.logs || []).map((log) => ({
+      ...log,
+      msg: String(log.msg || "").replaceAll(nomeAnterior, "usuário anonimizado"),
+    }));
+  }
+  return relacionados.length;
+}
+
 function toast(msg, tipo) {
   const box = $("#toasts");
   const el = document.createElement("div");

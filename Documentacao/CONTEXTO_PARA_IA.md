@@ -102,7 +102,7 @@ Contas demo: ana@demo.com / 1234; carlos@demo.com / 1234; maria@demo.com / 1234;
 
 - Senhas em texto simples e autorização apenas no navegador; não adequado a usuários reais.
 - Entrada do usuário interpolada em innerHTML sem escape em diversos pontos, inclusive chat; revisar risco de injeção.
-- Exportação de conta inclui objeto do usuário (inclusive senha), sem reunir serviços/chat. Anonimização altera nome/email e marca excluido, mas mantém CPF, telefone, senha e referências; login não bloqueia excluido. Recurso demonstrativo, sem validação de conformidade legal.
+- Exportação de conta inclui o objeto do usuário, sem reunir serviços/chat. A exclusão de dados pessoais remove CPF, telefone, senha, endereços, documentos e demais identificadores; serviços relacionados ficam desassociados e preservam apenas o histórico operacional. A conta marcada como excluída não pode fazer login, e o mesmo CPF pode ser cadastrado novamente.
 - Monitoramento é listagem com coordenadas e recarga manual; não há mapa integrado, push, WebSocket ou sincronização em tempo real.
 - Documentos guardam nomes digitados; pagamento, PIX, suporte e evidências são simulados.
 - viewAdminDashboard usa $(...).forEach, mas $ devolve um elemento; ponto provável de erro de execução ao abrir dashboard. Não foi corrigido nesta tarefa.
@@ -256,7 +256,7 @@ AguidHelp/
 ## 🔒 Observações acadêmicas
 
 - Autenticação e pagamentos são **simulados** para fins de demonstração.
-- A tela "Minha conta · LGPD" oferece **exportação de dados** e **exclusão/anonimização** (RF25).
+- A tela "Minha conta · LGPD" oferece **exportação de dados** e **exclusão de dados pessoais com histórico anonimizado** (RF25), permitindo novo cadastro com o mesmo CPF.
 - A geolocalização usa a API nativa do navegador, com **fallback manual** caso o usuário negue a permissão.
 ````
 

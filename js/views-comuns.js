@@ -397,7 +397,7 @@ function viewContaLGPD(perfilBase) {
 
     <div class="card" style="border-color:#fecaca">
       <h3 style="margin-bottom:12px;color:var(--vermelho)">⚠️ Zona de exclusão</h3>
-      <p class="card-sub" style="margin-bottom:12px">Solicitar a exclusão da conta anonimiza seus dados na plataforma.</p>
+      <p class="card-sub" style="margin-bottom:12px">A exclusão apaga os dados pessoais e preserva somente o histórico operacional anonimizado.</p>
       <button class="btn btn-vermelho btn-sm" id="bExcluir">Excluir minha conta</button>
     </div>`;
 
@@ -411,16 +411,14 @@ function viewContaLGPD(perfilBase) {
     toast("Dados exportados.", "ok");
   };
   $("#bExcluir").onclick = () => confirmar(
-    `<h3>Excluir conta?</h3><p class="card-sub">Seus dados serão anonimizados e você sairá do aplicativo. Esta ação simula o direito ao esquecimento (LGPD).</p>`,
+    `<h3>Excluir conta?</h3><p class="card-sub">Seus dados pessoais serão apagados, o histórico ficará anonimizado e você poderá fazer um novo cadastro com o mesmo CPF.</p>`,
     () => {
       const dados = DB.dados();
       const alvo = perfilBase === "cliente" ? dados.usuarios.clientes : dados.usuarios.profissionais;
       const i = alvo.findIndex((x) => x.id === u.id);
-      if (i >= 0) alvo[i].nome = "(dados anonimizados)";
-      if (i >= 0) alvo[i].excluido = true;
-      if (i >= 0) alvo[i].email = "anonimizado@aguidhelp.local";
+      if (i >= 0) anonimizarDadosUsuario(dados, alvo[i], perfilBase === "cliente" ? "Cliente" : "Profissional");
       DB.salvar();
-      toast("Conta anonimizada. Obrigado por usar o Aguid@Help.", "ok");
+      toast("Dados pessoais apagados. Você poderá se cadastrar novamente.", "ok");
       sair();
     });
 }
