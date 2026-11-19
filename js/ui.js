@@ -33,6 +33,61 @@ function formatarCPF(cpf) {
     .replace(/(\d{3})(\d{1,2})$/, "$1-$2");
 }
 
+function validarEmail(email) {
+  const valor = String(email ?? "").trim();
+  if (valor.length > 254 || /\s/.test(valor)) return false;
+  const partes = valor.split("@");
+  if (partes.length !== 2) return false;
+  const [local, dominio] = partes;
+  if (!local || local.startsWith(".") || local.endsWith(".") || local.includes("..")) return false;
+  return /^[A-Z0-9.!#$%&'*+/=?^_`{|}~-]+$/i.test(local) &&
+    /^[A-Z0-9](?:[A-Z0-9-]{0,61}[A-Z0-9])?(?:\.[A-Z0-9](?:[A-Z0-9-]{0,61}[A-Z0-9])?)+$/i.test(dominio);
+}
+
+function formatarTelefone(telefone) {
+  const numero = String(telefone ?? "").replace(/\D/g, "").slice(0, 11);
+  if (numero.length <= 2) return numero;
+  if (numero.length <= 7) return `(${numero.slice(0, 2)}) ${numero.slice(2)}`;
+  return `(${numero.slice(0, 2)}) ${numero.length === 11 ? numero.slice(2, 7) : numero.slice(2, 6)}-${numero.length === 11 ? numero.slice(7) : numero.slice(6)}`;
+}
+
+function validarTelefoneWhatsApp(telefone) {
+  return /^[1-9]{2}9\d{8}$/.test(String(telefone ?? "").replace(/\D/g, ""));
+}
+
+function idadeEmAnos(dataNascimento) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(dataNascimento ?? ""))) return -1;
+  const [ano, mes, dia] = String(dataNascimento).split("-").map(Number);
+  const nascimento = new Date(ano, mes - 1, dia);
+  if (Number.isNaN(nascimento.getTime()) || nascimento.getFullYear() !== ano || nascimento.getMonth() !== mes - 1 || nascimento.getDate() !== dia) return -1;
+  const hoje = new Date();
+  let idade = hoje.getFullYear() - nascimento.getFullYear();
+  const aniversarioAindaNaoOcorreu = hoje.getMonth() < nascimento.getMonth() ||
+    (hoje.getMonth() === nascimento.getMonth() && hoje.getDate() < nascimento.getDate());
+  if (aniversarioAindaNaoOcorreu) idade--;
+  return idade;
+}
+
+function dataLimiteMaioridade(anos = 18) {
+  const hoje = new Date();
+  hoje.setFullYear(hoje.getFullYear() - anos);
+  return `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, "0")}-${String(hoje.getDate()).padStart(2, "0")}`;
+}
+
+function validarMaioridade(dataNascimento, idadeMinima = 18) {
+  const idade = idadeEmAnos(dataNascimento);
+  return idade >= idadeMinima;
+}
+
+function senhaAtendePolitica(senha) {
+  const valor = String(senha ?? "");
+  return valor.length >= 8 && /[a-z]/.test(valor) && /[A-Z]/.test(valor) && /\d/.test(valor) && /[^A-Za-z0-9]/.test(valor);
+}
+
+function gerarCodigoVerificacao() {
+  return String(Math.floor(100000 + Math.random() * 900000));
+}
+
 function toast(msg, tipo) {
   const box = $("#toasts");
   const el = document.createElement("div");

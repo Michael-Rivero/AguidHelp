@@ -174,14 +174,14 @@ function viewCadastro() {
         </div>
         <div class="field"><label for="cNome">Nome completo *</label><input id="cNome" required placeholder="Seu nome completo" /></div>
         <div class="grid-2">
-          <div class="field"><label for="cEmail">E-mail *</label><input id="cEmail" type="email" required placeholder="voce@email.com" /></div>
-          <div class="field"><label for="cSenha">Senha *</label><input id="cSenha" type="password" required placeholder="Mín. 4 dígitos" /></div>
+          <div class="field"><label for="cEmail">E-mail *</label><input id="cEmail" type="email" required autocomplete="email" placeholder="voce@email.com" /></div>
+          <div class="field"><label for="cSenha">Senha *</label><input id="cSenha" type="password" required autocomplete="new-password" aria-describedby="cSenhaAjuda" placeholder="Crie uma senha forte" /><small id="cSenhaAjuda" class="card-sub">Mínimo de 8 caracteres, com maiúscula, minúscula, número e símbolo.</small></div>
         </div>
         <div class="grid-2">
-          <div class="field"><label for="cTel">Telefone (WhatsApp) *</label><input id="cTel" required placeholder="(11) 99999-9999" /></div>
+          <div class="field"><label for="cTel">Telefone (WhatsApp) *</label><input id="cTel" inputmode="tel" maxlength="15" autocomplete="tel" required placeholder="(11) 99999-9999" /></div>
           <div class="field"><label for="cCpf">CPF *</label><input id="cCpf" inputmode="numeric" maxlength="14" autocomplete="off" required placeholder="000.000.000-00" aria-describedby="cCpfAviso" /><small id="cCpfAviso" hidden style="display:block;color:var(--vermelho);font-size:.72rem;margin-top:4px">CPF inválido. Confira os dígitos informados.</small></div>
         </div>
-        <div class="field"><label for="cNasc">Data de nascimento *</label><input id="cNasc" type="date" required /></div>
+        <div class="field"><label for="cNasc">Data de nascimento *</label><input id="cNasc" type="date" max="${dataLimiteMaioridade()}" required /><small class="card-sub">Para este marketplace, o cadastro exige idade mínima de 18 anos.</small></div>
         <div id="areaProf" hidden>
           <div class="field"><label for="cAreas">Área de atuação *</label>
             <select id="cAreas" required>
@@ -223,43 +223,80 @@ function viewCadastro() {
   cpfInput.addEventListener("input", atualizarEstadoCPF);
   cpfInput.addEventListener("blur", atualizarEstadoCPF);
 
+  const telefoneInput = $("#cTel");
+  telefoneInput.addEventListener("input", () => { telefoneInput.value = formatarTelefone(telefoneInput.value); });
+
   $("#btnCadastrar").onclick = () => {
     const nome = $("#cNome").value.trim();
-    const email = $("#cEmail").value.trim();
+    const email = $("#cEmail").value.trim().toLowerCase();
     const senha = $("#cSenha").value;
-    const tel = $("#cTel").value.trim();
+    const tel = formatarTelefone($("#cTel").value.trim());
     const cpf = formatarCPF($("#cCpf").value.trim());
     const nasc = $("#cNasc").value;
     if (!nome || !email || !senha || !tel || !cpf || !nasc) { toast("Preencha todos os campos.", "erro"); return; }
-    if (senha.length < 4) { toast("Senha deve ter ao menos 4 caracteres.", "erro"); return; }
+    if (!validarEmail(email)) { toast("Informe um e-mail válido.", "erro"); $("#cEmail").focus(); return; }
+    if (!senhaAtendePolitica(senha)) { toast("A senha não atende ao padrão de segurança.", "erro"); $("#cSenha").focus(); return; }
+    if (!validarTelefoneWhatsApp(tel)) { toast("Informe um número de WhatsApp celular válido com DDD.", "erro"); $("#cTel").focus(); return; }
     if (!validarCPF(cpf)) { toast("Informe um CPF válido.", "erro"); $("#cCpf").focus(); return; }
+    if (!validarMaioridade(nasc, 18)) { toast("O cadastro exige idade mínima de 18 anos.", "erro"); $("#cNasc").focus(); return; }
 
     const dados = DB.dados();
     const existe = [...dados.usuarios.clientes, ...dados.usuarios.profissionais].some((x) => x.email.toLowerCase() === email.toLowerCase());
     if (existe) { toast("Este e-mail já está cadastrado.", "erro"); return; }
 
-    if (tp === "profissional") {
-      dados.usuarios.profissionais.push({
-        id: uid("prof"), nome, email, senha, perfil: "profissional",
-        telefone: tel, cpf, nascimento: nasc, status: "pendente",
-        areas: [$("#cAreas").value], servicosOferecidos: [$("#cServicos").value],
-        experiencia: "", foto: null, perfilCompleto: 40,
-        competencias: {}, documentos: [], avaliacaoMedia: 0, avaliacoesN: 0, servicosConcluidos: 0,
-        saldoDisponivel: 0, saldoPendente: 0, extrato: [], selos: [],
-        localizacao: { lat: -23.5505, lng: -46.6333, cidade: "São Paulo - SP" },
-        cursos: [], biografia: "",
-      });
-    } else {
-      dados.usuarios.clientes.push({
-        id: uid("cli"), nome, email, senha, perfil: "cliente",
-        telefone: tel, cpf, nascimento: nasc,
-        enderecos: [], formasPagamento: [], assinaturas: [],
-      });
-      // Cliente novo já ganha o endereço principal padrão do demo para facilitar agendamentos
+    const telefoneExistente = [...dados.usuarios.clientes, ...dados.usuarios.profissionais].some((x) => String(x.telefone || "").replace(/\D/g, "") === tel.replace(/\D/g, ""));
+    if (telefoneExistente) { toast("Este telefone já está cadastrado.", "erro"); return; }
+
+    const cpfExistente = [...dados.usuarios.clientes, ...dados.usuarios.profissionais].some((x) => String(x.cpf || "").replace(/\D/g, "") === cpf.replace(/\D/g, ""));
+    if (cpfExistente) { toast("Este CPF já está cadastrado.", "erro"); return; }
+
+    confirmarContatosCadastro(email, tel, () => {
+      if (tp === "profissional") {
+        dados.usuarios.profissionais.push({
+          id: uid("prof"), nome, email, senha, perfil: "profissional",
+          telefone: tel, cpf, nascimento: nasc, emailVerificado: true, telefoneVerificado: true, status: "pendente",
+          areas: [$("#cAreas").value], servicosOferecidos: [$("#cServicos").value],
+          experiencia: "", foto: null, perfilCompleto: 40,
+          competencias: {}, documentos: [], avaliacaoMedia: 0, avaliacoesN: 0, servicosConcluidos: 0,
+          saldoDisponivel: 0, saldoPendente: 0, extrato: [], selos: [],
+          localizacao: { lat: -23.5505, lng: -46.6333, cidade: "São Paulo - SP" },
+          cursos: [], biografia: "",
+        });
+      } else {
+        dados.usuarios.clientes.push({
+          id: uid("cli"), nome, email, senha, perfil: "cliente",
+          telefone: tel, cpf, nascimento: nasc, emailVerificado: true, telefoneVerificado: true,
+          enderecos: [], formasPagamento: [], assinaturas: [],
+        });
+        // Cliente novo já ganha o endereço principal padrão do demo para facilitar agendamentos
+      }
+      DB.salvar();
+      toast("Cadastro criado com sucesso! Faça login.", "ok");
+      navegar("/login");
+    });
+  };
+}
+
+function confirmarContatosCadastro(email, telefone, aoConfirmar) {
+  const codigoEmail = gerarCodigoVerificacao();
+  const codigoWhatsApp = gerarCodigoVerificacao();
+  abrirModal(`
+    <h3>🔐 Confirmar contatos</h3>
+    <p class="card-sub">Para concluir o cadastro, confirme o e-mail e o WhatsApp informados.</p>
+    <div class="aviso aviso-info" style="margin:12px 0">MVP demonstrativo: os códigos abaixo simulam o envio. Na operação real, eles serão enviados por provedor de e-mail e WhatsApp.</div>
+    <div class="card-sub" style="margin-bottom:10px"><b>E-mail:</b> ${email}<br /><b>Código de demonstração:</b> ${codigoEmail}</div>
+    <div class="field"><label for="vEmail">Código recebido por e-mail</label><input id="vEmail" inputmode="numeric" maxlength="6" autocomplete="one-time-code" /></div>
+    <div class="card-sub" style="margin:10px 0"><b>WhatsApp:</b> ${telefone}<br /><b>Código de demonstração:</b> ${codigoWhatsApp}</div>
+    <div class="field"><label for="vWhatsApp">Código recebido por WhatsApp</label><input id="vWhatsApp" inputmode="numeric" maxlength="6" autocomplete="one-time-code" /></div>
+    <div class="modal-acoes"><button class="btn btn-contorno btn-sm" id="vCancela">Cancelar</button><button class="btn btn-pri btn-sm" id="vConfirma">Confirmar contatos</button></div>`);
+  $("#vCancela").onclick = fecharModal;
+  $("#vConfirma").onclick = () => {
+    if ($("#vEmail").value.trim() !== codigoEmail || $("#vWhatsApp").value.trim() !== codigoWhatsApp) {
+      toast("Um ou mais códigos estão incorretos.", "erro");
+      return;
     }
-    DB.salvar();
-    toast("Cadastro criado com sucesso! Faça login.", "ok");
-    navegar("/login");
+    fecharModal();
+    aoConfirmar();
   };
 }
 

@@ -62,8 +62,8 @@ API local não tem autenticação e responde CORS *. PUT não valida esquema. A 
 Raiz: versao, criadoEm, config, usuarios:{clientes, profissionais}, admin, servicos, logs.
 
 - config: precoResidencial, precoComercial, precoPosObraM2, comissaoPct (fração), descricaoPlataforma, adicionais [{id,nome,extra}], checklist por categoria e cursos [{id,titulo,desc,nivel,aulas,min}].
-- Cliente: id, nome, email, senha, perfil, telefone, cpf, nascimento, enderecos, formasPagamento, assinaturas. Endereço contém id, apelido, rua, cidade, cep, lat, lng, principal; pagamento guarda tipo/descrição e padrao, sem gateway.
-- Profissional: dados cadastrais, status, areas, servicosOferecidos, experiencia, foto, perfilCompleto, competencias, documentos [{tipo,nome,status}], avaliacaoMedia, avaliacoesN, servicosConcluidos, saldoDisponivel, saldoPendente, extrato, selos, localizacao, cursos, biografia; motivoRecusa quando reprovado.
+- Cliente: id, nome, email, senha, perfil, telefone, cpf, nascimento, emailVerificado, telefoneVerificado, enderecos, formasPagamento, assinaturas. E-mail, telefone e CPF são únicos no cadastro; endereço contém id, apelido, rua, cidade, cep, lat, lng, principal; pagamento guarda tipo/descrição e padrao, sem gateway.
+- Profissional: dados cadastrais, status, areas, servicosOferecidos, experiencia, foto, perfilCompleto, competencias, documentos [{tipo,nome,status}], avaliacaoMedia, avaliacoesN, servicosConcluidos, saldoDisponivel, saldoPendente, extrato, selos, localizacao, cursos, biografia, emailVerificado e telefoneVerificado; motivoRecusa quando reprovado.
 - Serviço: id, idCliente, nomeCliente, idProfissional, tipo, endereco copiado, data, hora, duracaoMin, comodos, areaM2, adicionais (nomes), valor, status, recorrencia, timeline, checkinAt, checkoutAt, checklist [{tarefa,feita}], evidencias, observacoes, avaliacao e chat.
 - Avaliação: nota, comentario e criterios de qualidade, pontualidade e comunicação. Chat: mensagens {de,texto,hora}. Logs: {id,data,msg}.
 
@@ -74,6 +74,8 @@ Seed: dois clientes (Ana/Pedro), três profissionais (Carlos aprovado, Maria em 
 Preço inicial: residencial R$45/cômodo, comercial R$60/cômodo, pós-obra R$18/m². Adicionais: janelas R$25, armários R$20, geladeira R$15, estofados R$30. calcularOrcamento() soma base e adicionais e arredonda para inteiro; duração e frequência não mudam o preço. Comissão inicial 15%; brutoDe(), comissaoDe() e liquidoDe() usam configuração atual, sem congelar comissão na contratação.
 
 Cliente: tipo → detalhes/endereço/data/frequência → profissional aprovado com área compatível → confirmação/pagamento simulado. confirmarServico() cria status oportunidade e idProfissional escolhido; frequência recorrente acrescenta assinatura, sem gerar pedidos futuros automaticamente.
+
+Cadastro: e-mail válido, telefone celular brasileiro com WhatsApp, CPF válido e único, idade mínima operacional de 18 anos e senha com pelo menos 8 caracteres (maiúscula, minúscula, número e símbolo). Antes de criar a conta, o usuário confirma códigos de seis dígitos do e-mail e do WhatsApp. No MVP local, os códigos são exibidos como demonstração; o envio real exige backend e provedores externos.
 
 Profissional: cadastro pendente → envio de nomes de documentos em_analise → aprovação ou reprovação administrativa. Apenas aprovado vê mural. Mural lista todas as oportunidades, sem filtrar pelo profissional escolhido, região ou categoria. Aceitar muda para aceito e substitui idProfissional; recusar cancela globalmente. Lista de oportunidades é calculada antes da função render, podendo permanecer desatualizada após ações.
 
