@@ -123,7 +123,7 @@ function viewAdminUsuarios() {
                 <td>${u.telefone || "—"}</td>
                 <td>${rotuloStatus(u)}</td>
                 <td>${u.excluido ? (u.servicosAnonimizados || 0) : servicosDoUsuario(u).length}</td>
-                <td><div class="acoes"><button class="btn btn-ghost btn-sm" data-usuario-ver="${u.tipo}:${u.id}">Ver</button>${u.tipo === "Profissional" && !u.excluido ? `${u.status !== "aprovado" ? `<button class="btn btn-verde btn-sm" data-usuario-aprovar="${u.id}">Aprovar</button>` : ""}${u.status !== "reprovado" ? `<button class="btn btn-contorno btn-sm" data-usuario-reprovar="${u.id}">Reprovar</button>` : ""}` : ""}${!u.excluido ? `<button class="btn btn-vermelho btn-sm" data-usuario-excluir="${u.tipo}:${u.id}">Excluir dados pessoais</button>` : ""}</div></td>
+                <td><div class="acoes"><button class="btn btn-ghost btn-sm" data-usuario-ver="${u.tipo}:${u.id}">Ver</button>${u.tipo === "Profissional" && !u.excluido ? `${u.status !== "aprovado" ? `<button class="btn btn-verde btn-sm" data-usuario-aprovar="${u.id}">Aprovar</button>` : ""}${u.status !== "reprovado" ? `<button class="btn btn-contorno btn-sm" data-usuario-reprovar="${u.id}">Reprovar</button>` : ""}` : ""}${!u.excluido ? `<button class="btn btn-vermelho btn-sm" data-usuario-excluir="${u.tipo}:${u.id}">Excluir dados pessoais</button>` : `<button class="btn btn-contorno btn-sm" data-usuario-limpar="${u.tipo}:${u.id}">Limpar referências</button>`}</div></td>
               </tr>`).join("") : `<tr><td colspan="7"><div class="vazio">Nenhum usuário encontrado.</div></td></tr>`}
           </tbody>
         </table>
@@ -210,6 +210,21 @@ function viewAdminUsuarios() {
         dados.logs.unshift({ id: uid("log"), data: `${hojeISO(0)} ${agoraHora()}`, msg: `${tipo}: dados pessoais excluídos pela administração; histórico preservado de forma anonimizada.` });
         DB.salvar();
         render();
+      });
+    });
+
+    $$('[data-usuario-limpar]').forEach((botao) => botao.onclick = () => {
+      const [tipo, id] = botao.dataset.usuarioLimpar.split(":");
+      const listaBase = tipo === "Cliente" ? dados.usuarios.clientes : dados.usuarios.profissionais;
+      const u = listaBase.find((x) => x.id === id);
+      if (!u) return;
+      const relacionados = servicosDoUsuario({ ...u, tipo });
+      confirmar(`<h3>Limpar referências pessoais?</h3><p class="card-sub">Serão removidas cópias de dados pessoais que ainda estejam nos ${relacionados.length} serviço(s) histórico(s). Valores, datas e status operacionais serão preservados.</p>`, () => {
+        anonimizarDadosUsuario(dados, u, tipo);
+        dados.logs.unshift({ id: uid("log"), data: `${hojeISO(0)} ${agoraHora()}`, msg: `${tipo}: referências pessoais removidas de histórico anonimizado.` });
+        DB.salvar();
+        render();
+        toast("Referências pessoais removidas do histórico.", "ok");
       });
     });
   };

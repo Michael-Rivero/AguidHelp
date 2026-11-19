@@ -15,6 +15,7 @@ Na rota `/admin/moderacao`, a tabela de curadoria também oferece o botão **Rem
 - Apagamento dos dados pessoais e anonimização dos serviços relacionados, preservando somente o histórico operacional sem vínculo com o titular.
 - Remoção direta de cadastros profissionais na tela de moderação, com a mesma confirmação e regra de preservação de histórico.
 - O mesmo CPF, e-mail e telefone podem ser usados em um novo cadastro depois da exclusão dos dados pessoais.
+- Cadastros que já estavam anonimizados possuem a ação **Limpar referências**, que remove cópias pessoais antigas dos serviços sem apagar seus indicadores operacionais.
 
 ## Regra de exclusão
 
