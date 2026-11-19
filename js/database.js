@@ -29,6 +29,7 @@ const DB = {
         if (dados && dados.usuarios && dados.config && Array.isArray(dados.servicos)) {
           this._modo = "api";
           this._dados = dados;
+          if (migrarCPFsDemo(this._dados)) await this._salvarAgora();
           console.info("[AguidHelp] Dados carregados da API do notebook.");
           return;
         }
@@ -43,12 +44,16 @@ const DB = {
     } catch (e) { /* servidor indisponível → localStorage */ }
     this._modo = "local";
     this._dados = carregarLocal();
+    if (this._dados && migrarCPFsDemo(this._dados)) salvarLocal(this._dados);
     console.info("[AguidHelp] Dados carregados do localStorage (offline).");
   },
 
   /* Retorna os dados (inicia com seed se vazio) */
   dados() {
-    if (!this._dados) this._dados = carregarLocal() || GROW_SEED();
+    if (!this._dados) {
+      this._dados = carregarLocal() || GROW_SEED();
+      if (migrarCPFsDemo(this._dados)) salvarLocal(this._dados);
+    }
     return this._dados;
   },
 
@@ -94,6 +99,28 @@ function carregarLocal() {
 function salvarLocal(dados) {
   try { localStorage.setItem(CHAVE_DB, JSON.stringify(dados)); }
   catch (e) { console.warn("Não foi possível salvar no localStorage", e); }
+}
+
+/* Corrige apenas os CPFs fictícios antigos do seed, sem sobrescrever dados reais editados. */
+function migrarCPFsDemo(dados) {
+  const antigos = {
+    "prof-carlos": ["412.359.870-05", "529.982.247-25"],
+    "prof-maria": ["257.640.118-30", "168.995.350-09"],
+    "prof-juliana": ["388.910.442-71", "935.411.347-80"],
+    "cli-ana": ["122.583.660-08", "286.649.720-10"],
+    "cli-pedro": ["740.221.594-60", "079.477.180-75"],
+  };
+  let alterado = false;
+  for (const lista of [dados?.usuarios?.clientes || [], dados?.usuarios?.profissionais || []]) {
+    for (const usuario of lista) {
+      const regra = antigos[usuario.id];
+      if (regra && usuario.cpf === regra[0]) {
+        usuario.cpf = regra[1];
+        alterado = true;
+      }
+    }
+  }
+  return alterado;
 }
 
 /* ---------- Utilidades de dados ---------- */

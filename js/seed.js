@@ -62,7 +62,7 @@ function GROW_SEED() {
   const profissionais = [
     {
       id: "prof-carlos", nome: "Carlos Lima", email: "carlos@demo.com", senha: "1234", perfil: "profissional",
-      telefone: "(11) 98811-2233", cpf: "412.359.870-05", nascimento: "1992-04-18",
+      telefone: "(11) 98811-2233", cpf: "529.982.247-25", nascimento: "1992-04-18",
       status: "aprovado",
       areas: ["Residencial", "Comercial"],
       servicosOferecidos: ["Faxina simples", "Faxina pesada", "Limpeza pós-obra"],
@@ -93,7 +93,7 @@ function GROW_SEED() {
     },
     {
       id: "prof-maria", nome: "Maria Jesus", email: "maria@demo.com", senha: "1234", perfil: "profissional",
-      telefone: "(11) 97722-3344", cpf: "257.640.118-30", nascimento: "1988-11-02",
+      telefone: "(11) 97722-3344", cpf: "168.995.350-09", nascimento: "1988-11-02",
       status: "em_analise",
       areas: ["Residencial"],
       servicosOferecidos: ["Faxina simples", "Passadoria"],
@@ -116,7 +116,7 @@ function GROW_SEED() {
     },
     {
       id: "prof-juliana", nome: "Juliana Rocha", email: "juliana@demo.com", senha: "1234", perfil: "profissional",
-      telefone: "(11) 96611-2211", cpf: "388.910.442-71", nascimento: "1995-06-27",
+      telefone: "(11) 96611-2211", cpf: "935.411.347-80", nascimento: "1995-06-27",
       status: "reprovado",
       areas: ["Residencial"],
       servicosOferecidos: ["Faxina simples"],
@@ -143,7 +143,7 @@ function GROW_SEED() {
   const clientes = [
     {
       id: "cli-ana", nome: "Ana Souza", email: "ana@demo.com", senha: "1234", perfil: "cliente",
-      telefone: "(11) 99912-8877", cpf: "122.583.660-08", nascimento: "1990-02-14",
+      telefone: "(11) 99912-8877", cpf: "286.649.720-10", nascimento: "1990-02-14",
       enderecos: [
         { id: "end1", apelido: "Minha casa", rua: "Rua das Flores, 123 — Apto 42", cidade: "São Paulo - SP", cep: "01310-100", lat: -23.5613, lng: -46.6559, principal: true },
         { id: "end2", apelido: "Escritório Vetor", rua: "Av. Paulista, 1000 — 8º andar", cidade: "São Paulo - SP", cep: "01310-100", lat: -23.5629, lng: -46.6544, principal: false },
@@ -159,7 +159,7 @@ function GROW_SEED() {
     },
     {
       id: "cli-pedro", nome: "Pedro Martins", email: "pedro@demo.com", senha: "1234", perfil: "cliente",
-      telefone: "(11) 98877-5522", cpf: "740.221.594-60", nascimento: "1985-09-30",
+      telefone: "(11) 98877-5522", cpf: "079.477.180-75", nascimento: "1985-09-30",
       enderecos: [
         { id: "endp1", apelido: "Consultório", rua: "Rua Augusta, 850", cidade: "São Paulo - SP", cep: "01305-100", lat: -23.5560, lng: -46.6550, principal: true },
       ],

@@ -8,7 +8,9 @@ Na rota `/admin/moderacao`, a tabela de curadoria também oferece o botão **Rem
 - Lista completa de clientes e profissionais.
 - Pesquisa por nome, e-mail, CPF ou telefone.
 - Filtro por tipo de perfil.
+- Coluna própria de CPF, com indicação de CPF válido ou inválido para apoiar a conferência administrativa.
 - Visualização dos dados cadastrais e da quantidade de serviços relacionados.
+- Aprovação e reprovação de profissionais diretamente na lista, além da remoção.
 - Exclusão de contas sem serviços associados.
 - Anonimização de contas que possuem histórico de serviços, preservando os registros operacionais.
 - Remoção direta de cadastros profissionais na tela de moderação, com a mesma confirmação e regra de preservação de histórico.

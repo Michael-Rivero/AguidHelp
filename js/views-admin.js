@@ -124,17 +124,18 @@ function viewAdminUsuarios() {
 
       <div class="card scroll-x">
         <table class="tabela">
-          <thead><tr><th>Usuário</th><th>Perfil</th><th>Contato</th><th>Status</th><th>Serviços</th><th>Ações</th></tr></thead>
+          <thead><tr><th>Usuário</th><th>Perfil</th><th>CPF</th><th>Contato</th><th>Status</th><th>Serviços</th><th>Ações</th></tr></thead>
           <tbody>
             ${lista.length ? lista.map((u) => `
               <tr>
                 <td><div class="flex" style="gap:8px"><span class="avatar">${inicialNome(u.nome)}</span><div><b>${u.nome}</b><div class="card-sub">${u.email}</div></div></div></td>
                 <td>${u.tipo}</td>
-                <td><div>${u.telefone || "—"}</div><div class="card-sub">${u.cpf || "CPF anonimizado"}</div></td>
+                <td><div><b>${u.cpf || "—"}</b></div>${u.cpf ? `<div class="card-sub">${validarCPF(u.cpf) ? "CPF válido" : "CPF inválido"}</div>` : `<div class="card-sub">Anonimizado</div>`}</td>
+                <td>${u.telefone || "—"}</td>
                 <td>${rotuloStatus(u)}</td>
                 <td>${servicosDoUsuario(u).length}</td>
-                <td><div class="acoes"><button class="btn btn-ghost btn-sm" data-usuario-ver="${u.tipo}:${u.id}">Ver</button>${!u.excluido ? `<button class="btn btn-vermelho btn-sm" data-usuario-excluir="${u.tipo}:${u.id}">Excluir</button>` : ""}</div></td>
-              </tr>`).join("") : `<tr><td colspan="6"><div class="vazio">Nenhum usuário encontrado.</div></td></tr>`}
+                <td><div class="acoes"><button class="btn btn-ghost btn-sm" data-usuario-ver="${u.tipo}:${u.id}">Ver</button>${u.tipo === "Profissional" && !u.excluido ? `${u.status !== "aprovado" ? `<button class="btn btn-verde btn-sm" data-usuario-aprovar="${u.id}">Aprovar</button>` : ""}${u.status !== "reprovado" ? `<button class="btn btn-contorno btn-sm" data-usuario-reprovar="${u.id}">Reprovar</button>` : ""}` : ""}${!u.excluido ? `<button class="btn btn-vermelho btn-sm" data-usuario-excluir="${u.tipo}:${u.id}">Remover</button>` : ""}</div></td>
+              </tr>`).join("") : `<tr><td colspan="7"><div class="vazio">Nenhum usuário encontrado.</div></td></tr>`}
           </tbody>
         </table>
       </div>`;
@@ -158,6 +159,45 @@ function viewAdminUsuarios() {
         </div>
         <div class="modal-acoes"><button class="btn btn-contorno btn-sm" id="uFecha">Fechar</button></div>`);
       $("#uFecha").onclick = fecharModal;
+    });
+
+    $$('[data-usuario-aprovar]').forEach((botao) => botao.onclick = () => {
+      const p = dados.usuarios.profissionais.find((x) => x.id === botao.dataset.usuarioAprovar);
+      if (!p) return;
+      confirmar(`<h3>Aprovar ${p.nome}?</h3><p class="card-sub">O CPF <b>${p.cpf || "não informado"}</b> foi validado no cadastro. O profissional será liberado para receber oportunidades.</p>`, () => {
+        p.status = "aprovado";
+        p.selos = ["Perfil verificado"];
+        dados.logs.unshift({ id: uid("log"), data: `${hojeISO(0)} ${agoraHora()}`, msg: `${p.nome} aprovado(a) pela administração na gestão de usuários.` });
+        DB.salvar();
+        render();
+        toast(`${p.nome} aprovado! ✅`);
+      });
+    });
+
+    $$('[data-usuario-reprovar]').forEach((botao) => botao.onclick = () => {
+      const p = dados.usuarios.profissionais.find((x) => x.id === botao.dataset.usuarioReprovar);
+      if (!p) return;
+      abrirModal(`
+        <h3>Reprovar ${p.nome}?</h3>
+        <div class="field"><label for="uMotivo">Motivo da reprovação</label>
+          <select id="uMotivo">
+            <option>Documento de antecedentes criminais ausente</option>
+            <option>Documento ilegível ou inválido</option>
+            <option>Dados cadastrais inconsistentes</option>
+            <option>Outro motivo</option>
+          </select>
+        </div>
+        <div class="modal-acoes"><button class="btn btn-contorno btn-sm" id="uCancela">Cancelar</button><button class="btn btn-vermelho btn-sm" id="uConfirmaReprova">Reprovar</button></div>`);
+      $("#uCancela").onclick = fecharModal;
+      $("#uConfirmaReprova").onclick = () => {
+        p.status = "reprovado";
+        p.motivoRecusa = $("#uMotivo").value;
+        dados.logs.unshift({ id: uid("log"), data: `${hojeISO(0)} ${agoraHora()}`, msg: `${p.nome} reprovado(a) na gestão de usuários: ${p.motivoRecusa}` });
+        DB.salvar();
+        fecharModal();
+        render();
+        toast("Cadastro reprovado.");
+      };
     });
 
     $$('[data-usuario-excluir]').forEach((botao) => botao.onclick = () => {
