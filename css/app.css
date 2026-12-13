@@ -61,12 +61,14 @@ h1, h2, h3, p { margin: 0; }
   z-index: 40;
 }
 .topbar .icon-btn { flex: 0 0 auto; }
+.topbar #btnMenu { order: 0; }
 .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.topbar .brand { order: 1; }
 .brand-logo { width: 38px; height: 38px; border-radius: 11px; }
 .brand h1 { font-size: 1.12rem; letter-spacing: -0.02em; white-space: nowrap; }
 .brand h1 span { color: var(--pri); }
 .brand p { font-size: 0.72rem; color: var(--texto-suave); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.topbar-right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.topbar-right { order: 2; margin-left: auto; display: flex; align-items: center; gap: 8px; }
 
 .icon-btn {
   width: var(--conforto-tap); height: var(--conforto-tap);
