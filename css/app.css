@@ -129,6 +129,42 @@ h1, h2, h3, p { margin: 0; }
 .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 
+/* ---------- Perfil profissional — padrão visual do protótipo ---------- */
+.perfil-cabecalho { display:flex; align-items:flex-end; justify-content:space-between; gap:16px; margin-bottom:16px; }
+.perfil-kicker { color:var(--pri); font-size:.72rem; font-weight:800; text-transform:uppercase; letter-spacing:.08em; margin-bottom:4px; }
+.perfil-acoes { display:flex; align-items:center; gap:10px; }
+.perfil-layout { display:grid; grid-template-columns:minmax(0, 1.65fr) minmax(280px, .85fr); gap:18px; align-items:start; }
+.perfil-main, .perfil-lateral { min-width:0; }
+.perfil-destaque { padding:20px; border-color:#dbeafe; }
+.perfil-identidade { display:flex; align-items:center; gap:16px; }
+.perfil-identidade h3 { font-size:1.18rem; margin-bottom:2px; }
+.perfil-progresso { margin-top:18px; padding-top:14px; border-top:1px solid var(--borda); }
+.perfil-percentual { color:var(--pri); }
+.perfil-secao { padding:18px; }
+.perfil-secao-titulo { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; padding-bottom:12px; margin-bottom:14px; border-bottom:1px solid var(--borda); }
+.perfil-secao-titulo h3 { color:#0b4fc4; font-size:1rem; }
+.perfil-icone, .perfil-mais { color:var(--pri); font-size:1.25rem; line-height:1; }
+.perfil-mais { font-size:1.4rem; }
+.perfil-subtitulo { color:var(--texto-suave); font-size:.76rem; font-weight:700; margin:14px 0 8px; }
+.perfil-opcoes { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:10px; }
+.perfil-opcoes-servicos { grid-template-columns:repeat(2, minmax(0, 1fr)); }
+.perfil-opcao { min-height:58px; display:flex; align-items:center; gap:8px; padding:10px; border:1px solid var(--borda); border-radius:12px; background:#fff; color:var(--texto); font-size:.78rem; cursor:pointer; transition:border-color .15s,background .15s,box-shadow .15s; }
+.perfil-opcao input { position:absolute; opacity:0; pointer-events:none; }
+.perfil-opcao.selecionada { border-color:var(--pri); background:var(--pri-claro); box-shadow:0 0 0 2px rgba(37,99,235,.08); color:var(--pri-forte); font-weight:700; }
+.perfil-opcao-check { width:20px; height:20px; flex:0 0 20px; display:grid; place-items:center; border:1px solid var(--borda-forte); border-radius:5px; color:#fff; font-size:.75rem; }
+.perfil-opcao.selecionada .perfil-opcao-check { background:var(--pri); border-color:var(--pri); }
+.perfil-resumo { display:grid; gap:0; }
+.perfil-resumo-linha { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:11px 0; border-bottom:1px solid var(--borda); font-size:.78rem; }
+.perfil-resumo-linha:last-child { border-bottom:0; padding-bottom:0; }
+.perfil-numero { padding:3px 9px; border-radius:8px; background:var(--pri-claro); color:var(--pri); }
+.perfil-competencias { display:grid; gap:13px; }
+.perfil-competencia { display:grid; gap:5px; font-size:.78rem; }
+.perfil-competencia .barra { height:7px; }
+.perfil-documentos { display:grid; gap:0; margin-bottom:14px; }
+.perfil-documento { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px 0; border-bottom:1px solid var(--borda); font-size:.76rem; }
+.perfil-documento:last-child { border-bottom:0; }
+.perfil-aviso { margin-top:2px; }
+
 /* ---------- KPIs ---------- */
 .kpi-card { padding: 14px 16px; }
 .kpi-valor { font-size: 1.35rem; font-weight: 800; letter-spacing: -0.03em; }
@@ -446,6 +482,9 @@ h1, h2, h3, p { margin: 0; }
   .education-kpis { grid-template-columns:repeat(2, minmax(0,1fr)); }
   .education-columns { grid-template-columns:1fr; }
   .education-side-column { grid-row:2; }
+  .perfil-layout { grid-template-columns:1fr; }
+  .perfil-lateral { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:14px; }
+  .perfil-lateral .perfil-secao { margin-bottom:0; }
 }
 @media (max-width: 620px) {
   .education-heading-icon { display:none; }
@@ -457,6 +496,11 @@ h1, h2, h3, p { margin: 0; }
   .education-categories { grid-template-columns:repeat(2, minmax(0,1fr)); }
   .education-tip { align-items:flex-start; flex-wrap:wrap; }
   .education-tip button { margin-left:43px; }
+  .perfil-cabecalho { align-items:flex-start; flex-direction:column; }
+  .perfil-acoes { width:100%; justify-content:space-between; }
+  .perfil-acoes .btn { flex:1; }
+  .perfil-opcoes, .perfil-opcoes-servicos { grid-template-columns:1fr; }
+  .perfil-lateral { grid-template-columns:1fr; }
 }
 
 /* ---------- Redução de movimento ---------- */

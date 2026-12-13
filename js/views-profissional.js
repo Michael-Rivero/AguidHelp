@@ -67,74 +67,87 @@ function viewProfPerfil() {
   const u = usuarioAtual();
   const render = () => {
     app.innerHTML = `
-      <div class="flex-between" style="margin-bottom:12px">
-        <div><h2>👤 Meu perfil e competências</h2><p class="card-sub">Gestão de perfil e competências profissionais (RF01)</p></div>
-        ${chipStatus(u.status)}
+      <div class="perfil-cabecalho">
+        <div><div class="perfil-kicker">Meu espaço profissional</div><h2>Meu perfil e competências</h2><p class="card-sub">Gerencie suas informações, experiência e serviços oferecidos.</p></div>
+        <div class="perfil-acoes"><span>${chipStatus(u.status)}</span><button class="btn btn-pri" id="pSalvar">💾 Salvar alterações</button></div>
       </div>
 
-      <div class="card">
-        <div class="flex-between" style="margin-bottom:8px">
-          <div class="flex"><span class="avatar-grande">${inicialNome(u.nome)}</span>
-            <div><b style="font-size:1.05rem">${u.nome}</b>
-              <div class="card-sub">${u.email} · ${u.telefone}</div>
-              <div class="card-sub">${u.avaliacaoMedia ? estrelasHtml(u.avaliacaoMedia) + " · " + u.avaliacoesN + " avaliações" : "Sem avaliações ainda"}</div>
+      <div class="perfil-layout">
+        <main class="perfil-main">
+          <div class="card perfil-destaque">
+            <div class="perfil-identidade"><span class="avatar-grande">${inicialNome(u.nome)}</span><div><h3>${u.nome}</h3><p class="card-sub">${u.email} · ${u.telefone || "Telefone não informado"}</p><p class="card-sub">${u.avaliacaoMedia ? estrelasHtml(u.avaliacaoMedia) + " · " + u.avaliacoesN + " avaliações" : "Sem avaliações ainda"}</p></div></div>
+            <div class="perfil-progresso"><div class="flex-between"><b>Perfil completo</b><b class="perfil-percentual">${u.perfilCompleto}%</b></div><div class="barra"><span style="width:${u.perfilCompleto}%"></span></div><p class="card-sub">Mantenha seus dados atualizados para aumentar suas oportunidades.</p></div>
+          </div>
+
+          <div class="card perfil-secao">
+            <div class="perfil-secao-titulo"><div><h3>1. Informações pessoais</h3><p class="card-sub">Dados básicos usados na apresentação do seu perfil.</p></div><span class="perfil-icone">✎</span></div>
+            <div class="grid-2">
+              <div class="field"><label for="pNome">Nome completo</label><input id="pNome" value="${u.nome}" /></div>
+              <div class="field"><label for="pTel">Telefone</label><input id="pTel" value="${u.telefone || ""}" /></div>
+              <div class="field"><label for="pCpf">CPF</label><input id="pCpf" value="${u.cpf || ""}" disabled /></div>
+              <div class="field"><label>Data de nascimento</label><input type="date" value="${u.nascimento || ""}" disabled /></div>
             </div>
           </div>
-        </div>
-        <div class="barra" style="margin:10px 0 6px"><span style="width:${u.perfilCompleto}%"></span></div>
-        <div class="card-sub">Perfil ${u.perfilCompleto}% completo</div>
-      </div>
 
-      <div class="card">
-        <h3 style="margin-bottom:10px">Informações pessoais</h3>
-        <div class="grid-2">
-          <div class="field"><label>Nome completo</label><input id="pNome" value="${u.nome}" /></div>
-          <div class="field"><label>Telefone</label><input id="pTel" value="${u.telefone || ""}" /></div>
-          <div class="field"><label>CPF</label><input id="pCpf" value="${u.cpf || ""}" disabled /></div>
-          <div class="field"><label>Data de nascimento</label><input type="date" value="${u.nascimento || ""}" disabled /></div>
-        </div>
-      </div>
-
-      <div class="card">
-        <h3 style="margin-bottom:10px">Áreas de atuação</h3>
-        <div class="flex" style="flex-wrap:wrap;gap:8px">
-          ${["Residencial", "Comercial", "Pós-obra"].map((a) => `
-            <label class="chip" style="padding:8px 14px;border:2px solid ${u.areas.includes(a) ? "var(--pri)" : "var(--borda)"};background:${u.areas.includes(a) ? "var(--pri-claro)" : "#fff"};cursor:pointer;color:${u.areas.includes(a) ? "var(--pri)" : "var(--texto-suave)"}">
-              <input type="checkbox" data-area="${a}" ${u.areas.includes(a) ? "checked" : ""} style="display:none"/> ${a}
-            </label>`).join("")}
-        </div>
-      </div>
-
-      <div class="card">
-        <h3 style="margin-bottom:10px">Experiência profissional</h3>
-        <div class="field"><textarea id="pExp" placeholder="Conte sua experiência e qualificações...">${u.experiencia || ""}</textarea></div>
-        <div class="field"><label>Serviços oferecidos</label>
-          <div class="flex" style="flex-wrap:wrap;gap:8px">
-            ${["Faxina simples", "Faxina pesada", "Limpeza pós-obra", "Passadoria", "Limpeza de escritórios"].map((s) => `
-              <label class="chip chip-cinza" style="cursor:pointer"><input type="checkbox" data-svc="${s}" ${u.servicosOferecidos.includes(s) ? "checked" : ""} style="display:none"/> ${s}</label>`).join("")}
+          <div class="card perfil-secao">
+            <div class="perfil-secao-titulo"><div><h3>2. Serviços e áreas de atuação</h3><p class="card-sub">Selecione os serviços que você oferece na plataforma.</p></div><span class="perfil-mais">＋</span></div>
+            <div class="perfil-opcoes">
+              ${["Residencial", "Comercial", "Pós-obra"].map((a) => `<label class="perfil-opcao ${u.areas.includes(a) ? "selecionada" : ""}"><input type="checkbox" data-area="${a}" ${u.areas.includes(a) ? "checked" : ""}/><span class="perfil-opcao-check">${u.areas.includes(a) ? "✓" : ""}</span><span>🏠 ${a}</span></label>`).join("")}
+            </div>
+            <div class="perfil-subtitulo">Serviços oferecidos</div>
+            <div class="perfil-opcoes perfil-opcoes-servicos">
+              ${["Faxina simples", "Faxina pesada", "Limpeza pós-obra", "Passadoria", "Limpeza de escritórios"].map((s) => `<label class="perfil-opcao ${u.servicosOferecidos.includes(s) ? "selecionada" : ""}"><input type="checkbox" data-svc="${s}" ${u.servicosOferecidos.includes(s) ? "checked" : ""}/><span class="perfil-opcao-check">${u.servicosOferecidos.includes(s) ? "✓" : ""}</span><span>${s}</span></label>`).join("")}
+            </div>
           </div>
-        </div>
+
+          <div class="card perfil-secao">
+            <div class="perfil-secao-titulo"><div><h3>3. Experiência profissional</h3><p class="card-sub">Conte sua experiência e qualificações profissionais.</p></div><span class="perfil-mais">＋</span></div>
+            <div class="field"><textarea id="pExp" placeholder="Conte sua experiência e qualificações...">${u.experiencia || ""}</textarea></div>
+          </div>
+        </main>
+
+        <aside class="perfil-lateral">
+          <div class="card perfil-secao">
+            <div class="perfil-secao-titulo"><h3>Resumo do perfil</h3></div>
+            <div class="perfil-resumo">
+              <div class="perfil-resumo-linha"><span>🛡️ Perfil verificado</span>${u.status === "aprovado" ? `<span class="chip chip-verde">Sim</span>` : `<span class="chip chip-ambar">Pendente</span>`}</div>
+              <div class="perfil-resumo-linha"><span>◎ Status do cadastro</span>${chipStatus(u.status)}</div>
+              <div class="perfil-resumo-linha"><span>★ Avaliação média</span><b>${u.avaliacaoMedia ? `${Number(u.avaliacaoMedia).toFixed(1).replace(".", ",")} (${u.avaliacoesN})` : "—"}</b></div>
+              <div class="perfil-resumo-linha"><span>▣ Serviços realizados</span><b class="perfil-numero">${u.servicosConcluidos || 0}</b></div>
+            </div>
+          </div>
+
+          <div class="card perfil-secao">
+            <div class="perfil-secao-titulo"><h3>Competências principais</h3></div>
+            <div class="perfil-competencias">
+              ${["Residencial", "Comercial", "Pós-obra"].map((c) => `<div class="perfil-competencia"><div class="flex-between"><span>${c}</span><b>${u.competencias[c] || 0}%</b></div><div class="barra"><span style="width:${u.competencias[c] || 0}%"></span></div></div>`).join("")}
+            </div>
+          </div>
+
+          <div class="card perfil-secao">
+            <div class="perfil-secao-titulo"><h3>Documentos</h3></div>
+            <div class="perfil-documentos">
+              ${["RG", "CPF", "Comprovante de residência", "Antecedentes criminais"].map((doc) => { const item = u.documentos.find((d) => d.tipo === doc); return `<div class="perfil-documento"><span>▣ ${doc}</span>${item && item.status === "aprovado" ? `<span class="chip chip-verde">Verificado</span>` : item ? `<span class="chip chip-ambar">Em análise</span>` : `<span class="chip chip-cinza">Pendente</span>`}</div>`; }).join("")}
+            </div>
+            <button class="btn btn-contorno btn-sm btn-lg" id="pDocumentos" type="button">Gerenciar documentos →</button>
+          </div>
+        </aside>
       </div>
 
-      <div class="card">
-        <h3 style="margin-bottom:10px">Competências (níveis de habilidade)</h3>
-        ${["Residencial", "Comercial", "Pós-obra"].map((c) => `
-          <div class="linha">
-            <span>${c}</span>
-            <div style="flex:1;max-width:180px"><div class="barra"><span style="width:${u.competencias[c] || 0}%"></span></div></div>
-            <b>${u.competencias[c] || 0}%</b>
-          </div>`).join("")}
-      </div>
-
-      <button class="btn btn-pri btn-lg" id="pSalvar">Salvar alterações</button>`;
+      <div class="aviso aviso-info perfil-aviso">ⓘ Mantenha seu perfil atualizado para aumentar suas chances de receber oportunidades.</div>`;
+    $("#pDocumentos").onclick = () => navegar("/profissional/documentos");
 
     $$("input[data-area]").forEach((cb) => cb.onchange = (e) => {
       if (e.target.checked) u.areas.push(e.target.dataset.area);
       else u.areas = u.areas.filter((x) => x !== e.target.dataset.area);
+      const label = e.target.closest(".perfil-opcao");
+      if (label) { label.classList.toggle("selecionada", e.target.checked); label.querySelector(".perfil-opcao-check").textContent = e.target.checked ? "✓" : ""; }
     });
     $$("input[data-svc]").forEach((cb) => cb.onchange = (e) => {
       if (e.target.checked) u.servicosOferecidos.push(e.target.dataset.svc);
       else u.servicosOferecidos = u.servicosOferecidos.filter((x) => x !== e.target.dataset.svc);
+      const label = e.target.closest(".perfil-opcao");
+      if (label) { label.classList.toggle("selecionada", e.target.checked); label.querySelector(".perfil-opcao-check").textContent = e.target.checked ? "✓" : ""; }
     });
     $("#pSalvar").onclick = () => {
       u.nome = $("#pNome").value.trim() || u.nome;
