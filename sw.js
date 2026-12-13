@@ -1,18 +1,18 @@
 /* Aguid@Help — Service Worker (PWA): instalação offline */
-const CACHE = "aguidhelp-v21";
+const CACHE = "aguidhelp-v22";
 const CACHE_STATIC = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
-  "./css/app.css?v=21",
-  "./js/database.js?v=21",
-  "./js/seed.js?v=21",
-  "./js/ui.js?v=21",
-  "./js/views-comuns.js?v=21",
-  "./js/views-cliente.js?v=21",
-  "./js/views-profissional.js?v=21",
-  "./js/views-admin.js?v=21",
-  "./js/app.js?v=21",
+  "./css/app.css?v=22",
+  "./js/database.js?v=22",
+  "./js/seed.js?v=22",
+  "./js/ui.js?v=22",
+  "./js/views-comuns.js?v=22",
+  "./js/views-cliente.js?v=22",
+  "./js/views-profissional.js?v=22",
+  "./js/views-admin.js?v=22",
+  "./js/app.js?v=22",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./assets/educacao-tecnicas-limpeza.mp4",
@@ -39,6 +39,22 @@ self.addEventListener("fetch", (e) => {
   if (url.pathname.includes("/api/")) return;
 
   if (e.request.method !== "GET") return;
+
+  // HTML e o próprio service worker precisam consultar a rede para detectar versões novas.
+  if (e.request.mode === "navigate" || url.pathname.endsWith("/sw.js")) {
+    e.respondWith(
+      fetch(e.request, { cache: "no-store" })
+        .then((resp) => {
+          if (resp && resp.ok && url.origin === location.origin) {
+            const clone = resp.clone();
+            caches.open(CACHE).then((c) => c.put(e.request, clone));
+          }
+          return resp;
+        })
+        .catch(() => caches.match(e.request).then((cached) => cached || caches.match("./index.html")))
+    );
+    return;
+  }
 
   e.respondWith(
     caches.match(e.request).then((cached) => {

@@ -125,7 +125,10 @@ function rotear() {
 /* ---------- Registro de service worker (PWA) ---------- */
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("sw.js").catch(() => {});
+    navigator.serviceWorker.register("sw.js?v=22", { updateViaCache: "none" }).then((registro) => {
+      registro.update();
+      navigator.serviceWorker.addEventListener("controllerchange", () => window.location.reload(), { once: true });
+    }).catch(() => {});
   });
 }
 
