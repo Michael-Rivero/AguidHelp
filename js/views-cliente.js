@@ -254,7 +254,7 @@ function viewClientePedidos() {
     .sort((a, b) => (b.data + b.hora).localeCompare(a.data + a.hora));
 
   app.innerHTML = `
-    <h2>Meus pedidos</h2>
+    <h2>Meus serviços</h2>
     <p class="card-sub" style="margin-bottom:14px">Acompanhe o status de cada serviço em tempo real (RF11).</p>
     <div class="lista">
       ${meus.length ? meus.map(cardServico).join("") : `<div class="card vazio">Nenhum pedido ainda. Agende sua primeira limpeza! 🧹</div>`}
@@ -432,7 +432,7 @@ function viewClientePagamentos() {
   const render = () => {
     app.innerHTML = `
       <div class="flex-between" style="margin-bottom:12px">
-        <div><h2>💳 Formas de pagamento</h2><p class="card-sub">Cartão, PIX e débito processados por gateway seguro (RF12).</p></div>
+        <div><h2>💳 Financeiro</h2><p class="card-sub">Formas de pagamento e informações financeiras do cliente (RF12).</p></div>
         <button class="btn btn-pri btn-sm" id="addPag">+ Nova</button>
       </div>
       <div class="lista">

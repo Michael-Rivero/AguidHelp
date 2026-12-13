@@ -44,18 +44,18 @@ const ROTAS = {
 
 const TABS = {
   cliente: [
-    { icone: ICONES.home, label: "Início", hash: "/cliente/home" },
-    { icone: ICONES.agendar, label: "Agendar", hash: "/cliente/agendar" },
-    { icone: ICONES.agenda, label: "Pedidos", hash: "/cliente/pedidos" },
-    { icone: ICONES.mensagens, label: "Msg", hash: "/cliente/mensagens" },
-    { icone: ICONES.perfil, label: "Conta", hash: "/cliente/conta" },
+    { icone: ICONES.perfil, label: "Perfil", hash: "/cliente/conta" },
+    { icone: ICONES.agendar, label: "Agendamentos", hash: "/cliente/agendar" },
+    { icone: ICONES.agenda, label: "Serviços", hash: "/cliente/pedidos" },
+    { icone: ICONES.financeiro, label: "Financeiro", hash: "/cliente/pagamentos" },
+    { icone: ICONES.mensagens, label: "Mensagens", hash: "/cliente/mensagens" },
   ],
   profissional: [
-    { icone: ICONES.home, label: "Início", hash: "/profissional/home" },
-    { icone: ICONES.mural, label: "Mural", hash: "/profissional/mural" },
-    { icone: ICONES.agenda, label: "Serviços", hash: "/profissional/servicos" },
-    { icone: ICONES.financeiro, label: "Finanças", hash: "/profissional/financeiro" },
-    { icone: ICONES.educacao, label: "Cursos", hash: "/profissional/educacao" },
+    { icone: ICONES.perfil, label: "Perfil", hash: "/profissional/perfil" },
+    { icone: ICONES.mural, label: "Oportunidades", hash: "/profissional/mural" },
+    { icone: ICONES.agenda, label: "Agendamentos", hash: "/profissional/servicos" },
+    { icone: ICONES.financeiro, label: "Financeiro", hash: "/profissional/financeiro" },
+    { icone: ICONES.educacao, label: "Educação", hash: "/profissional/educacao" },
   ],
   admin: [
     { icone: ICONES.admin, label: "Dashboard", hash: "/admin/dashboard" },

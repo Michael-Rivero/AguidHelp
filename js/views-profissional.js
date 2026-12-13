@@ -235,8 +235,8 @@ function viewProfMural() {
   const ops = dados.servicos.filter((s) => s.status === "oportunidade");
   const render = () => {
     app.innerHTML = `
-      <h2>🗂️ Mural de oportunidades</h2>
-      <p class="card-sub" style="margin-bottom:14px">Serviços disponíveis na sua região — aceite ou recuse (RF04).</p>
+      <h2>🗂️ Oportunidades disponíveis</h2>
+      <p class="card-sub" style="margin-bottom:14px">Encontre serviços disponíveis na sua região e escolha os que deseja aceitar (RF04).</p>
       <div class="lista">
         ${ops.length ? ops.map((s) => `
           <div class="card">
@@ -285,7 +285,7 @@ function viewProfServicos() {
   const dados = DB.dados();
   const meus = dados.servicos.filter((s) => s.idProfissional === u.id).sort((a, b) => (b.data + b.hora).localeCompare(a.data + a.hora));
   app.innerHTML = `
-    <h2>📅 Meus serviços</h2>
+    <h2>📅 Agendamentos e serviços</h2>
     <p class="card-sub" style="margin-bottom:14px">Agenda de serviços aceitos e histórico.</p>
     <div class="lista">
       ${meus.length ? meus.map(cardServico).join("") : `<div class="card vazio">Você ainda não aceitou serviços.</div>`}
@@ -433,7 +433,7 @@ function viewProfFinanceiro() {
 
   const render = () => {
     app.innerHTML = `
-      <h2>💰 Painel financeiro e saques</h2>
+      <h2>💰 Financeiro</h2>
       <p class="card-sub" style="margin-bottom:14px">Renda digna: ganhos, comissões e transferências via PIX (RF06).</p>
 
       <div class="grid-3">

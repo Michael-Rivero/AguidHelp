@@ -316,35 +316,35 @@ function montarMenus() {
 
   if (sessao.perfil === "cliente") {
     MENU_ITENS_SESSAO = [
-      { icone: ICONES.home, label: "Início", hash: "/cliente/home" },
-      { icone: ICONES.agendar, label: "Agendar limpeza", hash: "/cliente/agendar" },
-      { icone: ICONES.agenda, label: "Meus pedidos", hash: "/cliente/pedidos" },
-      { icone: ICONES.enderecos, label: "Endereços", hash: "/cliente/enderecos" },
-      { icone: ICONES.pagamentos, label: "Pagamentos", hash: "/cliente/pagamentos" },
+      { icone: ICONES.perfil, label: "Meu perfil", hash: "/cliente/conta" },
+      { icone: ICONES.agendar, label: "Agendamentos", hash: "/cliente/agendar" },
+      { icone: ICONES.servico, label: "Meus serviços", hash: "/cliente/pedidos" },
+      { icone: ICONES.financeiro, label: "Financeiro", hash: "/cliente/pagamentos" },
       { icone: ICONES.mensagens, label: "Mensagens", hash: "/cliente/mensagens" },
-      { icone: ICONES.perfil, label: "Minha conta · LGPD", hash: "/cliente/conta" },
+      { icone: ICONES.enderecos, label: "Endereços", hash: "/cliente/enderecos" },
+      { icone: ICONES.home, label: "Início", hash: "/cliente/home" },
       { icone: ICONES.sair, label: "Sair", hash: "/sair" },
     ];
   } else if (sessao.perfil === "profissional") {
     MENU_ITENS_SESSAO = [
-      { icone: ICONES.home, label: "Início", hash: "/profissional/home" },
-      { icone: ICONES.mural, label: "Mural de oportunidades", hash: "/profissional/mural" },
-      { icone: ICONES.agenda, label: "Meus serviços", hash: "/profissional/servicos" },
-      { icone: ICONES.financeiro, label: "Financeiro e saques", hash: "/profissional/financeiro" },
-      { icone: ICONES.educacao, label: "Aguid@Educação", hash: "/profissional/educacao" },
+      { icone: ICONES.perfil, label: "Meu perfil", hash: "/profissional/perfil" },
+      { icone: ICONES.mural, label: "Oportunidades", hash: "/profissional/mural" },
+      { icone: ICONES.agenda, label: "Agendamentos e serviços", hash: "/profissional/servicos" },
+      { icone: ICONES.financeiro, label: "Financeiro", hash: "/profissional/financeiro" },
+      { icone: ICONES.educacao, label: "Educação", hash: "/profissional/educacao" },
       { icone: ICONES.mensagens, label: "Mensagens", hash: "/profissional/mensagens" },
-      { icone: ICONES.perfil, label: "Meu perfil e competências", hash: "/profissional/perfil" },
-      { icone: ICONES.perfil, label: "🛡️ Documentos e verificação", hash: "/profissional/documentos" },
+      { icone: ICONES.perfil, label: "Documentos e verificação", hash: "/profissional/documentos" },
+      { icone: ICONES.config, label: "Configurações e privacidade", hash: "/profissional/conta" },
       { icone: ICONES.sair, label: "Sair", hash: "/sair" },
     ];
   } else {
     MENU_ITENS_SESSAO = [
       { icone: ICONES.admin, label: "Dashboard", hash: "/admin/dashboard" },
-      { icone: ICONES.perfil, label: "Gestão de usuários", hash: "/admin/usuarios" },
-      { icone: ICONES.moderacao, label: "Moderação de perfis", hash: "/admin/moderacao" },
+      { icone: ICONES.perfil, label: "Usuários", hash: "/admin/usuarios" },
+      { icone: ICONES.moderacao, label: "Aprovações e moderação", hash: "/admin/moderacao" },
       { icone: ICONES.monitor, label: "Monitoramento", hash: "/admin/monitoramento" },
-      { icone: ICONES.repasses, label: "Repasses financeiros", hash: "/admin/repasses" },
-      { icone: ICONES.config, label: "Configuração do negócio", hash: "/admin/config" },
+      { icone: ICONES.repasses, label: "Financeiro e repasses", hash: "/admin/repasses" },
+      { icone: ICONES.config, label: "Configurações", hash: "/admin/config" },
       { icone: ICONES.sair, label: "Sair", hash: "/sair" },
     ];
   }
@@ -374,8 +374,8 @@ function viewContaLGPD(perfilBase) {
   const app = $("#app");
   const u = usuarioAtual();
   app.innerHTML = `
-    <h2>👤 Minha conta</h2>
-    <p class="card-sub" style="margin-bottom:14px">Dados pessoais, privacidade e conformidade com a LGPD (RF25).</p>
+    <h2>👤 Meu perfil</h2>
+    <p class="card-sub" style="margin-bottom:14px">Dados pessoais, configurações e privacidade conforme a LGPD (RF25).</p>
 
     <div class="card">
       <h3 style="margin-bottom:12px">Dados da conta</h3>
