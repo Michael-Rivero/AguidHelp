@@ -122,13 +122,25 @@ function rotear() {
   window.scrollTo(0, 0);
 }
 
+/* ---------- Atualização automática do PWA ---------- */
+function verificarAtualizacaoPwa() {
+  if (!("serviceWorker" in navigator)) return;
+  navigator.serviceWorker.getRegistration().then((registro) => {
+    if (registro) registro.update();
+  }).catch(() => {});
+}
+
 /* ---------- Registro de service worker (PWA) ---------- */
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("sw.js?v=24", { updateViaCache: "none" }).then((registro) => {
+    navigator.serviceWorker.register("sw.js?v=25", { updateViaCache: "none" }).then((registro) => {
       registro.update();
       navigator.serviceWorker.addEventListener("controllerchange", () => window.location.reload(), { once: true });
     }).catch(() => {});
+  });
+  window.addEventListener("pageshow", verificarAtualizacaoPwa);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") verificarAtualizacaoPwa();
   });
 }
 
