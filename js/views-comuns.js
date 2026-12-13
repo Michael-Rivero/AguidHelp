@@ -362,11 +362,13 @@ function renderTopbar() {
   };
   const [nomePerfil, sub] = rotulos[sessao.perfil] || ["", ""];
   $("#topbarSub").textContent = sub || "Limpeza profissional";
+  const btnMenu = $("#btnMenu");
+  btnMenu.hidden = false;
+  btnMenu.innerHTML = "☰";
+  btnMenu.setAttribute("aria-label", "Abrir menu");
   const right = $("#topbarRight");
   right.innerHTML = `
-    <span class="tag">${nomePerfil}</span>
-    <button class="icon-btn" id="btnTopMenu" aria-label="Menu">☰</button>`;
-  $("#btnTopMenu").onclick = () => renderDrawer(MENU_ITENS_SESSAO, DRAWER_EXTRA);
+    <span class="tag">${nomePerfil}</span>`;
 }
 
 /* ---------- LGPD / Conta (Cliente e Profissional usam esta tela) ---------- */
