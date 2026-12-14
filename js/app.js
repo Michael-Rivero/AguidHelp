@@ -105,8 +105,9 @@ function rotear() {
 
   // Atualiza UI comum
   if (rota.publico || raw === "/sair" || raw === "") {
-    ocultarBarra("#topbar");
+    mostrarBarra("#topbar");
     ocultarBarra("#tabbar");
+    renderTopbarPublico();
   } else {
     mostrarBarra("#topbar");
     mostrarBarra("#tabbar");

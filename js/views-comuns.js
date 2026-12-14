@@ -371,6 +371,15 @@ function renderTopbar() {
     <span class="tag">${nomePerfil}</span>`;
 }
 
+function renderTopbarPublico() {
+  const top = $("#topbar");
+  top.hidden = false;
+  $("#topbarSub").textContent = "Limpeza profissional";
+  const btnMenu = $("#btnMenu");
+  btnMenu.hidden = true;
+  $("#topbarRight").innerHTML = `<span class="tag">Aguid@Help</span>`;
+}
+
 /* ---------- LGPD / Conta (Cliente e Profissional usam esta tela) ---------- */
 function viewContaLGPD(perfilBase) {
   const app = $("#app");

@@ -58,7 +58,8 @@ h1, h2, h3, p { margin: 0; }
   background: rgba(255,255,255,0.92);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--borda);
-  z-index: 40;
+  z-index: 1200;
+  isolation: isolate;
 }
 .topbar .icon-btn { flex: 0 0 auto; }
 .topbar #btnMenu { order: 0; }
@@ -96,6 +97,23 @@ h1, h2, h3, p { margin: 0; }
 }
 .app:focus { outline: none; }
 
+/* Cabeçalho visual comum às telas do aplicativo */
+.app > h2:first-child {
+  color: #0b1f4b;
+  font-size: clamp(1.35rem, 2.8vw, 1.9rem);
+  letter-spacing: -0.035em;
+  margin-bottom: 5px;
+}
+.app > h2:first-child + .card-sub {
+  margin-bottom: 18px !important;
+  font-size: .84rem;
+}
+.app > .card,
+.app > .lista > .item {
+  border-radius: 16px;
+  box-shadow: var(--sombra);
+}
+
 /* ---------- Navegação inferior (mobile) ---------- */
 .tabbar {
   position: fixed !important; left: 0 !important; right: 0 !important; bottom: 0 !important; top: auto !important;
@@ -105,7 +123,7 @@ h1, h2, h3, p { margin: 0; }
   background: rgba(255,255,255,0.96);
   backdrop-filter: blur(10px);
   border-top: 1px solid var(--borda);
-  z-index: 1000;
+  z-index: 1300;
   transform: translate3d(0, 0, 0);
   -webkit-transform: translate3d(0, 0, 0);
   -webkit-backdrop-filter: blur(10px);
@@ -304,7 +322,7 @@ h1, h2, h3, p { margin: 0; }
 /* ---------- Modal ---------- */
 .modal-backdrop {
   position: fixed; inset: 0; background: rgba(15,23,42,0.5);
-  display: grid; place-items: center; z-index: 60; padding: 18px;
+  display: grid; place-items: center; z-index: 2000; padding: 18px;
   backdrop-filter: blur(2px);
 }
 .modal {
@@ -319,13 +337,27 @@ h1, h2, h3, p { margin: 0; }
 .modal h3 { font-size: 1.05rem; margin-bottom: 12px; }
 .modal-acoes { display: flex; gap: 10px; justify-content: flex-end; margin-top: 16px; flex-wrap: wrap; }
 
-/* ---------- Drawer (menu lateral mobile) ---------- */
-.overlay { position: fixed; inset: 0; background: rgba(15,23,42,0.45); z-index: 50; }
+/* ---------- Drawer lateral (não cobre o cabeçalho nem a barra inferior) ---------- */
+.overlay {
+  position: fixed;
+  top: var(--topbar-h);
+  right: 0;
+  bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
+  left: 0;
+  background: rgba(15,23,42,0.45);
+  z-index: 1100;
+}
 .drawer {
-  position: fixed; top: 0; left: 0; bottom: 0; width: min(300px, 82vw);
-  background: var(--superficie); z-index: 51;
+  position: fixed;
+  top: var(--topbar-h);
+  left: 0;
+  bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
+  width: min(320px, 86vw);
+  background: var(--superficie);
+  z-index: 1110;
   padding: 18px 12px;
   overflow-y: auto;
+  border-right: 1px solid var(--borda);
   box-shadow: var(--sombra-forte);
 }
 .drawer .menu-item {
@@ -338,7 +370,7 @@ h1, h2, h3, p { margin: 0; }
 .drawer .menu-item.painel { color: var(--texto-suave); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; padding: 14px 12px 6px; }
 
 /* ---------- Toasts ---------- */
-.toasts { position: fixed; top: calc(var(--topbar-h) + 8px); left: 50%; transform: translateX(-50%); z-index: 80; display: grid; gap: 8px; width: min(420px, 92vw); }
+.toasts { position: fixed; top: calc(var(--topbar-h) + 8px); left: 50%; transform: translateX(-50%); z-index: 2100; display: grid; gap: 8px; width: min(420px, 92vw); }
 .toast {
   background: #0f172a; color: #fff; padding: 12px 16px; border-radius: 14px;
   font-size: 0.86rem; font-weight: 600; box-shadow: var(--sombra-forte);
