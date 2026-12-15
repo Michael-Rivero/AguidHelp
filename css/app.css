@@ -43,11 +43,14 @@ body {
   -webkit-font-smoothing: antialiased;
   touch-action: pan-x pan-y;
 }
-.splash { position:fixed; inset:0; z-index:3000; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; color:#fff; background:radial-gradient(circle at 50% 35%,#168ee8 0%,#1264d8 38%,#071a38 100%); opacity:1; transition:opacity .42s ease, visibility .42s ease; overflow:hidden; }
+.splash { position:fixed; inset:0; z-index:3000; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; color:#fff; background:radial-gradient(circle at 50% 35%,#168ee8 0%,#1264d8 38%,#071a38 100%); opacity:1; transition:opacity .42s ease, visibility .42s ease; overflow:hidden; isolation:isolate; }
+.splash::before { content:""; position:absolute; inset:0; z-index:0; pointer-events:none; background:radial-gradient(circle at 50% 35%,#168ee8 0%,#1264d8 38%,#071a38 100%); opacity:0; }
+.splash > * { position:relative; z-index:1; }
 .splash[hidden] { display:none; }
 .splash.saindo { opacity:0; visibility:hidden; }
 body.rota-publica .splash.saindo { opacity:1; visibility:visible; background:transparent; pointer-events:none; }
-body.rota-publica .splash { animation:splash-fundo-publica 5.2s ease forwards; }
+body.rota-publica .splash { color:#101a32; background:#fff; }
+body.rota-publica .splash::before { animation:splash-fundo-overlay 5.2s ease forwards; }
 body.rota-publica .splash .splash-orbita { animation:splash-apresentacao 5.2s cubic-bezier(.2,.8,.25,1) forwards; }
 body.rota-publica .splash .splash-orbita::before, body.rota-publica .splash .splash-orbita::after { animation-duration:2.2s; }
 body.rota-publica .splash h1 span { animation:splash-cor-marca 5.2s ease forwards; }
@@ -77,10 +80,10 @@ body.rota-publica .splash.saindo h1, body.rota-publica .splash.saindo p, body.ro
   78% { transform:scale(.76) translateY(-13vh); }
   100% { transform:scale(.66) translateY(-31vh); }
 }
-@keyframes splash-fundo-publica {
-  0%, 12% { color:#101a32; background:#fff; }
-  30%, 78% { color:#fff; background:radial-gradient(circle at 50% 35%,#168ee8 0%,#1264d8 38%,#071a38 100%); }
-  100% { color:#101a32; background:transparent; }
+@keyframes splash-fundo-overlay {
+  0%, 12% { opacity:0; }
+  34%, 78% { opacity:1; }
+  100% { opacity:0; }
 }
 @keyframes splash-cor-marca {
   0%, 12% { color:#2563eb; }
