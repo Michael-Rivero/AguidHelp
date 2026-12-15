@@ -72,6 +72,7 @@ h1, h2, h3, p { margin: 0; }
 .brand p { font-size: 0.72rem; color: var(--texto-suave); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .topbar-right { order: 2; margin-left: auto; display: flex; align-items: center; gap: 8px; }
 .topbar-right .tag { padding: 6px 12px; font-size: .9rem; font-weight: 800; }
+.topbar-titulo { color: var(--pri-forte); background: var(--pri-claro); }
 
 .icon-btn {
   width: var(--conforto-tap); height: var(--conforto-tap);
@@ -364,24 +365,27 @@ h1, h2, h3, p { margin: 0; }
   position: fixed;
   top: var(--topbar-h);
   left: 0;
-  bottom: auto;
+  bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
   width: min(320px, 86vw);
-  max-height: calc(100vh - var(--topbar-h) - var(--tabbar-h) - env(safe-area-inset-bottom) - 12px);
+  height: calc(100vh - var(--topbar-h) - var(--tabbar-h) - env(safe-area-inset-bottom));
+  max-height: none;
   background: var(--superficie);
   z-index: 1110;
-  padding: 18px 12px;
+  padding: 10px 10px;
   overflow-y: auto;
   border-right: 1px solid var(--borda);
-  border-bottom-right-radius: 16px;
+  border-bottom-right-radius: 0;
   box-shadow: var(--sombra-forte);
 }
 .drawer .menu-item {
-  display: flex; align-items: center; gap: 12px;
-  width: 100%; padding: 12px 12px; border: 0; border-radius: 12px;
-  background: transparent; color: var(--texto); font-weight: 600; font-size: 0.92rem;
+  display: flex; align-items: center; gap: 10px;
+  width: 100%; padding: 9px 10px; border: 0; border-radius: 10px;
+  background: transparent; color: var(--texto); font-weight: 600; font-size: 0.86rem;
   text-align: left;
 }
-.drawer .menu-item:hover { background: var(--pri-claro); color: var(--pri); }
+.drawer .menu-item:hover, .drawer .menu-item.ativo { background: var(--pri-claro); color: var(--pri); }
+.drawer-identidade { display:flex; align-items:center; gap:10px; padding:8px 10px 10px; margin-bottom:6px; border-bottom:1px solid var(--borda); }
+.drawer-perfil { color:var(--pri); font-size:.72rem; font-weight:800; margin-top:2px; }
 .drawer .menu-item.painel { color: var(--texto-suave); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; padding: 14px 12px 6px; }
 
 /* ---------- Toasts ---------- */

@@ -309,10 +309,11 @@ function montarMenus() {
   if (!sessao) return;
   const u = usuarioAtual();
   const ini = inicialNome(u ? u.nome : "");
+  const perfilNome = { cliente: "Cliente", profissional: "Profissional", admin: "Administrador" }[sessao.perfil] || "Usuário";
   DRAWER_EXTRA = `
-    <div class="flex" style="padding:8px 12px 16px;border-bottom:1px solid var(--borda);margin-bottom:10px">
+    <div class="drawer-identidade">
       <span class="avatar">${ini}</span>
-      <div><b>${u ? u.nome : ""}</b><div style="font-size:0.72rem;color:var(--texto-suave)">${u ? u.email : ""}</div></div>
+      <div><b>${u ? u.nome : ""}</b><div class="drawer-perfil">${perfilNome}</div></div>
     </div>`;
 
   if (sessao.perfil === "cliente") {
@@ -356,12 +357,13 @@ function renderTopbar() {
   const top = $("#topbar");
   top.hidden = false;
   const u = usuarioAtual();
-  const rotulos = {
-    cliente: ["Cliente", "Agende sua limpeza"],
-    profissional: ["Profissional", "Seus serviços e ganhos"],
-    admin: ["Administração", "Operação da plataforma"],
+  const subtitulos = {
+    cliente: "Agende sua limpeza",
+    profissional: "Seus serviços e ganhos",
+    admin: "Operação da plataforma",
   };
-  const [nomePerfil, sub] = rotulos[sessao.perfil] || ["", ""];
+  const titulo = tituloTelaAtual();
+  const sub = subtitulos[sessao.perfil] || "";
   $("#topbarSub").textContent = sub || "Limpeza profissional";
   const btnMenu = $("#btnMenu");
   btnMenu.hidden = false;
@@ -369,7 +371,25 @@ function renderTopbar() {
   btnMenu.setAttribute("aria-label", "Abrir menu");
   const right = $("#topbarRight");
   right.innerHTML = `
-    <span class="tag">${nomePerfil}</span>`;
+    <span class="tag topbar-titulo">${titulo}</span>`;
+}
+
+function tituloTelaAtual() {
+  const atual = hashAtual();
+  const titulos = {
+    "/cliente/home": "Início", "/cliente/agendar": "Agendamentos", "/cliente/pedidos": "Meus serviços",
+    "/cliente/enderecos": "Endereços", "/cliente/pagamentos": "Financeiro", "/cliente/mensagens": "Mensagens",
+    "/cliente/conta": "Perfil", "/cliente/servico": "Serviço",
+    "/profissional/home": "Início", "/profissional/perfil": "Perfil", "/profissional/documentos": "Documentos",
+    "/profissional/mural": "Oportunidades", "/profissional/servicos": "Agendamentos", "/profissional/financeiro": "Financeiro",
+    "/profissional/educacao": "Educação", "/profissional/mensagens": "Mensagens", "/profissional/conta": "Configurações",
+    "/profissional/servico": "Serviço", "/admin/dashboard": "Início", "/admin/usuarios": "Usuários",
+    "/admin/moderacao": "Aprovações", "/admin/monitoramento": "Monitoramento", "/admin/repasses": "Repasses",
+    "/admin/config": "Configurações",
+  };
+  const partes = atual.split("/").filter(Boolean);
+  const base = partes.length >= 3 ? `/${partes[0]}/${partes[1]}` : atual;
+  return titulos[atual] || titulos[base] || "Aguid@Help";
 }
 
 function renderTopbarPublico() {

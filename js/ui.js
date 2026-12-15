@@ -243,12 +243,16 @@ function renderTabbar(itens, ativo) {
 
 function renderDrawer(itens, extraHtml) {
   const d = $("#drawer");
+  const atual = hashAtual();
+  const base = atual.split("/").slice(0, 3).join("/");
   d.innerHTML = (extraHtml || "") + itens.map((it) =>
-    `<button class="menu-item" data-goto="${it.hash}">${it.icone} ${it.label}</button>`).join("");
+    `<button class="menu-item ${it.hash === atual || it.hash === base ? "ativo" : ""}" data-goto="${it.hash}" ${it.hash === atual || it.hash === base ? "aria-current=page" : ""}>${it.icone} <span>${it.label}</span></button>`).join("");
   d.querySelectorAll("[data-goto]").forEach((b) => b.onclick = () => { fecharDrawer(); navegar(b.dataset.goto); });
   $("#overlay").hidden = false;
   $("#overlay").style.display = "block";
-  $("#btnMenu").hidden = true;
+  $("#btnMenu").hidden = false;
+  $("#btnMenu").innerHTML = "×";
+  $("#btnMenu").setAttribute("aria-label", "Fechar menu");
   d.hidden = false;
   d.style.display = "block";
 }
@@ -257,10 +261,17 @@ function fecharDrawer() {
   $("#overlay").style.display = "none";
   $("#drawer").hidden = true;
   $("#drawer").style.display = "none";
-  if (typeof sessao !== "undefined" && sessao) $("#btnMenu").hidden = false;
+  if (typeof sessao !== "undefined" && sessao) {
+    $("#btnMenu").hidden = false;
+    $("#btnMenu").innerHTML = "☰";
+    $("#btnMenu").setAttribute("aria-label", "Abrir menu");
+  }
 }
 $("#overlay").addEventListener("click", fecharDrawer);
-$("#btnMenu").addEventListener("click", () => renderDrawer(MENU_ITENS_SESSAO, DRAWER_EXTRA));
+$("#btnMenu").addEventListener("click", () => {
+  if (!$("#drawer").hidden) fecharDrawer();
+  else renderDrawer(MENU_ITENS_SESSAO, DRAWER_EXTRA);
+});
 
 /* ---------- Cartão de serviço (reuso) ---------- */
 function cardServico(s) {
