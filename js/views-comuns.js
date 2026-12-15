@@ -86,15 +86,15 @@ function viewLogin() {
       <button class="btn btn-contorno btn-lg" id="btnInstalar" style="margin-top:10px">📲 Instalar o aplicativo</button>
 
       <footer class="login-rodape">
-        <p class="login-social-titulo">Acompanhe o Aguid@Help</p>
+        <p class="login-social-titulo">Acompanhe nossas redes sociais</p>
         <div class="login-sociais" aria-label="Redes sociais do Aguid@Help">
-          <span class="social-icone social-whatsapp" title="WhatsApp" aria-label="WhatsApp">◔</span>
-          <span class="social-icone social-instagram" title="Instagram" aria-label="Instagram">◎</span>
-          <span class="social-icone social-facebook" title="Facebook" aria-label="Facebook">f</span>
-          <span class="social-icone social-threads" title="Threads" aria-label="Threads">@</span>
-          <span class="social-icone social-tiktok" title="TikTok" aria-label="TikTok">♪</span>
-          <span class="social-icone social-youtube" title="YouTube" aria-label="YouTube">▶</span>
-          <span class="social-icone social-email" title="E-mail" aria-label="E-mail">✉</span>
+          <span class="social-icone social-whatsapp" title="WhatsApp" aria-label="WhatsApp"><img src="https://cdn.simpleicons.org/whatsapp/ffffff" alt="" /></span>
+          <span class="social-icone social-instagram" title="Instagram" aria-label="Instagram"><img src="https://cdn.simpleicons.org/instagram/ffffff" alt="" /></span>
+          <span class="social-icone social-facebook" title="Facebook" aria-label="Facebook"><img src="https://cdn.simpleicons.org/facebook/ffffff" alt="" /></span>
+          <span class="social-icone social-threads" title="Threads" aria-label="Threads"><img src="https://cdn.simpleicons.org/threads/ffffff" alt="" /></span>
+          <span class="social-icone social-tiktok" title="TikTok" aria-label="TikTok"><img src="https://cdn.simpleicons.org/tiktok/ffffff" alt="" /></span>
+          <span class="social-icone social-youtube" title="YouTube" aria-label="YouTube"><img src="https://cdn.simpleicons.org/youtube/ffffff" alt="" /></span>
+          <span class="social-icone social-email" title="E-mail" aria-label="E-mail"><span class="email-glyph">✉</span></span>
         </div>
         <p class="login-copyright">© 2026 Aguid@Help · Todos os direitos reservados.</p>
       </footer>
