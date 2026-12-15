@@ -242,7 +242,7 @@ function viewAdminModeracao() {
     const lista = dados.usuarios.profissionais;
     app.innerHTML = `
       <h2>🔎 Curadoria e moderação</h2>
-      <p class="card-sub" style="margin-bottom:14px">Analise documentos e aprove/reprove perfis (RF17).</p>
+      <p class="card-sub" style="margin-bottom:14px">Analise documentos e aprove ou reprove perfis.</p>
       <div class="card scroll-x">
         <table class="tabela">
           <thead><tr><th>Profissional</th><th>Áreas</th><th>Documentos</th><th>Status</th><th>Ações</th></tr></thead>
@@ -289,7 +289,7 @@ function viewAdminModeracao() {
 
     $$("[data-aprov]").forEach((b) => b.onclick = () => {
       const p = lista.find((x) => x.id === b.dataset.aprov);
-      confirmar(`<h3>Aprovar ${p.nome}?</h3><p class="card-sub">O profissional será liberado para receber oportunidades no mural (RF03/RF04).</p>`, () => {
+      confirmar(`<h3>Aprovar ${p.nome}?</h3><p class="card-sub">O profissional será liberado para receber oportunidades no mural.</p>`, () => {
         p.status = "aprovado";
         p.selos = ["Perfil verificado"];
         dados.logs.unshift({ id: uid("log"), data: `${hojeISO(0)} ${agoraHora()}`, msg: `${p.nome} aprovado(a) pela curadoria.` });
@@ -352,7 +352,7 @@ function viewAdminMonitoramento() {
   const ativos = dados.servicos.filter((s) => ["aceito", "em_andamento"].includes(s.status));
   app.innerHTML = `
     <h2>🛰️ Monitoramento em tempo real</h2>
-    <p class="card-sub" style="margin-bottom:14px">Acompanhe a execução dos serviços ativos (RF18). Mapa logístico com Google Maps API (simulado).</p>
+    <p class="card-sub" style="margin-bottom:14px">Acompanhe a execução dos serviços ativos. Mapa logístico com Google Maps API (simulado).</p>
     <div class="card" style="background:var(--pri-claro);border-color:#bfdbfe;margin-bottom:14px">
       <div class="flex-between">
         <div><b>🗺️ Mapa operacional</b><div class="card-sub">Marcadores gerados a partir dos check-ins dos profissionais.</div></div>
@@ -384,7 +384,7 @@ function viewAdminRepasses() {
 
     app.innerHTML = `
       <h2>🔄 Conciliação e repasses</h2>
-      <p class="card-sub" style="margin-bottom:14px">Valores devidos a cada profissional após dedução de comissão (RF20).</p>
+      <p class="card-sub" style="margin-bottom:14px">Valores devidos a cada profissional após o fechamento de cada serviço.</p>
       <div class="card">
         <div class="flex-between">
           <div><b>Total pendente de repasse</b><div class="kpi-valor montante" style="color:var(--ambar)">${fmtBrl(totalPend)}</div></div>
@@ -441,7 +441,7 @@ function viewAdminConfig() {
   const render = () => {
     app.innerHTML = `
       <h2>⚙️ Configuração do negócio</h2>
-      <p class="card-sub" style="margin-bottom:14px">Preços, comissões e categorias — sem necessidade de programação (RF19).</p>
+      <p class="card-sub" style="margin-bottom:14px">Preços, comissões e categorias — sem necessidade de programação.</p>
 
       <div class="card">
         <h3 style="margin-bottom:10px">💰 Preços e taxas</h3>
@@ -458,7 +458,7 @@ function viewAdminConfig() {
       </div>
 
       <div class="card">
-        <h3 style="margin-bottom:10px">✅ Check-lists de qualidade (RF21)</h3>
+        <h3 style="margin-bottom:10px">✅ Check-lists de qualidade</h3>
         <p class="card-sub" style="margin-bottom:12px">Modelos de tarefas obrigatórias exibidas ao profissional durante a execução.</p>
         ${Object.keys(cfg.checklist).map((cat) => `
           <div style="margin-bottom:14px">
@@ -476,9 +476,10 @@ function viewAdminConfig() {
       </div>`;
 
     $("#cSalva").onclick = () => {
-      cfg.precoResidencial = Number($("#cRes").value) || 45;
-      cfg.precoComercial = Number($("#cCom").value) || 60;
-      cfg.precoPosObraM2 = Number($("#cPos").value) || 18;
+      cfg.precoResidencial = Number($("#cRes").value) || 40;
+      cfg.precoComercial = Number($("#cCom").value) || 55;
+      cfg.precoPosObraM2 = Number($("#cPos").value) || 15;
+      cfg.precosVersao = 2;
       cfg.comissaoPct = (Number($("#cComi").value) || 15) / 100;
       DB.salvar();
       toast("Configurações atualizadas! Os próximos orçamentos já refletem os valores. 💰", "ok");

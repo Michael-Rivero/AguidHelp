@@ -29,7 +29,7 @@ const DB = {
         if (dados && dados.usuarios && dados.config && Array.isArray(dados.servicos)) {
           this._modo = "api";
           this._dados = dados;
-          if (migrarCPFsDemo(this._dados)) await this._salvarAgora();
+          if (migrarCPFsDemo(this._dados) || migrarPrecosDemo(this._dados)) await this._salvarAgora();
           console.info("[AguidHelp] Dados carregados da API do notebook.");
           return;
         }
@@ -44,7 +44,7 @@ const DB = {
     } catch (e) { /* servidor indisponível → localStorage */ }
     this._modo = "local";
     this._dados = carregarLocal();
-    if (this._dados && migrarCPFsDemo(this._dados)) salvarLocal(this._dados);
+    if (this._dados && (migrarCPFsDemo(this._dados) || migrarPrecosDemo(this._dados))) salvarLocal(this._dados);
     console.info("[AguidHelp] Dados carregados do localStorage (offline).");
   },
 
@@ -52,7 +52,7 @@ const DB = {
   dados() {
     if (!this._dados) {
       this._dados = carregarLocal() || GROW_SEED();
-      if (migrarCPFsDemo(this._dados)) salvarLocal(this._dados);
+      if (migrarCPFsDemo(this._dados) || migrarPrecosDemo(this._dados)) salvarLocal(this._dados);
     }
     return this._dados;
   },
@@ -119,6 +119,44 @@ function migrarCPFsDemo(dados) {
         alterado = true;
       }
     }
+  }
+  return alterado;
+}
+
+/* Atualiza somente os valores originais do seed; preços alterados pelo administrador são preservados. */
+function migrarPrecosDemo(dados) {
+  const cfg = dados?.config;
+  if (!cfg) return false;
+  let alterado = false;
+  const eraSeedAntigo = Number(cfg.precoResidencial) === 45 && Number(cfg.precoComercial) === 60 && Number(cfg.precoPosObraM2) === 18;
+  if (eraSeedAntigo && !cfg.precosVersao) {
+    cfg.precoResidencial = 40;
+    cfg.precoComercial = 55;
+    cfg.precoPosObraM2 = 15;
+    cfg.precosVersao = 2;
+    alterado = true;
+  } else if (!cfg.precosVersao) {
+    cfg.precosVersao = 2;
+    alterado = true;
+  }
+  const servicosAntigos = {
+    "svc-op1": [265, 289],
+    "svc-op2": [1241.6, 1159],
+    "svc-aceito": [245, 259],
+    "svc-andamento": [180, 189],
+    "svc-concluido": [270, 295],
+    "svc-avaliado": [450, 336],
+  };
+  if (!dados.precosDemoVersao && Array.isArray(dados.servicos)) {
+    for (const s of dados.servicos) {
+      const regra = servicosAntigos[s.id];
+      if (regra && Number(s.valor) === regra[0]) {
+        s.valor = regra[1];
+        alterado = true;
+      }
+    }
+    dados.precosDemoVersao = 2;
+    alterado = true;
   }
   return alterado;
 }

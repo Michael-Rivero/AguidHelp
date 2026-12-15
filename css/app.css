@@ -443,7 +443,7 @@ h1, h2, h3, p { margin: 0; }
 .aviso-erro { background: var(--vermelho-claro); color: var(--vermelho); }
 .aviso-ok { background: var(--verde-claro); color: #166534; }
 
-/* ---------- Aguid@Educação / Tela 09 ---------- */
+/* ---------- Aguid@Educação ---------- */
 .education-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:18px; margin-bottom:18px; }
 .education-heading h2 { font-size:clamp(1.4rem, 3vw, 2rem); letter-spacing:-.035em; }
 .education-heading p { margin-top:5px; font-size:.98rem; color:var(--texto); }

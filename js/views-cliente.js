@@ -40,7 +40,7 @@ function viewClienteHome() {
         <div class="flex-between">
           <div><b>${a.tipo}</b> · ${a.frequencia.toLowerCase()}<br><span class="card-sub">${a.valor ? fmtBrl(a.valor) : ""} por ciclo · ativa</span></div>
           <span class="chip chip-verde">Ativa</span>
-        </div>`).join("") : `<div class="vazio">Você ainda não tem assinatura. Na hora de agendar, escolha a frequência <b>semanal</b>, <b>quinzenal</b> ou <b>mensal</b> (RF15).</div>`}
+        </div>`).join("") : `<div class="vazio">Você ainda não tem assinatura. Na hora de agendar, escolha a frequência <b>semanal</b>, <b>quinzenal</b> ou <b>mensal</b>.</div>`}
     </div>`;
 
   $("#hAgendar").onclick = () => navegar("/cliente/agendar");
@@ -113,7 +113,7 @@ function viewClienteAgendar() {
           </select>
         </div>
         <div class="field"><label>Adicionais</label><div id="aAdds"></div></div>
-        <div class="field"><label>Frequência (assinatura — RF15)</label>
+        <div class="field"><label>Frequência da assinatura</label>
           <select id="aFreq">
             <option value="unica">Serviço avulso</option>
             <option value="semanal">Semanal (recorrente)</option>
@@ -125,7 +125,7 @@ function viewClienteAgendar() {
       const profs = dados.usuarios.profissionais.filter((p) => p.status === "aprovado" && p.areas.includes(AG.tipo));
       corpo = `
         <h3>3 · Escolha o profissional</h3>
-        <p class="card-sub" style="margin-bottom:10px">Profissionais próximos, avaliados e verificados pela plataforma (RF10/RF24).</p>
+        <p class="card-sub" style="margin-bottom:10px">Profissionais próximos, avaliados e verificados pela plataforma.</p>
         <div class="lista">
           ${profs.length ? profs.map((p) => `
             <div class="item ${AG.profissionalId === p.id ? "ativo" : ""}" data-prof="${p.id}">
@@ -158,13 +158,13 @@ function viewClienteAgendar() {
             ${(u.formasPagamento || []).map((x) => `<option value="${x.id}" ${x.id === AG.pagamentoId ? "selected" : ""}>${x.tipo} — ${x.desc}</option>`).join("") || '<option value="">Cadastre um pagamento</option>'}
           </select>
         </div>
-        <div class="aviso aviso-info">💳 O pagamento é processado por um gateway seguro (RF12 — simulado no MVP). O valor fica reservado e o serviço é publicado no mural do profissional.</div>
+      <div class="aviso aviso-info">💳 O pagamento é processado por um gateway seguro (simulado no MVP). O valor fica reservado e o serviço é publicado no mural do profissional.</div>
         <button class="btn btn-pri btn-lg" id="aConfirmar">Confirmar e pagar ✅</button>`;
     }
 
     app.innerHTML = `
       <h2 style="margin-bottom:4px">Agendar limpeza</h2>
-      <p class="card-sub" style="margin-bottom:14px">Orçamento instantâneo em tempo real (RF14)</p>
+      <p class="card-sub" style="margin-bottom:14px">Orçamento instantâneo em tempo real.</p>
       ${stepper}
       <div class="card">${corpo}</div>
       <div class="flex-between" style="margin-top:4px">
@@ -258,7 +258,7 @@ function viewClientePedidos() {
 
   app.innerHTML = `
     <h2>Meus serviços</h2>
-    <p class="card-sub" style="margin-bottom:14px">Acompanhe o status de cada serviço em tempo real (RF11).</p>
+    <p class="card-sub" style="margin-bottom:14px">Acompanhe o status de cada serviço em tempo real.</p>
     <div class="lista">
       ${meus.length ? meus.map(cardServico).join("") : `<div class="card vazio">Nenhum pedido ainda. Agende sua primeira limpeza! 🧹</div>`}
     </div>`;
@@ -329,7 +329,7 @@ function abrirAvaliacao(s) {
         ${[1,2,3,4,5].map((i) => `<button data-n="${i}" class="${i <= nota ? "marcada" : ""}">★</button>`).join("")}
       </div>
     </div>
-    <div class="field"><label>Quais critérios evaluate bem? (RF13)</label>
+    <div class="field"><label>Quais critérios você avaliaria?</label>
       <span class="card-sub">Qualidade · Pontualidade · Comunicação</span>
     </div>
     <div class="field"><label>Comentário</label><textarea id="eaTexto" placeholder="Conte como foi a experiência..."></textarea></div>
@@ -371,7 +371,7 @@ function viewClienteEnderecos() {
   const render = () => {
     app.innerHTML = `
       <div class="flex-between" style="margin-bottom:12px">
-        <div><h2>📍 Meus endereços</h2><p class="card-sub">Cadastre casa, escritório e outros locais (RF08).</p></div>
+        <div><h2>📍 Meus endereços</h2><p class="card-sub">Cadastre casa, escritório e outros locais.</p></div>
         <button class="btn btn-pri btn-sm" id="addEnd">+ Novo</button>
       </div>
       <div class="lista">
@@ -435,7 +435,7 @@ function viewClientePagamentos() {
   const render = () => {
     app.innerHTML = `
       <div class="flex-between" style="margin-bottom:12px">
-        <div><h2>💳 Financeiro</h2><p class="card-sub">Formas de pagamento e informações financeiras do cliente (RF12).</p></div>
+        <div><h2>💳 Financeiro</h2><p class="card-sub">Formas de pagamento e informações financeiras do cliente.</p></div>
         <button class="btn btn-pri btn-sm" id="addPag">+ Nova</button>
       </div>
       <div class="lista">
@@ -486,7 +486,7 @@ function viewClienteMensagens() {
   const meus = dados.servicos.filter((s) => s.idCliente === u.id && (s.chat || []).length >= 0).sort((a, b) => b.data.localeCompare(a.data));
   app.innerHTML = `
     <h2>💬 Mensagens</h2>
-    <p class="card-sub" style="margin-bottom:14px">Chat interno protegido — sem expor seu número (RF23).</p>
+    <p class="card-sub" style="margin-bottom:14px">Chat interno protegido — sem expor seu número.</p>
     <div class="lista">
       ${meus.length ? meus.map((s) => `
         <div class="item" data-svc="${s.id}">

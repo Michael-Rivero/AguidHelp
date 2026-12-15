@@ -16,7 +16,7 @@ function viewProfHome() {
     <div class="card" style="border-color:#fde68a;background:#fffbeb">
       <div class="flex-between">
         <div>
-          <b>📋 Status da sua adesão (RF03)</b>
+          <b>📋 Status da sua adesão</b>
           <div class="card-sub" style="margin-top:4px">${statusAdesaoTexto(u)}</div>
         </div>
         ${chipStatus(u.status)}
@@ -169,7 +169,7 @@ function viewProfDocumentos() {
   const render = () => {
     app.innerHTML = `
       <h2>🛡️ Verificação de segurança</h2>
-      <p class="card-sub" style="margin-bottom:14px">Upload de documentos e antecedentes criminais — pilar de credibilidade (RF02).</p>
+      <p class="card-sub" style="margin-bottom:14px">Envie seus documentos e antecedentes criminais para concluir a verificação.</p>
 
       ${u.status === "aprovado" ? `<div class="aviso aviso-ok">✅ Sua documentação foi aprovada. Você está liberado para atuar.</div>` : u.status === "em_analise" ? `<div class="aviso aviso-alerta">🕓 Documentação em análise pela equipe administrativa.</div>` : `<div class="aviso aviso-info">📤 Envie os documentos obrigatórios abaixo para dar início à análise.</div>`}
 
@@ -229,14 +229,14 @@ function viewProfMural() {
   const u = usuarioAtual();
   const dados = DB.dados();
   if (u.status !== "aprovado") {
-    app.innerHTML = `<div class="card vazio">🔒 O mural de oportunidades fica disponível após a aprovação do cadastro (RF03).</div>`;
+    app.innerHTML = `<div class="card vazio">🔒 O mural de oportunidades fica disponível após a aprovação do cadastro.</div>`;
     return;
   }
   const ops = dados.servicos.filter((s) => s.status === "oportunidade");
   const render = () => {
     app.innerHTML = `
       <h2>🗂️ Oportunidades disponíveis</h2>
-      <p class="card-sub" style="margin-bottom:14px">Encontre serviços disponíveis na sua região e escolha os que deseja aceitar (RF04).</p>
+      <p class="card-sub" style="margin-bottom:14px">Encontre serviços disponíveis na sua região e escolha os que deseja aceitar.</p>
       <div class="lista">
         ${ops.length ? ops.map((s) => `
           <div class="card">
@@ -248,7 +248,7 @@ function viewProfMural() {
             <div class="linha"><span>⏱ Duração</span><b>${horaHoras(s.duracaoMin)}</b></div>
             <div class="linha"><span>🧺 Escopo</span><b>${s.comodos ? s.comodos + " cômodos" : s.areaM2 + " m²"}${s.adicionais.length ? " + " + s.adicionais.join(", ") : ""}</b></div>
             <div class="linha"><span>🧑 Cliente</span><b>${s.nomeCliente}</b></div>
-            <div class="linha" style="font-size:1.05rem;border-top:2px solid var(--borda)"><span><b>Você recebe</b></span><b class="montante pos">${fmtBrl(liquidoDe(s))}</b></div>
+            <div class="linha" style="font-size:1.05rem;border-top:2px solid var(--borda)"><span><b>Valor</b></span><b class="montante pos">${fmtBrl(liquidoDe(s))}</b></div>
             <div class="flex" style="margin-top:12px">
               <button class="btn btn-verde" style="flex:1" data-aceita="${s.id}">✓ Aceitar</button>
               <button class="btn btn-contorno" style="flex:1" data-recusa="${s.id}">✕ Recusar</button>
@@ -315,23 +315,23 @@ function viewProfServico(id) {
           <div class="linha"><span>Cliente</span><b>${s.nomeCliente}</b></div>
           <div class="linha"><span>Endereço</span><b>${s.endereco.rua}</b></div>
           <div class="linha"><span>Duração prevista</span><b>${horaHoras(s.duracaoMin)}</b></div>
-          <div class="linha"><span>Valor do seu repasse</span><b class="montante pos">${fmtBrl(liquidoDe(s))}</b></div>
+          <div class="linha"><span>Valor</span><b class="montante pos">${fmtBrl(liquidoDe(s))}</b></div>
           ${s.checkinAt ? `<div class="linha"><span>Check-in</span><b>${s.checkinAt}</b></div>` : ""}
           ${s.checkoutAt ? `<div class="linha"><span>Check-out</span><b>${s.checkoutAt}</b></div>` : ""}
           ${s.observacoes ? `<div class="aviso aviso-info" style="margin-top:8px">📝 ${s.observacoes}</div>` : ""}
         </div>
         <div class="card">
-          <h3 style="margin-bottom:10px">🕐 Execução (RF05)</h3>
+          <h3 style="margin-bottom:10px">🕐 Execução</h3>
           <div class="center" style="margin:6px 0 12px">
             ${s.status === "em_andamento" ? `<div class="kpi-valor" style="font-size:2rem">${horaHoras(new Date() - new Date(s.checkinAt.replace(" ", "T")) > 0 ? Math.round((new Date() - new Date(s.checkinAt.replace(" ", "T"))) / 60000) : 0)}</div><div class="card-sub">tempo de serviço</div>`
               : `<div class="kpi-valor" style="color:var(--pri)">${s.status === "concluido" || s.status === "avaliado" ? "✅ Concluído" : "Aguardando início"}</div>`}
           </div>
           ${s.status === "aceito" ? `
             <button class="btn btn-pri btn-lg" id="bCheckin">📍 Realizar check-in</button>
-            <p class="card-sub" style="text-align:center;margin-top:8px">Valida a presença via geolocalização do dispositivo (RF05/RF24).</p>` : ""}
+            <p class="card-sub" style="text-align:center;margin-top:8px">Valida a presença via geolocalização do dispositivo.</p>` : ""}
           ${s.status === "em_andamento" ? `
             <div class="barra verde" style="margin-bottom:8px"><span style="width:${pctCheck}%"></span></div>
-            <div class="card-sub" style="margin-bottom:10px">Checklist: ${feitas}/${cheque.length} tarefas (RF21)</div>
+            <div class="card-sub" style="margin-bottom:10px">Checklist: ${feitas}/${cheque.length} tarefas</div>
             <button class="btn btn-verde btn-lg" id="bCheckout" ${pctCheck < 100 ? "disabled" : ""}>✅ Finalizar (check-out)</button>
             ${pctCheck < 100 ? `<p class="card-sub" style="text-align:center;margin-top:6px">Complete o checklist de qualidade para liberar o check-out.</p>` : ""}` : ""}
         </div>
@@ -339,7 +339,7 @@ function viewProfServico(id) {
 
       ${s.status === "em_andamento" || s.status === "concluido" || s.status === "avaliado" ? `
       <div class="card">
-        <div class="flex-between"><h3 style="margin-bottom:10px">✅ Checklist de qualidade (RF21)</h3><span class="chip ${pctCheck === 100 ? "chip-verde" : "chip-ambar"}">${pctCheck}%</span></div>
+        <div class="flex-between"><h3 style="margin-bottom:10px">✅ Checklist de qualidade</h3><span class="chip ${pctCheck === 100 ? "chip-verde" : "chip-ambar"}">${pctCheck}%</span></div>
         ${cheque.map((c, i) => `
           <label class="checklist-item"><input type="checkbox" class="chk" data-i="${i}" ${c.feita ? "checked" : ""} ${s.status === "concluido" || s.status === "avaliado" ? "disabled" : ""} /><span style="flex:1;${c.feita ? "text-decoration:line-through;color:var(--texto-fraco)" : ""}">${c.tarefa}</span></label>`).join("")}
       </div>
@@ -405,7 +405,7 @@ function fazerCheckin(s, render) {
 function fazerCheckout(s, cheque, feitas, render) {
   const pct = cheque.length ? Math.round((feitas / cheque.length) * 100) : 100;
   if (pct < 100) { toast("Complete o checklist de qualidade para finalizar.", "erro"); return; }
-  confirmar(`<h3>Finalizar o serviço?</h3><p class="card-sub">O check-out dispara o fechamento financeiro: ${fmtBrl(liquidoDe(s))} ficarão pendentes de repasse (RF20).</p>`, () => {
+  confirmar(`<h3>Finalizar o serviço?</h3><p class="card-sub">O check-out dispara o fechamento financeiro: ${fmtBrl(liquidoDe(s))} ficarão pendentes de repasse.</p>`, () => {
     s.status = "concluido";
     s.checkoutAt = `${hojeISO(0)} ${agoraHora()}`;
     s.timeline = s.timeline || [];
@@ -431,7 +431,7 @@ function viewProfFinanceiro() {
   const render = () => {
     app.innerHTML = `
       <h2>💰 Financeiro</h2>
-      <p class="card-sub" style="margin-bottom:14px">Renda digna: ganhos, comissões e transferências via PIX (RF06).</p>
+      <p class="card-sub" style="margin-bottom:14px">Acompanhe seus ganhos e solicite transferências via PIX.</p>
 
       <div class="grid-3">
         <div class="card kpi-card" style="border-color:#bbf7d0"><div class="kpi-valor pos montante">${fmtBrl(u.saldoDisponivel)}</div><div class="kpi-rotulo">Disponível p/ saque</div></div>
@@ -633,7 +633,7 @@ function viewProfMensagens() {
   const meus = dados.servicos.filter((s) => s.idProfissional === u.id).sort((a, b) => b.data.localeCompare(a.data));
   app.innerHTML = `
     <h2>💬 Mensagens</h2>
-    <p class="card-sub" style="margin-bottom:14px">Chat interno com seus clientes — sem expor números (RF23).</p>
+    <p class="card-sub" style="margin-bottom:14px">Chat interno com seus clientes — sem expor números.</p>
     <div class="lista">
       ${meus.length ? meus.map((s) => `
         <div class="item" data-svc="${s.id}">

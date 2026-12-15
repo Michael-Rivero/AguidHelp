@@ -14,11 +14,12 @@ function GROW_SEED() {
   const d10 = hojeISO(-10);
   const hAgora = agoraHora();
 
-  /* ---------- Configuração do negócio (RF19) ---------- */
+  /* ---------- Configuração do negócio ---------- */
   const config = {
-    precoResidencial: 45,      // por cômodo
-    precoComercial: 60,        // por cômodo
-    precoPosObraM2: 18,        // por m²
+    precosVersao: 2,
+    precoResidencial: 40,      // por cômodo
+    precoComercial: 55,        // por cômodo
+    precoPosObraM2: 15,        // por m²
     comissaoPct: 0.15,
     descricaoPlataforma: "Marketplace de limpeza profissional: residencial, comercial e pós-obra.",
     adicionais: [

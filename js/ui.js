@@ -266,6 +266,8 @@ $("#btnMenu").addEventListener("click", () => renderDrawer(MENU_ITENS_SESSAO, DR
 function cardServico(s) {
   const temProf = s.idProfissional;
   const sub = `${s.tipo} · ${s.endereco.apelido || s.endereco.rua}`;
+  const ehProfissional = typeof usuarioAtual === "function" && usuarioAtual()?.perfil === "profissional";
+  const valorExibido = ehProfissional ? liquidoDe(s) : brutoDe(s);
   return `
   <div class="item" data-servico="${s.id}">
     <span class="item-icone">🧼</span>
@@ -274,7 +276,7 @@ function cardServico(s) {
       <div class="item-sub">${sub}${temProf ? " · " + nomeProfissional(temProf) : ""}</div>
       <div style="margin-top:5px">${chipStatus(s.status)}</div>
     </div>
-    <div class="item-valor montante">${fmtBrl(s.valor)}</div>
+    <div class="item-valor montante">${fmtBrl(valorExibido)}</div>
   </div>`;
 }
 function nomeProfissional(id) {

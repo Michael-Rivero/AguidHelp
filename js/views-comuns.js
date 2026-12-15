@@ -196,7 +196,7 @@ function viewCadastro() {
         </div>
         <button class="btn btn-pri btn-lg" id="btnCadastrar">Criar conta</button>
         <p class="card-sub" style="margin-top:10px;text-align:center">
-          Profissionais passam por verificação de documentos e análise da plataforma (RF02/RF03).
+          Profissionais passam por verificação de documentos e análise da plataforma.
         </p>
       </div>
     </div>`;
@@ -387,7 +387,7 @@ function viewContaLGPD(perfilBase) {
   const u = usuarioAtual();
   app.innerHTML = `
     <h2>👤 Meu perfil</h2>
-    <p class="card-sub" style="margin-bottom:14px">Dados pessoais, configurações e privacidade conforme a LGPD (RF25).</p>
+    <p class="card-sub" style="margin-bottom:14px">Dados pessoais, configurações e privacidade conforme a LGPD.</p>
 
     <div class="card">
       <h3 style="margin-bottom:12px">Dados da conta</h3>
