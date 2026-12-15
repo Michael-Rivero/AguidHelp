@@ -183,18 +183,15 @@ function viewCadastro() {
         </div>
         <div class="field"><label for="cNasc">Data de nascimento *</label><input id="cNasc" type="date" max="${dataLimiteMaioridade()}" required /><small class="card-sub">Para este marketplace, o cadastro exige idade mínima de 18 anos.</small></div>
         <div id="areaProf" hidden>
-          <div class="field"><label for="cAreas">Área de atuação *</label>
-            <select id="cAreas" required>
-              <option value="Residencial">Residencial</option>
-              <option value="Comercial">Comercial</option>
-              <option value="Pós-obra">Pós-obra</option>
-            </select>
+          <div class="field"><label>Área de atuação * <small>(selecione uma ou mais)</small></label>
+            <div class="cadastro-multiselect" role="group" aria-label="Áreas de atuação">
+              ${["Residencial", "Comercial", "Pós-obra"].map((area) => `<label class="cadastro-opcao"><input type="checkbox" data-cadastro-area="${area}" /><span>${area}</span></label>`).join("")}
+            </div>
           </div>
-          <div class="field"><label for="cServicos">Serviço principal *</label>
-            <select id="cServicos" required>
-              <option>Faxina simples</option><option>Faxina pesada</option>
-              <option>Limpeza pós-obra</option><option>Passadoria</option><option>Limpeza de escritórios</option>
-            </select>
+          <div class="field"><label>Serviços oferecidos * <small>(selecione um ou vários)</small></label>
+            <div class="cadastro-multiselect" role="group" aria-label="Serviços oferecidos">
+              ${["Faxina simples", "Faxina pesada", "Limpeza pós-obra", "Passadoria", "Limpeza de escritórios"].map((servico) => `<label class="cadastro-opcao"><input type="checkbox" data-cadastro-servico="${servico}" /><span>${servico}</span></label>`).join("")}
+            </div>
           </div>
         </div>
         <button class="btn btn-pri btn-lg" id="btnCadastrar">Criar conta</button>
@@ -233,12 +230,16 @@ function viewCadastro() {
     const tel = formatarTelefone($("#cTel").value.trim());
     const cpf = formatarCPF($("#cCpf").value.trim());
     const nasc = $("#cNasc").value;
+    const areas = $$('[data-cadastro-area]:checked').map((campo) => campo.dataset.cadastroArea);
+    const servicosOferecidos = $$('[data-cadastro-servico]:checked').map((campo) => campo.dataset.cadastroServico);
     if (!nome || !email || !senha || !tel || !cpf || !nasc) { toast("Preencha todos os campos.", "erro"); return; }
     if (!validarEmail(email)) { toast("Informe um e-mail válido.", "erro"); $("#cEmail").focus(); return; }
     if (!senhaAtendePolitica(senha)) { toast("A senha não atende ao padrão de segurança.", "erro"); $("#cSenha").focus(); return; }
     if (!validarTelefoneWhatsApp(tel)) { toast("Informe um número de WhatsApp celular válido com DDD.", "erro"); $("#cTel").focus(); return; }
     if (!validarCPF(cpf)) { toast("Informe um CPF válido.", "erro"); $("#cCpf").focus(); return; }
     if (!validarMaioridade(nasc, 18)) { toast("O cadastro exige idade mínima de 18 anos.", "erro"); $("#cNasc").focus(); return; }
+    if (tp === "profissional" && !areas.length) { toast("Selecione pelo menos uma área de atuação.", "erro"); return; }
+    if (tp === "profissional" && !servicosOferecidos.length) { toast("Selecione pelo menos um serviço.", "erro"); return; }
 
     const dados = DB.dados();
     const existe = [...dados.usuarios.clientes, ...dados.usuarios.profissionais].some((x) => x.email.toLowerCase() === email.toLowerCase());
@@ -255,7 +256,7 @@ function viewCadastro() {
         dados.usuarios.profissionais.push({
           id: uid("prof"), nome, email, senha, perfil: "profissional",
           telefone: tel, cpf, nascimento: nasc, emailVerificado: true, telefoneVerificado: true, status: "pendente",
-          areas: [$("#cAreas").value], servicosOferecidos: [$("#cServicos").value],
+          areas, servicosOferecidos,
           experiencia: "", foto: null, perfilCompleto: 40,
           competencias: {}, documentos: [], avaliacaoMedia: 0, avaliacoesN: 0, servicosConcluidos: 0,
           saldoDisponivel: 0, saldoPendente: 0, extrato: [], selos: [],

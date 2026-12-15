@@ -246,6 +246,11 @@ h1, h2, h3, p { margin: 0; }
   box-shadow: 0 0 0 3px rgba(37,99,235,0.16);
 }
 .field.dica { font-size: 0.74rem; color: var(--texto-fraco); margin-top: -6px; }
+.cadastro-multiselect { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+.cadastro-opcao { display:flex; align-items:center; gap:8px; min-height:44px; padding:9px 10px; border:1px solid var(--borda-forte); border-radius:11px; background:#fff; color:var(--texto); font-size:.82rem; cursor:pointer; }
+.cadastro-opcao:has(input:checked) { border-color:var(--pri); background:var(--pri-claro); color:var(--pri-forte); font-weight:700; }
+.cadastro-opcao input { width:18px; height:18px; accent-color:var(--pri); flex:0 0 auto; }
+.field label small { color:var(--texto-fraco); font-size:.68rem; font-weight:500; }
 
 /* ---------- Chips / badges / tags ---------- */
 .chip { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 99px; font-size: 0.72rem; font-weight: 700; }
