@@ -248,29 +248,31 @@ function renderDrawer(itens, extraHtml) {
   const fixo = menuLateralFixo();
   d.innerHTML = (extraHtml || "") + itens.map((it) =>
     `<button class="menu-item ${it.hash === atual || it.hash === base ? "ativo" : ""}" data-goto="${it.hash}" ${it.hash === atual || it.hash === base ? "aria-current=page" : ""}>${it.icone} <span>${it.label}</span></button>`).join("");
-  d.querySelectorAll("[data-goto]").forEach((b) => b.onclick = () => { fecharDrawer(); navegar(b.dataset.goto); });
+  d.querySelectorAll("[data-goto]").forEach((b) => b.onclick = () => { if (!menuTelaLarga()) fecharDrawer(); navegar(b.dataset.goto); });
   $("#overlay").hidden = fixo;
   $("#overlay").style.display = fixo ? "none" : "block";
-  $("#btnMenu").hidden = fixo;
-  $("#btnMenu").innerHTML = fixo ? "" : "×";
-  $("#btnMenu").setAttribute("aria-label", fixo ? "Menu lateral fixo" : "Fechar menu");
+  $("#btnMenu").hidden = false;
+  $("#btnMenu").innerHTML = "×";
+  $("#btnMenu").setAttribute("aria-label", "Fechar menu");
   d.hidden = false;
   d.style.display = "block";
 }
+function menuTelaLarga() {
+  return typeof sessao !== "undefined" && !!sessao && window.innerWidth > window.innerHeight && window.innerWidth >= 760;
+}
 function menuLateralFixo() {
-  return typeof sessao !== "undefined" && !!sessao && window.matchMedia("(min-width: 1024px), (orientation: landscape) and (min-width: 760px)").matches;
+  if (!menuTelaLarga()) return false;
+  return localStorage.getItem("aguidhelp:menu-paisagem") !== "fechado";
 }
 function sincronizarMenuResponsivo() {
   if (typeof sessao === "undefined" || !sessao) return;
-  document.body.classList.toggle("menu-fixo", menuLateralFixo());
-  if (menuLateralFixo()) renderDrawer(MENU_ITENS_SESSAO, DRAWER_EXTRA);
+  const fixo = menuLateralFixo();
+  document.body.classList.toggle("menu-fixo", fixo);
+  if (fixo) renderDrawer(MENU_ITENS_SESSAO, DRAWER_EXTRA);
   else fecharDrawer();
 }
 function fecharDrawer() {
-  if (menuLateralFixo()) {
-    renderDrawer(MENU_ITENS_SESSAO, DRAWER_EXTRA);
-    return;
-  }
+  document.body.classList.remove("menu-fixo");
   $("#overlay").hidden = true;
   $("#overlay").style.display = "none";
   $("#drawer").hidden = true;
@@ -283,8 +285,14 @@ function fecharDrawer() {
 }
 $("#overlay").addEventListener("click", fecharDrawer);
 $("#btnMenu").addEventListener("click", () => {
-  if (!$("#drawer").hidden) fecharDrawer();
-  else renderDrawer(MENU_ITENS_SESSAO, DRAWER_EXTRA);
+  if (!$("#drawer").hidden) {
+    if (menuTelaLarga()) localStorage.setItem("aguidhelp:menu-paisagem", "fechado");
+    fecharDrawer();
+  } else {
+    if (menuTelaLarga()) localStorage.setItem("aguidhelp:menu-paisagem", "aberto");
+    sincronizarMenuResponsivo();
+    if (!menuTelaLarga()) renderDrawer(MENU_ITENS_SESSAO, DRAWER_EXTRA);
+  }
 });
 window.addEventListener("resize", () => sincronizarMenuResponsivo());
 window.addEventListener("orientationchange", () => setTimeout(sincronizarMenuResponsivo, 120));

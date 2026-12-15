@@ -428,7 +428,6 @@ h1, h2, h3, p { margin: 0; }
    Em retrato ele continua recolhido para preservar a área útil. */
 body.menu-fixo .app { width: calc(100% - 294px); max-width: 1080px; margin-left: 280px; margin-right: 14px; }
 body.menu-fixo .drawer { width: 260px; border-radius: 0; box-shadow: none; }
-body.menu-fixo #btnMenu { display: none; }
 
 /* ---------- Toasts ---------- */
 .toasts { position: fixed; top: calc(var(--topbar-h) + 8px); left: 50%; transform: translateX(-50%); z-index: 2100; display: grid; gap: 8px; width: min(420px, 92vw); }
