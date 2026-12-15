@@ -167,28 +167,28 @@ function viewCadastro() {
       <button class="btn btn-ghost btn-sm" onclick="navegar('/login')">← Voltar ao login</button>
       <div class="card">
         <h3>🆕 Criar conta no Aguid@Help</h3>
-        <p class="card-sub" style="margin:8px 0 14px">Campos com * são obrigatórios. Informações complementares podem ser preenchidas depois no perfil.</p>
+        <p class="card-sub" style="margin:8px 0 14px">Campos com <span class="obrigatorio">*</span> são obrigatórios. Informações complementares podem ser preenchidas depois no perfil.</p>
         <div class="login-papel" style="margin:12px 0 14px">
           <button class="papel-btn ativo" data-cp="cliente"><span class="em">🧑‍💼</span>Cliente</button>
           <button class="papel-btn" data-cp="profissional"><span class="em">🧑‍🔧</span>Profissional</button>
         </div>
-        <div class="field"><label for="cNome">Nome completo *</label><input id="cNome" required placeholder="Seu nome completo" /></div>
+        <div class="field"><label for="cNome">Nome completo <span class="obrigatorio">*</span></label><input id="cNome" required placeholder="Seu nome completo" /></div>
         <div class="grid-2">
-          <div class="field"><label for="cEmail">E-mail *</label><input id="cEmail" type="email" required autocomplete="email" placeholder="voce@email.com" /></div>
-          <div class="field"><label for="cSenha">Senha *</label><input id="cSenha" type="password" required autocomplete="new-password" aria-describedby="cSenhaAjuda" placeholder="Crie uma senha forte" /><small id="cSenhaAjuda" class="card-sub">Mínimo de 8 caracteres, com maiúscula, minúscula, número e símbolo.</small></div>
+          <div class="field"><label for="cEmail">E-mail <span class="obrigatorio">*</span></label><input id="cEmail" type="email" required autocomplete="email" placeholder="voce@email.com" /></div>
+          <div class="field"><label for="cSenha">Senha <span class="obrigatorio">*</span></label><input id="cSenha" type="password" required autocomplete="new-password" aria-describedby="cSenhaAjuda" placeholder="Crie uma senha forte" /><small id="cSenhaAjuda" class="card-sub">Mínimo de 8 caracteres, com maiúscula, minúscula, número e símbolo.</small></div>
         </div>
         <div class="grid-2">
-          <div class="field"><label for="cTel">Telefone (WhatsApp) *</label><input id="cTel" inputmode="tel" maxlength="15" autocomplete="tel" required placeholder="(11) 99999-9999" /></div>
-          <div class="field"><label for="cCpf">CPF *</label><input id="cCpf" inputmode="numeric" maxlength="14" autocomplete="off" required placeholder="000.000.000-00" aria-describedby="cCpfAviso" /><small id="cCpfAviso" hidden style="display:block;color:var(--vermelho);font-size:.72rem;margin-top:4px">CPF inválido. Confira os dígitos informados.</small></div>
+          <div class="field"><label for="cTel">Telefone (WhatsApp) <span class="obrigatorio">*</span></label><input id="cTel" inputmode="tel" maxlength="15" autocomplete="tel" required placeholder="(11) 99999-9999" /></div>
+          <div class="field"><label for="cCpf">CPF <span class="obrigatorio">*</span></label><input id="cCpf" inputmode="numeric" maxlength="14" autocomplete="off" required placeholder="000.000.000-00" aria-describedby="cCpfAviso" /><small id="cCpfAviso" hidden style="display:block;color:var(--vermelho);font-size:.72rem;margin-top:4px">CPF inválido. Confira os dígitos informados.</small></div>
         </div>
-        <div class="field"><label for="cNasc">Data de nascimento *</label><input id="cNasc" type="date" max="${dataLimiteMaioridade()}" required /><small class="card-sub">Para este marketplace, o cadastro exige idade mínima de 18 anos.</small></div>
+        <div class="field"><label for="cNasc">Data de nascimento <span class="obrigatorio">*</span></label><input id="cNasc" type="date" max="${dataLimiteMaioridade()}" required /><small class="card-sub">Para este marketplace, o cadastro exige idade mínima de 18 anos.</small></div>
         <div id="areaProf" hidden>
-          <div class="field"><label>Área de atuação * <small>(selecione uma ou mais)</small></label>
+          <div class="field"><label>Área de atuação <span class="obrigatorio">*</span> <small>(selecione uma ou mais)</small></label>
             <div class="cadastro-multiselect" role="group" aria-label="Áreas de atuação">
               ${["Residencial", "Comercial", "Pós-obra"].map((area) => `<label class="cadastro-opcao"><input type="checkbox" data-cadastro-area="${area}" /><span>${area}</span></label>`).join("")}
             </div>
           </div>
-          <div class="field"><label>Serviços oferecidos * <small>(selecione um ou vários)</small></label>
+          <div class="field"><label>Serviços oferecidos <span class="obrigatorio">*</span> <small>(selecione um ou vários)</small></label>
             <div class="cadastro-multiselect" role="group" aria-label="Serviços oferecidos">
               ${["Faxina simples", "Faxina pesada", "Limpeza pós-obra", "Passadoria", "Limpeza de escritórios"].map((servico) => `<label class="cadastro-opcao"><input type="checkbox" data-cadastro-servico="${servico}" /><span>${servico}</span></label>`).join("")}
             </div>

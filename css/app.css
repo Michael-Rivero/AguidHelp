@@ -157,7 +157,8 @@ h1, h2, h3, p { margin: 0; }
 .card-sub { font-size: 0.76rem; color: var(--texto-suave); margin-top: 2px; }
 
 .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.grid-3 { display: flex; gap: 10px; overflow-x: auto; padding: 2px 2px 8px; scroll-snap-type: x proximity; overscroll-behavior-x: contain; scrollbar-width: thin; }
+.grid-3 > .card { flex: 0 0 calc((100% - 20px) / 3); min-width: 0; scroll-snap-align: start; margin-bottom: 0; }
 
 /* ---------- Perfil profissional — padrão visual do protótipo ---------- */
 .perfil-cabecalho { display:flex; align-items:flex-end; justify-content:space-between; gap:16px; margin-bottom:16px; }
@@ -228,6 +229,7 @@ h1, h2, h3, p { margin: 0; }
 /* ---------- Formulários ---------- */
 .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
 .field label { font-size: 0.76rem; font-weight: 600; color: var(--texto-suave); }
+.obrigatorio { color: #dc2626; font-weight: 800; }
 .field input, .field select, .field textarea {
   width: 100%;
   min-height: 46px;
@@ -572,7 +574,7 @@ h1, h2, h3, p { margin: 0; }
   .app { padding-left: 20px; padding-right: 20px; }
   .tabbar button { font-size: .76rem; }
   .grid-2 { grid-template-columns: repeat(2, 1fr); }
-  .grid-3 { grid-template-columns: repeat(3, 1fr); }
+  .grid-3 > .card { flex-basis: calc((100% - 20px) / 3); }
   .menu-cards { grid-template-columns: repeat(4, minmax(0,1fr)); }
 }
 
@@ -595,8 +597,8 @@ h1, h2, h3, p { margin: 0; }
   .admin-status-row { grid-template-columns:96px minmax(0,1fr) 24px; gap:6px; }
   /* Alguns painéis têm três cartões lado a lado; permitem deslizar na horizontal
      sem ampliar a página inteira nem cortar o último cartão. */
-  .grid-3 { display:flex; overflow-x:auto; gap:12px; padding:2px 2px 8px; scroll-snap-type:x proximity; overscroll-behavior-x:contain; }
-  .grid-3 > .card { flex:0 0 min(78vw, 270px); scroll-snap-align:start; margin-bottom:0; }
+  .grid-3 { gap:12px; }
+  .grid-3 > .card { flex:0 0 min(72vw, 240px); }
   .education-heading-icon { display:none; }
   .education-kpis { grid-template-columns:1fr; }
   .education-course-row { grid-template-columns:92px minmax(0,1fr); }
