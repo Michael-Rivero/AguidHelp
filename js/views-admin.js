@@ -14,49 +14,52 @@ function viewAdminDashboard() {
   const concluidos = serv.filter((s) => ["concluido", "avaliado"].includes(s.status));
   const faturamento = concluidos.reduce((t, s) => t + brutoDe(s), 0);
   const comissoes = concluidos.reduce((t, s) => t + comissaoDe(s), 0);
-  const ativos = serv.filter((s) => ["oportunidade", "aceito", "em_andamento"].includes(s.status)).length;
-  const pendentes = profs.filter((p) => ["pendente", "em_analise"].includes(p.status)).length;
-
-  // distribuição por status (mini gráfico)
-  const porStatus = ["oportunidade", "aceito", "em_andamento", "concluido", "avaliado", "cancelado"]
-    .map((st) => ({ st, qtd: serv.filter((s) => s.status === st).length }))
-    .sort((a, b) => b.qtd - a.qtd);
+  const ativos = serv.filter((s) => ["oportunidade", "aceito", "em_andamento"].includes(s.status));
+  const emAndamento = serv.filter((s) => s.status === "em_andamento");
+  const aprovados = profs.filter((p) => p.status === "aprovado");
+  const pendentes = profs.filter((p) => ["pendente", "em_analise"].includes(p.status));
+  const reprovados = profs.filter((p) => ["reprovado", "recusado"].includes(p.status));
+  const profissionaisAtivos = new Set(emAndamento.map((s) => s.idProfissional).filter(Boolean)).size;
+  const porStatus = [
+    ["oportunidade", "Oportunidades", "pri"],
+    ["aceito", "Aceitos", "azul"],
+    ["em_andamento", "Em andamento", "verde"],
+    ["concluido", "Concluídos", "roxo"],
+    ["avaliado", "Avaliados", "ambar"],
+    ["cancelado", "Cancelados", "vermelho"],
+  ].map(([st, label, tone]) => ({ st, label, tone, qtd: serv.filter((s) => s.status === st).length }));
   const maxSt = Math.max(1, ...porStatus.map((x) => x.qtd));
+  const logs = dados.logs || [];
 
   app.innerHTML = `
-    <h2>🛡️ Dashboard gerencial</h2>
-    <p class="card-sub" style="margin-bottom:14px">Business intelligence da plataforma (RF16).</p>
+    <div class="admin-dashboard">
+      <div class="admin-dashboard-heading"><div><span class="perfil-kicker">Visão geral da operação</span><h2>🛡️ Dashboard gerencial</h2><p>Indicadores para acompanhar usuários, serviços, aprovações e resultados financeiros.</p></div><span class="admin-dashboard-badge">Atualizado agora</span></div>
 
-    <div class="grid-3">
-      <div class="card kpi-card"><div class="kpi-valor">${profs.length}</div><div class="kpi-rotulo">Profissionais (${pendentes} em análise)</div></div>
-      <div class="card kpi-card"><div class="kpi-valor">${clis.length}</div><div class="kpi-rotulo">Clientes</div></div>
-      <div class="card kpi-card"><div class="kpi-valor">${serv.length}</div><div class="kpi-rotulo">Serviços (${ativos} ativos)</div></div>
-    </div>
+      <section class="admin-metrics">
+        <div class="admin-metric"><span class="admin-metric-icon blue">👥</span><div><strong>${clis.length}</strong><small>Clientes cadastrados</small><em>Base ativa da plataforma</em></div></div>
+        <div class="admin-metric"><span class="admin-metric-icon purple">🧹</span><div><strong>${profs.length}</strong><small>Profissionais</small><em>${aprovados.length} aprovados</em></div></div>
+        <div class="admin-metric"><span class="admin-metric-icon green">⚡</span><div><strong>${emAndamento.length}</strong><small>Serviços em andamento</small><em>${profissionaisAtivos} profissionais em atendimento</em></div></div>
+        <div class="admin-metric"><span class="admin-metric-icon amber">⏳</span><div><strong>${pendentes.length}</strong><small>Cadastros pendentes</small><em>${reprovados.length} reprovados</em></div></div>
+      </section>
 
-    <div class="grid-2">
-      <div class="card">
-        <h3 style="margin-bottom:8px">Faturamento</h3>
-        <div class="kpi-valor montante">${fmtBrl(faturamento)}</div>
-        <div class="card-sub">Comissões retidas: <b class="montante">${fmtBrl(comissoes)}</b> · Líquido repassável: <b class="montante">${fmtBrl(faturamento - comissoes)}</b></div>
-      </div>
-      <div class="card">
-        <h3 style="margin-bottom:8px">Distribuição por status</h3>
-        <div class="mini-grafico">
-          ${porStatus.map((x) => `<div class="col"><div class="b" style="height:${Math.round((x.qtd / maxSt) * 70)}px"></div><span class="r">${x.qtd}</span><span class="r" style="font-size:.6rem">${x.st.split("_")[0]}</span></div>`).join("")}
-        </div>
-      </div>
-    </div>
+      <section class="admin-finance-strip">
+        <div><small>Faturamento realizado</small><strong class="montante">${fmtBrl(faturamento)}</strong></div>
+        <div><small>Comissões da plataforma</small><strong class="montante pos">${fmtBrl(comissoes)}</strong></div>
+        <div><small>Valor líquido a repassar</small><strong class="montante">${fmtBrl(faturamento - comissoes)}</strong></div>
+        <button class="btn btn-contorno btn-sm" onclick="navegar('/admin/repasses')">Ver repasses →</button>
+      </section>
 
-    <div class="grid-2">
-      <div class="card">
-        <h3 style="margin-bottom:10px">Serviços em andamento</h3>
-        ${serv.filter((s) => s.status === "em_andamento").length ? serv.filter((s) => s.status === "em_andamento").map(cardServico).join("") : `<div class="vazio">Nenhum serviço em execução agora.</div>`}
+      <div class="admin-dashboard-grid">
+        <section class="card admin-panel"><div class="admin-panel-heading"><div><h3>Serviços por status</h3><p>Distribuição atual da operação.</p></div><span class="tag">${serv.length} no total</span></div><div class="admin-status-list">
+          ${porStatus.map((x) => `<div class="admin-status-row"><span class="admin-status-label">${x.label}</span><div class="admin-status-track"><span class="${x.tone}" style="width:${Math.max(x.qtd ? 5 : 0, Math.round((x.qtd / maxSt) * 100))}%"></span></div><b>${x.qtd}</b></div>`).join("")}
+        </div></section>
+
+        <section class="card admin-panel"><div class="admin-panel-heading"><div><h3>Cadastros e aprovação</h3><p>Fila que exige atenção administrativa.</p></div><button class="btn btn-ghost btn-sm" onclick="navegar('/admin/usuarios')">Ver usuários</button></div><div class="admin-approval-grid"><div><strong>${aprovados.length}</strong><span>Aprovados</span></div><div><strong>${pendentes.length}</strong><span>Em análise</span></div><div><strong>${reprovados.length}</strong><span>Reprovados</span></div></div><div class="admin-approval-note">${pendentes.length ? `Existem ${pendentes.length} cadastro(s) aguardando decisão.` : "Nenhum cadastro pendente no momento."}</div></section>
       </div>
-      <div class="card">
-        <h3 style="margin-bottom:10px">Feed de atividades</h3>
-        <div class="flex-col" style="gap:8px">
-          ${dados.logs.slice(0, 6).map((l) => `<div class="item" style="cursor:default;padding:8px"><span class="item-icone" style="font-size:1rem;width:32px;height:32px;flex-basis:32px">•</span><div class="item-corpo"><div class="item-sub">${l.msg}</div><div class="item-sub" style="font-size:.68rem">${l.data}</div></div></div>`).join("")}
-        </div>
+
+      <div class="admin-dashboard-grid">
+        <section class="card admin-panel"><div class="admin-panel-heading"><div><h3>Serviços em andamento</h3><p>Acompanhamento dos atendimentos ativos.</p></div><button class="btn btn-ghost btn-sm" onclick="navegar('/admin/monitoramento')">Monitorar</button></div>${emAndamento.length ? `<div class="lista admin-active-services">${emAndamento.map(cardServico).join("")}</div>` : `<div class="vazio">Nenhum serviço em execução agora.</div>`}</section>
+        <section class="card admin-panel"><div class="admin-panel-heading"><div><h3>Atividade recente</h3><p>Últimos eventos registrados.</p></div><span class="tag">${logs.length} eventos</span></div><div class="admin-feed">${logs.slice(0, 6).map((l) => `<div class="admin-feed-item"><span>•</span><div><b>${l.msg}</b><small>${l.data}</small></div></div>`).join("") || `<div class="vazio">Nenhuma atividade registrada.</div>`}</div></section>
       </div>
     </div>`;
 

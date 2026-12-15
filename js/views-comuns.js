@@ -329,19 +329,19 @@ function montarMenus() {
     MENU_ITENS_SESSAO = [
       { icone: ICONES.perfil, label: "Meu perfil", hash: "/profissional/perfil" },
       { icone: ICONES.mural, label: "Oportunidades", hash: "/profissional/mural" },
-      { icone: ICONES.agenda, label: "Agendamentos e serviços", hash: "/profissional/servicos" },
+      { icone: ICONES.agenda, label: "Agendamentos", hash: "/profissional/servicos" },
       { icone: ICONES.financeiro, label: "Financeiro", hash: "/profissional/financeiro" },
       { icone: ICONES.educacao, label: "Educação", hash: "/profissional/educacao" },
       { icone: ICONES.mensagens, label: "Mensagens", hash: "/profissional/mensagens" },
-      { icone: ICONES.perfil, label: "Documentos e verificação", hash: "/profissional/documentos" },
-      { icone: ICONES.config, label: "Configurações e privacidade", hash: "/profissional/conta" },
+      { icone: ICONES.perfil, label: "Documentos", hash: "/profissional/documentos" },
+      { icone: ICONES.config, label: "Configurações", hash: "/profissional/conta" },
       { icone: ICONES.sair, label: "Sair", hash: "/sair" },
     ];
   } else {
     MENU_ITENS_SESSAO = [
       { icone: ICONES.admin, label: "Dashboard", hash: "/admin/dashboard" },
       { icone: ICONES.perfil, label: "Usuários", hash: "/admin/usuarios" },
-      { icone: ICONES.moderacao, label: "Aprovações e moderação", hash: "/admin/moderacao" },
+      { icone: ICONES.moderacao, label: "Aprovações", hash: "/admin/moderacao" },
       { icone: ICONES.monitor, label: "Monitoramento", hash: "/admin/monitoramento" },
       { icone: ICONES.repasses, label: "Financeiro e repasses", hash: "/admin/repasses" },
       { icone: ICONES.config, label: "Configurações", hash: "/admin/config" },

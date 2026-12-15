@@ -46,7 +46,7 @@ const TABS = {
   cliente: [
     { icone: ICONES.perfil, label: "Perfil", hash: "/cliente/conta" },
     { icone: ICONES.agendar, label: "Agendamentos", hash: "/cliente/agendar" },
-    { icone: ICONES.agenda, label: "Serviços", hash: "/cliente/pedidos" },
+    { icone: ICONES.home, label: "Início", hash: "/cliente/home" },
     { icone: ICONES.financeiro, label: "Financeiro", hash: "/cliente/pagamentos" },
     { icone: ICONES.mensagens, label: "Mensagens", hash: "/cliente/mensagens" },
   ],
@@ -58,7 +58,7 @@ const TABS = {
     { icone: ICONES.educacao, label: "Educação", hash: "/profissional/educacao" },
   ],
   admin: [
-    { icone: ICONES.admin, label: "Dashboard", hash: "/admin/dashboard" },
+    { icone: ICONES.home, label: "Início", hash: "/admin/dashboard" },
     { icone: ICONES.moderacao, label: "Moderação", hash: "/admin/moderacao" },
     { icone: ICONES.monitor, label: "Monitor.", hash: "/admin/monitoramento" },
     { icone: ICONES.repasses, label: "Repasses", hash: "/admin/repasses" },
@@ -134,7 +134,7 @@ function verificarAtualizacaoPwa() {
 /* ---------- Registro de service worker (PWA) ---------- */
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("sw.js?v=27", { updateViaCache: "none" }).then((registro) => {
+    navigator.serviceWorker.register("sw.js?v=28", { updateViaCache: "none" }).then((registro) => {
       registro.update();
       navigator.serviceWorker.addEventListener("controllerchange", () => window.location.reload(), { once: true });
     }).catch(() => {});
