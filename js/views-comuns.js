@@ -313,7 +313,7 @@ function montarMenus() {
   DRAWER_EXTRA = `
     <div class="drawer-identidade">
       <span class="avatar">${ini}</span>
-      <div><b>${u ? u.nome : ""}</b><div class="drawer-perfil">${perfilNome}</div></div>
+      <div><div class="drawer-perfil">${perfilNome}</div><b>${u ? u.nome : ""}</b></div>
     </div>`;
 
   if (sessao.perfil === "cliente") {

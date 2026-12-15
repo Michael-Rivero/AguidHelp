@@ -29,7 +29,7 @@ const DB = {
         if (dados && dados.usuarios && dados.config && Array.isArray(dados.servicos)) {
           this._modo = "api";
           this._dados = dados;
-          if (migrarCPFsDemo(this._dados) || migrarPrecosDemo(this._dados)) await this._salvarAgora();
+          if (migrarCPFsDemo(this._dados) || migrarPrecosDemo(this._dados) || migrarNomeAdminDemo(this._dados)) await this._salvarAgora();
           console.info("[AguidHelp] Dados carregados da API do notebook.");
           return;
         }
@@ -44,7 +44,7 @@ const DB = {
     } catch (e) { /* servidor indisponível → localStorage */ }
     this._modo = "local";
     this._dados = carregarLocal();
-    if (this._dados && (migrarCPFsDemo(this._dados) || migrarPrecosDemo(this._dados))) salvarLocal(this._dados);
+    if (this._dados && (migrarCPFsDemo(this._dados) || migrarPrecosDemo(this._dados) || migrarNomeAdminDemo(this._dados))) salvarLocal(this._dados);
     console.info("[AguidHelp] Dados carregados do localStorage (offline).");
   },
 
@@ -52,7 +52,7 @@ const DB = {
   dados() {
     if (!this._dados) {
       this._dados = carregarLocal() || GROW_SEED();
-      if (migrarCPFsDemo(this._dados) || migrarPrecosDemo(this._dados)) salvarLocal(this._dados);
+      if (migrarCPFsDemo(this._dados) || migrarPrecosDemo(this._dados) || migrarNomeAdminDemo(this._dados)) salvarLocal(this._dados);
     }
     return this._dados;
   },
@@ -159,6 +159,16 @@ function migrarPrecosDemo(dados) {
     alterado = true;
   }
   return alterado;
+}
+
+/* Dá um nome completo ao administrador de demonstração, sem alterar nomes reais. */
+function migrarNomeAdminDemo(dados) {
+  const admin = (dados?.admin || []).find((u) => u.id === "adm-1");
+  if (admin && admin.nome === "Administrador") {
+    admin.nome = "Marcos Oliveira";
+    return true;
+  }
+  return false;
 }
 
 /* ---------- Utilidades de dados ---------- */

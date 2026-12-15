@@ -260,7 +260,7 @@ function GROW_SEED() {
     criadoEm: new Date().toISOString(),
     config,
     usuarios: { clientes, profissionais },
-    admin: [{ id: "adm-1", nome: "Administrador", email: "admin@aguidhelp.com", senha: "admin123", perfil: "admin" }],
+    admin: [{ id: "adm-1", nome: "Marcos Oliveira", email: "admin@aguidhelp.com", senha: "admin123", perfil: "admin" }],
     servicos,
     logs: [
       { id: uid("log"), data: `${hoje} ${agoraHora()}`, msg: "Novo serviço de pós-obra disponibilizado como oportunidade." },

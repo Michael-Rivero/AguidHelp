@@ -134,7 +134,7 @@ function verificarAtualizacaoPwa() {
 /* ---------- Registro de service worker (PWA) ---------- */
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("sw.js?v=37", { updateViaCache: "none" }).then((registro) => {
+    navigator.serviceWorker.register("sw.js?v=38", { updateViaCache: "none" }).then((registro) => {
       registro.update();
       navigator.serviceWorker.addEventListener("controllerchange", () => window.location.reload(), { once: true });
     }).catch(() => {});

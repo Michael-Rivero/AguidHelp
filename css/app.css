@@ -64,10 +64,10 @@ h1, h2, h3, p { margin: 0; }
 }
 .topbar .icon-btn { flex: 0 0 auto; }
 .topbar #btnMenu { order: 0; }
-.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1 1 auto; }
 .topbar .brand { order: 1; }
 .brand-logo { width: 38px; height: 38px; border-radius: 11px; }
-.brand h1 { font-size: 1.12rem; letter-spacing: -0.02em; white-space: nowrap; }
+.brand h1 { font-size: 1.12rem; letter-spacing: -0.02em; white-space: nowrap; min-width: max-content; }
 .brand h1 span { color: var(--pri); }
 .brand p { font-size: 0.72rem; color: var(--texto-suave); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .topbar-right { order: 2; margin-left: auto; display: flex; align-items: center; gap: 8px; }
@@ -594,6 +594,8 @@ h1, h2, h3, p { margin: 0; }
   .perfil-lateral .perfil-secao { margin-bottom:0; }
 }
 @media (max-width: 620px) {
+  .topbar-right { max-width: 38vw; }
+  .topbar-right .tag { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .admin-dashboard-heading { flex-direction:column; gap:8px; }
   .admin-metrics { grid-template-columns:1fr; }
   .admin-finance-strip { grid-template-columns:1fr 1fr; gap:10px; }
