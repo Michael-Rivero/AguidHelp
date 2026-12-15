@@ -41,6 +41,7 @@ body {
   color: var(--texto);
   background: var(--bg);
   -webkit-font-smoothing: antialiased;
+  touch-action: pan-x pan-y;
 }
 button { font: inherit; cursor: pointer; }
 input, select, textarea { font: inherit; }
