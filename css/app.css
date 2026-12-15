@@ -424,6 +424,12 @@ h1, h2, h3, p { margin: 0; }
 .drawer-perfil { color:var(--pri); font-size:.72rem; font-weight:800; margin-top:2px; }
 .drawer .menu-item.painel { color: var(--texto-suave); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; padding: 14px 12px 6px; }
 
+/* Em telas largas e em paisagem com espaço suficiente, o menu fica fixo.
+   Em retrato ele continua recolhido para preservar a área útil. */
+body.menu-fixo .app { width: calc(100% - 294px); max-width: 1080px; margin-left: 280px; margin-right: 14px; }
+body.menu-fixo .drawer { width: 260px; border-radius: 0; box-shadow: none; }
+body.menu-fixo #btnMenu { display: none; }
+
 /* ---------- Toasts ---------- */
 .toasts { position: fixed; top: calc(var(--topbar-h) + 8px); left: 50%; transform: translateX(-50%); z-index: 2100; display: grid; gap: 8px; width: min(420px, 92vw); }
 .toast {
