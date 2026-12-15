@@ -218,6 +218,19 @@ h1, h2, h3, p { margin: 0; }
 .perfil-documentos { display:grid; gap:0; margin-bottom:14px; }
 .perfil-documento { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px 0; border-bottom:1px solid var(--borda); font-size:.76rem; }
 .perfil-documento:last-child { border-bottom:0; }
+.perfil-documento-editavel { gap:10px; }
+.perfil-documento-nome { display:flex; align-items:center; gap:8px; min-width:0; flex:1; }
+.perfil-documento-status { font-size:.74rem; font-weight:800; white-space:nowrap; }
+.doc-status-icone { width:22px; height:22px; display:inline-grid; place-items:center; border-radius:50%; font-weight:900; flex:none; }
+.doc-status-aprovado { color:#16824b; }
+.doc-status-aprovado.doc-status-icone { background:#dcfce7; }
+.doc-status-analise { color:#a16207; }
+.doc-status-analise.doc-status-icone { background:#fef3c7; }
+.doc-status-reprovado { color:#b91c1c; }
+.doc-status-reprovado.doc-status-icone { background:#fee2e2; }
+.doc-status-pendente { color:#64748b; }
+.doc-status-pendente.doc-status-icone { background:#e2e8f0; }
+.perfil-documentos-resumo { margin-top:12px; padding:10px 12px; border-radius:10px; background:var(--bg); font-size:.82rem; font-weight:700; }
 .perfil-aviso { margin-top:2px; }
 
 /* ---------- KPIs ---------- */

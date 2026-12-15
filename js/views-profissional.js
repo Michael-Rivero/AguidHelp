@@ -61,6 +61,42 @@ function statusAdesaoTexto(u) {
   return "Cadastro reprovado. Verifique o motivo e corrija os dados.";
 }
 
+function statusDocumentoInfo(item) {
+  if (!item) return { classe: "doc-status-pendente", icone: "○", texto: "Pendente" };
+  if (item.status === "aprovado") return { classe: "doc-status-aprovado", icone: "✓", texto: "Aprovado" };
+  if (item.status === "reprovado") return { classe: "doc-status-reprovado", icone: "×", texto: "Reprovado" };
+  return { classe: "doc-status-analise", icone: "⌛", texto: "Em análise" };
+}
+
+function ligarEdicaoDocumentosPerfil(u, render) {
+  $$('[data-doc-perfil]').forEach((botao) => {
+    botao.onclick = () => {
+      const tipo = botao.dataset.docPerfil;
+      abrirModal(`
+        <h3>📄 Atualizar — ${tipo}</h3>
+        <div class="aviso aviso-info">Selecione um arquivo PDF ou imagem do seu dispositivo (simulado no MVP).</div>
+        <input type="file" id="docPerfilFile" accept=".pdf,image/*" style="display:block;margin:12px 0" />
+        <div class="modal-acoes">
+          <button class="btn btn-contorno btn-sm" id="docPerfilCancela">Cancelar</button>
+          <button class="btn btn-pri btn-sm" id="docPerfilEnvia">Enviar documento</button>
+        </div>`);
+      $("#docPerfilCancela").onclick = fecharModal;
+      $("#docPerfilEnvia").onclick = () => {
+        const entrada = $("#docPerfilFile");
+        const nome = entrada.files[0] ? entrada.files[0].name : `${tipo.toLowerCase().replace(/\s+/g, "-")}.pdf`;
+        const existente = u.documentos.find((x) => x.tipo === tipo);
+        if (existente) { existente.nome = nome; existente.status = "em_analise"; }
+        else u.documentos.push({ tipo, nome, status: "em_analise" });
+        if (u.status === "pendente" || u.status === "reprovado") u.status = "em_analise";
+        DB.salvar();
+        fecharModal();
+        toast(`${tipo} enviado e encaminhado para análise.`, "ok");
+        render();
+      };
+    };
+  });
+}
+
 /* ---------- Perfil e competências (RF01) ---------- */
 function viewProfPerfil() {
   const app = $("#app");
@@ -125,17 +161,17 @@ function viewProfPerfil() {
           </div>
 
           <div class="card perfil-secao">
-            <div class="perfil-secao-titulo"><h3>Documentos</h3></div>
+            <div class="perfil-secao-titulo"><div><h3>Documentos e verificação</h3><p class="card-sub">Edite os arquivos e acompanhe a análise diretamente no seu perfil.</p></div><span class="perfil-icone">🛡️</span></div>
             <div class="perfil-documentos">
-              ${["RG", "CPF", "Comprovante de residência", "Antecedentes criminais"].map((doc) => { const item = u.documentos.find((d) => d.tipo === doc); return `<div class="perfil-documento"><span>▣ ${doc}</span>${item && item.status === "aprovado" ? `<span class="chip chip-verde">Verificado</span>` : item ? `<span class="chip chip-ambar">Em análise</span>` : `<span class="chip chip-cinza">Pendente</span>`}</div>`; }).join("")}
+              ${["RG", "CPF", "Comprovante de residência", "Antecedentes criminais"].map((doc) => { const item = u.documentos.find((d) => d.tipo === doc); const status = statusDocumentoInfo(item); return `<div class="perfil-documento perfil-documento-editavel"><span class="perfil-documento-nome"><span class="doc-status-icone ${status.classe}" title="${status.texto}">${status.icone}</span>${doc}</span><span class="perfil-documento-status ${status.classe}">${status.texto}</span><button class="btn btn-ghost btn-sm" type="button" data-doc-perfil="${doc}">${item ? "Trocar" : "Enviar"}</button></div>`; }).join("")}
             </div>
-            <button class="btn btn-contorno btn-sm btn-lg" id="pDocumentos" type="button">Gerenciar documentos →</button>
+            <div class="perfil-documentos-resumo ${u.status === "aprovado" ? "doc-status-aprovado" : u.status === "reprovado" ? "doc-status-reprovado" : "doc-status-analise"}">${u.status === "aprovado" ? "✅ Documentação aprovada. Você está liberado para atuar." : u.status === "reprovado" ? "❌ Documentação reprovada. Atualize os arquivos indicados." : u.status === "em_analise" ? "⌛ Documentação em análise pela equipe." : "○ Envie os documentos obrigatórios para iniciar a análise."}</div>
           </div>
         </aside>
       </div>
 
       <div class="aviso aviso-info perfil-aviso">ⓘ Mantenha seu perfil atualizado para aumentar suas chances de receber oportunidades.</div>`;
-    $("#pDocumentos").onclick = () => navegar("/profissional/documentos");
+    ligarEdicaoDocumentosPerfil(u, render);
 
     $$("input[data-area]").forEach((cb) => cb.onchange = (e) => {
       if (e.target.checked) u.areas.push(e.target.dataset.area);

@@ -22,7 +22,7 @@ const ROTAS = {
   // Profissional
   "/profissional/home": { fn: () => viewProfHome(), perfil: "profissional" },
   "/profissional/perfil": { fn: () => viewProfPerfil(), perfil: "profissional" },
-  "/profissional/documentos": { fn: () => viewProfDocumentos(), perfil: "profissional" },
+  "/profissional/documentos": { fn: () => navegar("/profissional/perfil"), perfil: "profissional" },
   "/profissional/mural": { fn: () => viewProfMural(), perfil: "profissional" },
   "/profissional/servicos": { fn: () => viewProfServicos(), perfil: "profissional" },
   "/profissional/financeiro": { fn: () => viewProfFinanceiro(), perfil: "profissional" },
@@ -139,7 +139,7 @@ function verificarAtualizacaoPwa() {
 /* ---------- Registro de service worker (PWA) ---------- */
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("sw.js?v=54", { updateViaCache: "none" }).then((registro) => {
+    navigator.serviceWorker.register("sw.js?v=55", { updateViaCache: "none" }).then((registro) => {
       registro.update();
       navigator.serviceWorker.addEventListener("controllerchange", () => window.location.reload(), { once: true });
     }).catch(() => {});

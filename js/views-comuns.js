@@ -344,7 +344,6 @@ function montarMenus() {
       { icone: ICONES.financeiro, label: "Financeiro", hash: "/profissional/financeiro" },
       { icone: ICONES.educacao, label: "Educação", hash: "/profissional/educacao" },
       { icone: ICONES.mensagens, label: "Mensagens", hash: "/profissional/mensagens" },
-      { icone: ICONES.perfil, label: "Documentos", hash: "/profissional/documentos" },
       { icone: ICONES.config, label: "Configurações", hash: "/profissional/config" },
       { icone: ICONES.sair, label: "Sair", hash: "/sair" },
     ];
@@ -389,7 +388,7 @@ function tituloTelaAtual() {
     "/cliente/home": "Início", "/cliente/agendar": "Agendamentos", "/cliente/pedidos": "Meus serviços",
     "/cliente/enderecos": "Endereços", "/cliente/pagamentos": "Financeiro", "/cliente/mensagens": "Mensagens",
     "/cliente/conta": "Perfil", "/cliente/config": "Configurações", "/cliente/servico": "Serviço",
-    "/profissional/home": "Início", "/profissional/perfil": "Perfil", "/profissional/documentos": "Documentos",
+    "/profissional/home": "Início", "/profissional/perfil": "Perfil", "/profissional/documentos": "Perfil",
     "/profissional/mural": "Oportunidades", "/profissional/servicos": "Agendamentos", "/profissional/financeiro": "Financeiro",
     "/profissional/educacao": "Educação", "/profissional/mensagens": "Mensagens", "/profissional/conta": "Configurações", "/profissional/config": "Configurações",
     "/profissional/servico": "Serviço", "/admin/dashboard": "Início", "/admin/usuarios": "Usuários",
