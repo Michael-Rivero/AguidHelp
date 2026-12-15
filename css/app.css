@@ -47,8 +47,7 @@ body {
 .splash[hidden] { display:none; }
 .splash.saindo { opacity:0; visibility:hidden; }
 body.rota-publica .splash.saindo { opacity:1; visibility:visible; background:transparent; pointer-events:none; }
-body.rota-publica .splash.saindo .splash-orbita { animation:none; transform:translateY(-31vh) scale(.66); transition:transform .82s cubic-bezier(.2,.8,.25,1); }
-body.rota-publica .splash.saindo .splash-orbita::before, body.rota-publica .splash.saindo .splash-orbita::after { animation:none; }
+body.rota-publica .splash.saindo .splash-orbita { transform:translateY(-42vh) scale(.66); transition:transform .82s cubic-bezier(.2,.8,.25,1); }
 body.rota-publica .splash.saindo h1, body.rota-publica .splash.saindo p, body.rota-publica .splash.saindo .splash-carregando { opacity:0; transition:opacity .28s ease; }
 .splash-orbita { position:relative; width:112px; height:112px; display:grid; place-items:center; margin-bottom:8px; animation:splash-flutuar 1.8s ease-in-out infinite; }
 .splash-orbita::before, .splash-orbita::after { content:""; position:absolute; border:1px solid rgba(255,255,255,.35); border-radius:50%; transform:rotate(-20deg); animation:splash-orbita 2.8s linear infinite; }
