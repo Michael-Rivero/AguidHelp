@@ -53,7 +53,7 @@ const TABS = {
   profissional: [
     { icone: ICONES.perfil, label: "Perfil", hash: "/profissional/perfil" },
     { icone: ICONES.mural, label: "Oportunidades", hash: "/profissional/mural" },
-    { icone: ICONES.agenda, label: "Agendamentos", hash: "/profissional/servicos" },
+    { icone: ICONES.home, label: "Início", hash: "/profissional/home" },
     { icone: ICONES.financeiro, label: "Financeiro", hash: "/profissional/financeiro" },
     { icone: ICONES.educacao, label: "Educação", hash: "/profissional/educacao" },
   ],
@@ -134,7 +134,7 @@ function verificarAtualizacaoPwa() {
 /* ---------- Registro de service worker (PWA) ---------- */
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("sw.js?v=29", { updateViaCache: "none" }).then((registro) => {
+    navigator.serviceWorker.register("sw.js?v=30", { updateViaCache: "none" }).then((registro) => {
       registro.update();
       navigator.serviceWorker.addEventListener("controllerchange", () => window.location.reload(), { once: true });
     }).catch(() => {});
