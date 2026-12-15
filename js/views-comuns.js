@@ -55,8 +55,8 @@ function viewLogin() {
     ${barraPublica()}
     <div class="login-wrap centro">
       <div class="card" style="text-align:left">
-        <h3 id="loginTitulo">Entre na sua conta</h3>
-        <p class="card-sub" style="margin:5px 0 14px">Acesse sua área ou crie um cadastro para começar.</p>
+        <h3 id="loginTitulo" class="public-titulo">Login</h3>
+        <p class="card-sub public-instrucao">Faça login na sua conta ou cadastre uma para começar.</p>
         <div class="field">
           <label for="lEmail">E-mail</label>
           <input id="lEmail" type="email" placeholder="voce@email.com" autocomplete="username" />
@@ -160,7 +160,7 @@ function viewCadastro() {
     <div class="login-wrap">
       <button class="btn btn-ghost btn-back-login" onclick="navegar('/login')"><span aria-hidden="true">←</span> Login</button>
       <div class="card">
-        <h3>🆕 Criar conta no Aguid@Help</h3>
+        <h3 class="public-titulo">Cadastro</h3>
         <p class="card-sub" style="margin:8px 0 14px">Campos com <span class="obrigatorio">*</span> são obrigatórios. Informações complementares podem ser preenchidas depois no perfil.</p>
         <div class="login-papel" style="margin:12px 0 14px">
           <button class="papel-btn ativo" data-cp="cliente"><span class="em">🧑‍💼</span>Cliente</button>

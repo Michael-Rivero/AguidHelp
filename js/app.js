@@ -105,9 +105,13 @@ function rotear() {
 
   // Atualiza UI comum
   if (rota.publico || raw === "/sair" || raw === "") {
+    document.body.classList.add("rota-publica");
+    $("#app").classList.add("app-publico");
     ocultarBarra("#topbar");
     ocultarBarra("#tabbar");
   } else {
+    document.body.classList.remove("rota-publica");
+    $("#app").classList.remove("app-publico");
     mostrarBarra("#topbar");
     mostrarBarra("#tabbar");
     montarMenus();
@@ -133,7 +137,7 @@ function verificarAtualizacaoPwa() {
 /* ---------- Registro de service worker (PWA) ---------- */
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("sw.js?v=40", { updateViaCache: "none" }).then((registro) => {
+    navigator.serviceWorker.register("sw.js?v=41", { updateViaCache: "none" }).then((registro) => {
       registro.update();
       navigator.serviceWorker.addEventListener("controllerchange", () => window.location.reload(), { once: true });
     }).catch(() => {});
@@ -166,12 +170,12 @@ async function iniciar() {
   aoPrimeiroUso();
   if (!location.hash) navegar(sessao ? homeDoPerfil(sessao.perfil) : "/login");
   else rotear();
-  const restante = Math.max(0, 850 - (Date.now() - inicioSplash));
+  const restante = Math.max(0, 5000 - (Date.now() - inicioSplash));
   setTimeout(() => {
     const splash = $("#splash");
     if (!splash) return;
     splash.classList.add("saindo");
-    setTimeout(() => { splash.hidden = true; }, 450);
+    setTimeout(() => { splash.hidden = true; }, 900);
   }, restante);
 }
 
