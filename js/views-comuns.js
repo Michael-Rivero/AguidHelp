@@ -32,6 +32,13 @@ async function promptInstalar() {
   $("#instFecha").onclick = fecharModal;
 }
 
+function barraPublica() {
+  return `<header class="public-brandbar">
+    <img src="icons/icon-192.png" alt="" class="brand-logo" />
+    <div class="public-brand-text"><h1>Aguid<span>@Help</span></h1><p>Limpeza profissional</p></div>
+  </header>`;
+}
+
 const ICONES = {
   home: "🏠", agenda: "📅", agendar: "➕", mural: "🗂️", servico: "🧽",
   financeiro: "💰", educacao: "🎓", perfil: "👤", enderecos: "📍",
@@ -45,19 +52,11 @@ function viewLogin() {
   sessao = null;
   limparSessao();
   app.innerHTML = `
+    ${barraPublica()}
     <div class="login-wrap centro">
-      <img src="icons/icon-192.png" alt="" class="login-logo" />
-      <h1 style="font-size:1.7rem;letter-spacing:-0.03em">Aguid<span style="color:var(--pri)">@Help</span></h1>
-      <p style="color:var(--texto-suave);font-size:0.9rem">Marketplace de limpeza profissional</p>
-
-      <div class="login-papel">
-        <button class="papel-btn ativo" data-papel="cliente"><span class="em">🧑‍💼</span>Cliente</button>
-        <button class="papel-btn" data-papel="profissional"><span class="em">🧑‍🔧</span>Profissional</button>
-        <button class="papel-btn" data-papel="admin"><span class="em">🛡️</span>Admin</button>
-      </div>
-
       <div class="card" style="text-align:left">
-        <h3 id="loginTitulo">Entrar como Cliente</h3>
+        <h3 id="loginTitulo">Entre na sua conta</h3>
+        <p class="card-sub" style="margin:5px 0 14px">Acesse sua área ou crie um cadastro para começar.</p>
         <div class="field">
           <label for="lEmail">E-mail</label>
           <input id="lEmail" type="email" placeholder="voce@email.com" autocomplete="username" />
@@ -77,7 +76,7 @@ function viewLogin() {
         <button class="demo-btn" data-demo="ana"><b>🧑‍💼 Ana Souza — Cliente</b><span>ana@demo.com · senha 1234</span></button>
         <button class="demo-btn" data-demo="carlos"><b>🧑‍🔧 Carlos Lima — Profissional aprovado</b><span>carlos@demo.com · senha 1234</span></button>
         <button class="demo-btn" data-demo="maria"><b>🧑‍🔧 Maria Jesus — Profissional em análise</b><span>maria@demo.com · senha 1234</span></button>
-        <button class="demo-btn" data-demo="admin"><b>🛡️ Administrador</b><span>admin@aguidhelp.com · senha admin123</span></button>
+        <button class="demo-btn" data-demo="admin"><b>🛡️ Marcos Oliveira — Administrador</b><span>admin@aguidhelp.com · senha admin123</span></button>
       </div>
 
       <p style="font-size:0.72rem;color:var(--texto-fraco);margin-top:14px">
@@ -87,15 +86,7 @@ function viewLogin() {
       <button class="btn btn-contorno btn-lg" id="btnInstalar" style="margin-top:10px">📲 Instalar o aplicativo</button>
     </div>`;
 
-  let papel = "cliente";
-  $$(".papel-btn").forEach((b) => b.onclick = () => {
-    $$(".papel-btn").forEach((x) => x.classList.remove("ativo"));
-    b.classList.add("ativo");
-    papel = b.dataset.papel;
-    $("#loginTitulo").textContent = papel === "cliente" ? "Entrar como Cliente" : papel === "profissional" ? "Entrar como Profissional" : "Entrar como Administrador";
-  });
-
-  $("#btnLogin").onclick = () => autenticar($("#lEmail").value.trim(), $("#lSenha").value, papel);
+  $("#btnLogin").onclick = () => autenticar($("#lEmail").value.trim(), $("#lSenha").value);
   $("#btnInstalar").onclick = () => promptInstalar();
   $$(".demo-btn").forEach((b) => b.onclick = () => {
     const mapa = {
@@ -107,17 +98,19 @@ function viewLogin() {
   });
 }
 
-function autenticar(email, senha, papel) {
+function autenticar(email, senha) {
   if (!email || !senha) { toast("Informe e-mail e senha.", "erro"); return; }
   const dados = DB.dados();
-  let base, perfilEsperado;
-  if (papel === "cliente") { base = dados.usuarios.clientes; perfilEsperado = "cliente"; }
-  else if (papel === "profissional") { base = dados.usuarios.profissionais; perfilEsperado = "profissional"; }
-  else { base = dados.admin; perfilEsperado = "admin"; }
-
-  const u = base.find((x) => x.email.toLowerCase() === email.toLowerCase() && x.senha === senha);
-  if (!u) { toast("Credenciais inválidas para o perfil selecionado.", "erro"); return; }
-  entrar(u.id, perfilEsperado);
+  const bases = [
+    [dados.usuarios.clientes, "cliente"],
+    [dados.usuarios.profissionais, "profissional"],
+    [dados.admin, "admin"],
+  ];
+  for (const [base, perfil] of bases) {
+    const u = base.find((x) => x.email.toLowerCase() === email.toLowerCase() && x.senha === senha);
+    if (u) { entrar(u.id, perfil); return; }
+  }
+  toast("E-mail ou senha inválidos.", "erro");
 }
 
 function entrar(id, perfil) {
@@ -163,8 +156,9 @@ function viewCadastro() {
   sessao = null;
   limparSessao();
   app.innerHTML = `
+    ${barraPublica()}
     <div class="login-wrap">
-      <button class="btn btn-ghost btn-sm" onclick="navegar('/login')">← Voltar ao login</button>
+      <button class="btn btn-ghost btn-back-login" onclick="navegar('/login')"><span aria-hidden="true">←</span> Login</button>
       <div class="card">
         <h3>🆕 Criar conta no Aguid@Help</h3>
         <p class="card-sub" style="margin:8px 0 14px">Campos com <span class="obrigatorio">*</span> são obrigatórios. Informações complementares podem ser preenchidas depois no perfil.</p>
