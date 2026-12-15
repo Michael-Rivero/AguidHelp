@@ -1,18 +1,18 @@
 /* Aguid@Help — Service Worker (PWA): instalação offline */
-const CACHE = "aguidhelp-v48";
+const CACHE = "aguidhelp-v49";
 const CACHE_STATIC = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
-  "./css/app.css?v=48",
-  "./js/database.js?v=48",
-  "./js/seed.js?v=48",
-  "./js/ui.js?v=48",
-  "./js/views-comuns.js?v=48",
-  "./js/views-cliente.js?v=48",
-  "./js/views-profissional.js?v=48",
-  "./js/views-admin.js?v=48",
-  "./js/app.js?v=48",
+  "./css/app.css?v=49",
+  "./js/database.js?v=49",
+  "./js/seed.js?v=49",
+  "./js/ui.js?v=49",
+  "./js/views-comuns.js?v=49",
+  "./js/views-cliente.js?v=49",
+  "./js/views-profissional.js?v=49",
+  "./js/views-admin.js?v=49",
+  "./js/app.js?v=49",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./assets/educacao-tecnicas-limpeza.mp4",

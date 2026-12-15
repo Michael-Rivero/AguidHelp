@@ -55,6 +55,9 @@ body.rota-publica .splash .splash-orbita { animation:splash-apresentacao 5.2s cu
 body.rota-publica .splash .splash-orbita::before, body.rota-publica .splash .splash-orbita::after { animation-duration:2.2s; }
 body.rota-publica .splash h1 span { animation:splash-cor-marca 5.2s ease forwards; }
 body.rota-publica .splash p { animation:splash-cor-texto 5.2s ease forwards; }
+body.rota-publica .splash h1 { animation:splash-texto-publica 5.2s ease forwards; }
+body.rota-publica .splash p { animation:splash-cor-texto 5.2s ease forwards, splash-texto-publica 5.2s ease forwards; }
+body.rota-publica .splash .splash-carregando { animation:splash-texto-publica 5.2s ease forwards; }
 body.rota-publica .splash.saindo h1, body.rota-publica .splash.saindo p, body.rota-publica .splash.saindo .splash-carregando { opacity:0; transition:opacity .28s ease; }
 .splash-orbita { position:relative; width:112px; height:112px; display:grid; place-items:center; margin-bottom:8px; animation:splash-flutuar 1.8s ease-in-out infinite; }
 .splash-orbita::before, .splash-orbita::after { content:""; position:absolute; border:1px solid rgba(255,255,255,.35); border-radius:50%; transform:rotate(-20deg); animation:splash-orbita 2.8s linear infinite; }
@@ -74,11 +77,11 @@ body.rota-publica .splash.saindo h1, body.rota-publica .splash.saindo p, body.ro
 @keyframes splash-piscar { 0%,100% { opacity:.35; transform:scale(.75); } 50% { opacity:1; transform:scale(1.25); } }
 @keyframes splash-carregar { 0% { transform:translateX(-120%); } 100% { transform:translateX(320%); } }
 @keyframes splash-apresentacao {
-  0% { transform:scale(1.48) translateY(0); }
+  0% { transform:scale(1.25) translateY(0); }
   18% { transform:scale(1.04) translateY(0); }
   52% { transform:scale(.9) translateY(-3vh); }
   78% { transform:scale(.76) translateY(-13vh); }
-  100% { transform:scale(.66) translateY(-31vh); }
+  100% { transform:scale(.66) translateY(-38vh); }
 }
 @keyframes splash-fundo-overlay {
   0%, 12% { opacity:0; }
@@ -94,6 +97,10 @@ body.rota-publica .splash.saindo h1, body.rota-publica .splash.saindo p, body.ro
   0%, 12% { color:#64748b; }
   30%, 78% { color:rgba(255,255,255,.82); }
   100% { color:#64748b; }
+}
+@keyframes splash-texto-publica {
+  0%, 55% { opacity:1; }
+  72%, 100% { opacity:0; }
 }
 button { font: inherit; cursor: pointer; }
 input, select, textarea { font: inherit; }
@@ -485,7 +492,7 @@ h1, h2, h3, p { margin: 0; }
 .login-wrap { max-width: 420px; margin: 30px auto 0; width: 100%; }
 .app.app-publico { padding-top: 170px; }
 .public-brandbar { position: fixed; top: 0; left: 0; right: 0; height: 150px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; padding:8px 16px 10px; background:rgba(255,255,255,.97); backdrop-filter:blur(10px); border-bottom:1px solid var(--borda); z-index:1200; }
-.public-brandbar .brand-logo { width:58px; height:58px; border-radius:16px; transition:opacity .85s ease, transform .85s cubic-bezier(.2,.8,.25,1); }
+.public-brandbar .brand-logo { width:58px; height:58px; border-radius:16px; transition:opacity .38s ease, transform .38s cubic-bezier(.2,.8,.25,1); }
 body.splash-ativo.rota-publica .public-brandbar .brand-logo { opacity:0; transform:scale(.82); }
 body.splash-finalizando.rota-publica .public-brandbar .brand-logo { opacity:1; transform:scale(1); }
 .public-brand-text { min-width:0; text-align:center; }
