@@ -58,11 +58,11 @@ const TABS = {
     { icone: ICONES.educacao, label: "Educação", hash: "/profissional/educacao" },
   ],
   admin: [
-    { icone: ICONES.home, label: "Início", hash: "/admin/dashboard" },
+    { icone: ICONES.perfil, label: "Usuários", hash: "/admin/usuarios" },
     { icone: ICONES.moderacao, label: "Moderação", hash: "/admin/moderacao" },
+    { icone: ICONES.home, label: "Início", hash: "/admin/dashboard" },
     { icone: ICONES.monitor, label: "Monitor.", hash: "/admin/monitoramento" },
     { icone: ICONES.repasses, label: "Repasses", hash: "/admin/repasses" },
-    { icone: ICONES.config, label: "Config", hash: "/admin/config" },
   ],
 };
 
@@ -134,7 +134,7 @@ function verificarAtualizacaoPwa() {
 /* ---------- Registro de service worker (PWA) ---------- */
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("sw.js?v=28", { updateViaCache: "none" }).then((registro) => {
+    navigator.serviceWorker.register("sw.js?v=29", { updateViaCache: "none" }).then((registro) => {
       registro.update();
       navigator.serviceWorker.addEventListener("controllerchange", () => window.location.reload(), { once: true });
     }).catch(() => {});
