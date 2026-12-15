@@ -180,3 +180,18 @@ function aoPrimeiroUso() {
 }
 
 document.addEventListener("DOMContentLoaded", iniciar);
+
+/* ---------- Proteção contra zoom por gesto ---------- */
+function bloquearZoomPorGesto() {
+  const impedir = (evento) => evento.preventDefault();
+  ["gesturestart", "gesturechange", "gestureend"].forEach((tipo) => {
+    document.addEventListener(tipo, impedir, { passive: false });
+  });
+  document.addEventListener("touchmove", (evento) => {
+    if (evento.touches && evento.touches.length > 1) evento.preventDefault();
+  }, { passive: false });
+  window.addEventListener("wheel", (evento) => {
+    if (evento.ctrlKey) evento.preventDefault();
+  }, { passive: false });
+}
+if (typeof document !== "undefined") bloquearZoomPorGesto();
