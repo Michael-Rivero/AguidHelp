@@ -287,6 +287,15 @@ function nomeCliente(id) {
 }
 
 /* ---------- Helpers de fluxo financeiro ---------- */
+function taxaComissao() { return Number(DB.dados().config.comissaoPct) || 0.15; }
+function arredondarParaCinco(valor) { return Math.max(0, Math.ceil((Number(valor) || 0) / 5) * 5); }
+function valorClienteParaProfissional(valorProfissional) {
+  const taxa = Math.min(0.5, Math.max(0, taxaComissao()));
+  return Math.ceil(arredondarParaCinco(valorProfissional) / (1 - taxa));
+}
 function brutoDe(s) { return Number(s.valor) || 0; }
-function comissaoDe(s) { return brutoDe(s) * (DB.dados().config.comissaoPct || 0.15); }
-function liquidoDe(s) { return brutoDe(s) - comissaoDe(s); }
+function liquidoDe(s) {
+  const taxa = Math.min(0.5, Math.max(0, taxaComissao()));
+  return Math.floor(((brutoDe(s) * (1 - taxa)) + 1e-9) / 5) * 5;
+}
+function comissaoDe(s) { return Math.max(0, brutoDe(s) - liquidoDe(s)); }

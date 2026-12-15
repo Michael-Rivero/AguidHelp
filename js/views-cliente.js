@@ -62,7 +62,10 @@ function calcularOrcamento() {
     const a = cfg.adicionais.find((x) => x.id === id);
     if (a) v += a.extra;
   }
-  return Math.round(v);
+  // O preço-base representa o valor destinado ao profissional. O total do
+  // cliente é calculado de trás para frente para preservar a comissão e
+  // garantir repasse em múltiplos de R$ 5, sempre arredondando para cima.
+  return valorClienteParaProfissional(v);
 }
 
 function viewClienteAgendar() {

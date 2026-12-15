@@ -248,9 +248,7 @@ function viewProfMural() {
             <div class="linha"><span>⏱ Duração</span><b>${horaHoras(s.duracaoMin)}</b></div>
             <div class="linha"><span>🧺 Escopo</span><b>${s.comodos ? s.comodos + " cômodos" : s.areaM2 + " m²"}${s.adicionais.length ? " + " + s.adicionais.join(", ") : ""}</b></div>
             <div class="linha"><span>🧑 Cliente</span><b>${s.nomeCliente}</b></div>
-            <div class="linha" style="font-size:1.05rem"><span><b>Valor bruto</b></span><b class="montante">${fmtBrl(s.valor)}</b></div>
-            <div class="linha"><span>Comissão (${Math.round(dados.config.comissaoPct * 100)}%)</span><b class="neg">−${fmtBrl(comissaoDe(s))}</b></div>
-            <div class="linha" style="border-top:2px solid var(--borda)"><span><b>Valor líquido p/ você</b></span><b class="montante pos">${fmtBrl(liquidoDe(s))}</b></div>
+            <div class="linha" style="font-size:1.05rem;border-top:2px solid var(--borda)"><span><b>Você recebe</b></span><b class="montante pos">${fmtBrl(liquidoDe(s))}</b></div>
             <div class="flex" style="margin-top:12px">
               <button class="btn btn-verde" style="flex:1" data-aceita="${s.id}">✓ Aceitar</button>
               <button class="btn btn-contorno" style="flex:1" data-recusa="${s.id}">✕ Recusar</button>
@@ -317,8 +315,7 @@ function viewProfServico(id) {
           <div class="linha"><span>Cliente</span><b>${s.nomeCliente}</b></div>
           <div class="linha"><span>Endereço</span><b>${s.endereco.rua}</b></div>
           <div class="linha"><span>Duração prevista</span><b>${horaHoras(s.duracaoMin)}</b></div>
-          <div class="linha"><span>Valor bruto</span><b class="montante">${fmtBrl(s.valor)}</b></div>
-          <div class="linha"><span>Você recebe (líq.)</span><b class="montante pos">${fmtBrl(liquidoDe(s))}</b></div>
+          <div class="linha"><span>Valor do seu repasse</span><b class="montante pos">${fmtBrl(liquidoDe(s))}</b></div>
           ${s.checkinAt ? `<div class="linha"><span>Check-in</span><b>${s.checkinAt}</b></div>` : ""}
           ${s.checkoutAt ? `<div class="linha"><span>Check-out</span><b>${s.checkoutAt}</b></div>` : ""}
           ${s.observacoes ? `<div class="aviso aviso-info" style="margin-top:8px">📝 ${s.observacoes}</div>` : ""}
