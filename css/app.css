@@ -47,7 +47,7 @@ body {
 .splash[hidden] { display:none; }
 .splash.saindo { opacity:0; visibility:hidden; }
 body.rota-publica .splash.saindo { opacity:1; visibility:visible; background:transparent; pointer-events:none; }
-body.rota-publica .splash.saindo .splash-orbita { transform:translateY(-42vh) scale(.48); transition:transform .82s cubic-bezier(.2,.8,.25,1); }
+body.rota-publica .splash.saindo .splash-orbita { transform:translateY(-42vh) scale(.66); transition:transform .82s cubic-bezier(.2,.8,.25,1); }
 body.rota-publica .splash.saindo h1, body.rota-publica .splash.saindo p, body.rota-publica .splash.saindo .splash-carregando { opacity:0; transition:opacity .28s ease; }
 .splash-orbita { position:relative; width:112px; height:112px; display:grid; place-items:center; margin-bottom:8px; animation:splash-flutuar 1.8s ease-in-out infinite; }
 .splash-orbita::before, .splash-orbita::after { content:""; position:absolute; border:1px solid rgba(255,255,255,.35); border-radius:50%; transform:rotate(-20deg); animation:splash-orbita 2.8s linear infinite; }
@@ -457,6 +457,8 @@ h1, h2, h3, p { margin: 0; }
 .app.app-publico { padding-top: 170px; }
 .public-brandbar { position: fixed; top: 0; left: 0; right: 0; height: 150px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; padding:8px 16px 10px; background:rgba(255,255,255,.97); backdrop-filter:blur(10px); border-bottom:1px solid var(--borda); z-index:1200; }
 .public-brandbar .brand-logo { width:58px; height:58px; border-radius:16px; }
+body.splash-ativo.rota-publica .public-brandbar .brand-logo { opacity:0; transform:scale(.82); }
+.public-brandbar .brand-logo { transition:opacity .65s ease, transform .65s ease; }
 .public-brand-text { min-width:0; text-align:center; }
 .public-brand-text h1 { font-size:1.5rem; letter-spacing:-.04em; line-height:1.08; white-space:nowrap; }
 .public-brand-text h1 span { color:var(--pri); }
