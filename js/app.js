@@ -137,7 +137,7 @@ function verificarAtualizacaoPwa() {
 /* ---------- Registro de service worker (PWA) ---------- */
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("sw.js?v=44", { updateViaCache: "none" }).then((registro) => {
+    navigator.serviceWorker.register("sw.js?v=45", { updateViaCache: "none" }).then((registro) => {
       registro.update();
       navigator.serviceWorker.addEventListener("controllerchange", () => window.location.reload(), { once: true });
     }).catch(() => {});
@@ -176,9 +176,9 @@ async function iniciar() {
     const splash = $("#splash");
     if (!splash) return;
     splash.classList.add("saindo");
+    setTimeout(() => { document.body.classList.remove("splash-ativo"); }, 540);
     setTimeout(() => {
       splash.hidden = true;
-      document.body.classList.remove("splash-ativo");
     }, 900);
   }, restante);
 }
