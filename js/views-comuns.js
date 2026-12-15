@@ -94,7 +94,7 @@ function viewLogin() {
           <span class="social-icone social-threads" title="Threads" aria-label="Threads"><img src="https://cdn.simpleicons.org/threads/ffffff" alt="" /></span>
           <span class="social-icone social-tiktok" title="TikTok" aria-label="TikTok"><img src="https://cdn.simpleicons.org/tiktok/ffffff" alt="" /></span>
           <span class="social-icone social-youtube" title="YouTube" aria-label="YouTube"><img src="https://cdn.simpleicons.org/youtube/ffffff" alt="" /></span>
-          <span class="social-icone social-email" title="E-mail" aria-label="E-mail"><span class="email-glyph">✉</span></span>
+          <span class="social-icone social-email" title="E-mail" aria-label="E-mail"><svg class="email-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m4 7 8 6 8-6"></path></svg></span>
         </div>
         <p class="login-copyright">© 2026 Aguid@Help · Todos os direitos reservados.</p>
       </footer>
