@@ -17,6 +17,7 @@ const ROTAS = {
   "/cliente/pagamentos": { fn: () => viewClientePagamentos(), perfil: "cliente" },
   "/cliente/mensagens": { fn: () => viewClienteMensagens(), perfil: "cliente" },
   "/cliente/conta": { fn: () => viewContaLGPD("cliente"), perfil: "cliente" },
+  "/cliente/config": { fn: () => viewConfiguracoesApp(), perfil: "cliente" },
 
   // Profissional
   "/profissional/home": { fn: () => viewProfHome(), perfil: "profissional" },
@@ -27,7 +28,8 @@ const ROTAS = {
   "/profissional/financeiro": { fn: () => viewProfFinanceiro(), perfil: "profissional" },
   "/profissional/educacao": { fn: () => viewProfEducacao(), perfil: "profissional" },
   "/profissional/mensagens": { fn: () => viewProfMensagens(), perfil: "profissional" },
-  "/profissional/conta": { fn: () => viewContaLGPD("profissional"), perfil: "profissional" },
+  "/profissional/conta": { fn: () => viewConfiguracoesApp(), perfil: "profissional" },
+  "/profissional/config": { fn: () => viewConfiguracoesApp(), perfil: "profissional" },
 
   // Admin
   "/admin/dashboard": { fn: () => viewAdminDashboard(), perfil: "admin" },
@@ -137,7 +139,7 @@ function verificarAtualizacaoPwa() {
 /* ---------- Registro de service worker (PWA) ---------- */
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("sw.js?v=53", { updateViaCache: "none" }).then((registro) => {
+    navigator.serviceWorker.register("sw.js?v=54", { updateViaCache: "none" }).then((registro) => {
       registro.update();
       navigator.serviceWorker.addEventListener("controllerchange", () => window.location.reload(), { once: true });
     }).catch(() => {});

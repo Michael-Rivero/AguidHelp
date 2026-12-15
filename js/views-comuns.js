@@ -332,6 +332,7 @@ function montarMenus() {
       { icone: ICONES.financeiro, label: "Financeiro", hash: "/cliente/pagamentos" },
       { icone: ICONES.mensagens, label: "Mensagens", hash: "/cliente/mensagens" },
       { icone: ICONES.enderecos, label: "Endereços", hash: "/cliente/enderecos" },
+      { icone: ICONES.config, label: "Configurações", hash: "/cliente/config" },
       { icone: ICONES.home, label: "Início", hash: "/cliente/home" },
       { icone: ICONES.sair, label: "Sair", hash: "/sair" },
     ];
@@ -344,7 +345,7 @@ function montarMenus() {
       { icone: ICONES.educacao, label: "Educação", hash: "/profissional/educacao" },
       { icone: ICONES.mensagens, label: "Mensagens", hash: "/profissional/mensagens" },
       { icone: ICONES.perfil, label: "Documentos", hash: "/profissional/documentos" },
-      { icone: ICONES.config, label: "Configurações", hash: "/profissional/conta" },
+      { icone: ICONES.config, label: "Configurações", hash: "/profissional/config" },
       { icone: ICONES.sair, label: "Sair", hash: "/sair" },
     ];
   } else {
@@ -387,10 +388,10 @@ function tituloTelaAtual() {
   const titulos = {
     "/cliente/home": "Início", "/cliente/agendar": "Agendamentos", "/cliente/pedidos": "Meus serviços",
     "/cliente/enderecos": "Endereços", "/cliente/pagamentos": "Financeiro", "/cliente/mensagens": "Mensagens",
-    "/cliente/conta": "Perfil", "/cliente/servico": "Serviço",
+    "/cliente/conta": "Perfil", "/cliente/config": "Configurações", "/cliente/servico": "Serviço",
     "/profissional/home": "Início", "/profissional/perfil": "Perfil", "/profissional/documentos": "Documentos",
     "/profissional/mural": "Oportunidades", "/profissional/servicos": "Agendamentos", "/profissional/financeiro": "Financeiro",
-    "/profissional/educacao": "Educação", "/profissional/mensagens": "Mensagens", "/profissional/conta": "Configurações",
+    "/profissional/educacao": "Educação", "/profissional/mensagens": "Mensagens", "/profissional/conta": "Configurações", "/profissional/config": "Configurações",
     "/profissional/servico": "Serviço", "/admin/dashboard": "Início", "/admin/usuarios": "Usuários",
     "/admin/moderacao": "Aprovações", "/admin/monitoramento": "Monitoramento", "/admin/repasses": "Repasses",
     "/admin/config": "Configurações",
@@ -461,6 +462,56 @@ function viewContaLGPD(perfilBase) {
       toast("Dados pessoais apagados. Você poderá se cadastrar novamente.", "ok");
       sair();
     });
+}
+
+/* ---------- Preferências do aplicativo ---------- */
+const CHAVE_PREFERENCIAS_APP = "aguidhelp:preferencias-app";
+function carregarPreferenciasApp() {
+  const padrao = { notificacoes: true, comunicados: true, sons: true, modoCompacto: false, idioma: "pt-BR" };
+  try { return { ...padrao, ...(JSON.parse(localStorage.getItem(CHAVE_PREFERENCIAS_APP)) || {}) }; } catch (e) { return padrao; }
+}
+function salvarPreferenciasApp(preferencias) {
+  try { localStorage.setItem(CHAVE_PREFERENCIAS_APP, JSON.stringify(preferencias)); } catch (e) {}
+}
+function viewConfiguracoesApp() {
+  const app = $("#app");
+  const p = carregarPreferenciasApp();
+  app.innerHTML = `
+    <h2>⚙️ Configurações</h2>
+    <p class="card-sub" style="margin-bottom:14px">Personalize o funcionamento do aplicativo.</p>
+
+    <div class="card config-card">
+      <div class="config-titulo"><span class="config-titulo-icone">🔔</span><div><h3>Notificações</h3><p class="card-sub">Escolha como deseja receber avisos da plataforma.</p></div></div>
+      <label class="config-opcao"><span><b>Notificações no aplicativo</b><small>Alertas sobre agendamentos, oportunidades e mensagens.</small></span><input type="checkbox" data-pref="notificacoes" ${p.notificacoes ? "checked" : ""} /><span class="config-switch"></span></label>
+      <label class="config-opcao"><span><b>Comunicados importantes</b><small>Atualizações, manutenção e informações de segurança.</small></span><input type="checkbox" data-pref="comunicados" ${p.comunicados ? "checked" : ""} /><span class="config-switch"></span></label>
+      <label class="config-opcao"><span><b>Sons e vibração</b><small>Feedback sonoro ao concluir ações no aplicativo.</small></span><input type="checkbox" data-pref="sons" ${p.sons ? "checked" : ""} /><span class="config-switch"></span></label>
+    </div>
+
+    <div class="card config-card">
+      <div class="config-titulo"><span class="config-titulo-icone">🎨</span><div><h3>Aparência e idioma</h3><p class="card-sub">Ajustes de visualização desta plataforma.</p></div></div>
+      <label class="config-opcao"><span><b>Modo compacto</b><small>Reduz espaços para exibir mais informações na tela.</small></span><input type="checkbox" data-pref="modoCompacto" ${p.modoCompacto ? "checked" : ""} /><span class="config-switch"></span></label>
+      <div class="config-select"><label for="cfgIdioma"><b>Idioma</b><small>Idioma dos textos e mensagens do aplicativo.</small></label><select id="cfgIdioma"><option value="pt-BR" ${p.idioma === "pt-BR" ? "selected" : ""}>Português (Brasil)</option></select></div>
+    </div>
+
+    <div class="card config-card">
+      <div class="config-titulo"><span class="config-titulo-icone">🔒</span><div><h3>Privacidade e segurança</h3><p class="card-sub">Controles técnicos do uso do aplicativo.</p></div></div>
+      <div class="config-informacao"><b>Dados pessoais</b><span>Para consultar ou alterar seus dados, acesse <b>Meu perfil</b>. Eles não ficam nesta tela de configurações.</span></div>
+      <button class="btn btn-contorno btn-sm" id="cfgPadroes">Restaurar configurações padrão</button>
+    </div>`;
+
+  $$('[data-pref]').forEach((campo) => {
+    campo.onchange = () => {
+      p[campo.dataset.pref] = campo.checked;
+      salvarPreferenciasApp(p);
+      toast("Preferência atualizada.", "ok");
+    };
+  });
+  $("#cfgIdioma").onchange = (e) => { p.idioma = e.target.value; salvarPreferenciasApp(p); toast("Idioma atualizado.", "ok"); };
+  $("#cfgPadroes").onclick = () => {
+    localStorage.removeItem(CHAVE_PREFERENCIAS_APP);
+    toast("Configurações padrão restauradas.", "ok");
+    viewConfiguracoesApp();
+  };
 }
 
 /* ---------- Chat (modal) ---------- */

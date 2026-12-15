@@ -491,6 +491,22 @@ body.splash-ativo.rota-publica .public-brandbar .brand-logo { opacity:0; transfo
 .social-email { background:#64748b; }
 .email-svg { width:24px; height:24px; display:block; fill:none; stroke:#fff; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
 .login-copyright { margin-top:12px; color:var(--texto-fraco); font-size:.68rem; }
+.config-card { padding:18px; }
+.config-titulo { display:flex; align-items:flex-start; gap:12px; margin-bottom:8px; }
+.config-titulo h3 { margin-bottom:2px; }
+.config-titulo-icone { width:38px; height:38px; display:grid; place-items:center; border-radius:12px; background:var(--pri-claro); font-size:1.25rem; flex:none; }
+.config-opcao { display:flex; align-items:center; justify-content:space-between; gap:14px; padding:14px 0; border-top:1px solid var(--borda); cursor:pointer; }
+.config-opcao > span:first-child { min-width:0; display:flex; flex-direction:column; gap:3px; }
+.config-opcao small, .config-select small { color:var(--texto-suave); font-size:.76rem; line-height:1.35; }
+.config-opcao input { position:absolute; opacity:0; pointer-events:none; }
+.config-switch { width:44px; height:25px; border-radius:999px; background:#cbd5e1; position:relative; flex:none; transition:background .2s ease; }
+.config-switch::after { content:""; position:absolute; top:3px; left:3px; width:19px; height:19px; border-radius:50%; background:#fff; box-shadow:0 1px 3px rgba(15,23,42,.22); transition:transform .2s ease; }
+.config-opcao input:checked + .config-switch { background:var(--pri); }
+.config-opcao input:checked + .config-switch::after { transform:translateX(19px); }
+.config-select { display:flex; align-items:center; justify-content:space-between; gap:14px; padding-top:14px; border-top:1px solid var(--borda); }
+.config-select label { display:flex; flex-direction:column; gap:3px; }
+.config-select select { min-height:40px; border:1px solid var(--borda-forte); border-radius:10px; padding:0 10px; background:var(--superficie); color:var(--texto); }
+.config-informacao { padding:12px; margin:4px 0 14px; border-radius:10px; background:var(--bg); color:var(--texto-suave); display:flex; flex-direction:column; gap:4px; font-size:.82rem; }
 
 /* ---------- Aviso ---------- */
 .aviso { display: flex; gap: 10px; padding: 12px 14px; border-radius: 13px; font-size: 0.84rem; margin-bottom: 12px; }
