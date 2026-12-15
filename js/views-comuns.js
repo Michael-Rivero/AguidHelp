@@ -158,7 +158,7 @@ function viewCadastro() {
   app.innerHTML = `
     ${barraPublica()}
     <div class="login-wrap">
-      <button class="btn btn-ghost btn-back-login" onclick="navegar('/login')"><span aria-hidden="true">←</span> Login</button>
+      <button class="btn btn-ghost btn-back-login" onclick="navegar('/login')"><svg class="icone-seta-voltar" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m7 7-7-7 7-7" /></svg><span>Login</span></button>
       <div class="card">
         <h3 class="public-titulo">Cadastro</h3>
         <p class="card-sub" style="margin:8px 0 14px">Campos com <span class="obrigatorio">*</span> são obrigatórios. Informações complementares podem ser preenchidas depois no perfil.</p>
