@@ -84,6 +84,20 @@ function viewLogin() {
       </p>
 
       <button class="btn btn-contorno btn-lg" id="btnInstalar" style="margin-top:10px">📲 Instalar o aplicativo</button>
+
+      <footer class="login-rodape">
+        <p class="login-social-titulo">Acompanhe o Aguid@Help</p>
+        <div class="login-sociais" aria-label="Redes sociais do Aguid@Help">
+          <span class="social-icone social-whatsapp" title="WhatsApp" aria-label="WhatsApp">◔</span>
+          <span class="social-icone social-instagram" title="Instagram" aria-label="Instagram">◎</span>
+          <span class="social-icone social-facebook" title="Facebook" aria-label="Facebook">f</span>
+          <span class="social-icone social-threads" title="Threads" aria-label="Threads">@</span>
+          <span class="social-icone social-tiktok" title="TikTok" aria-label="TikTok">♪</span>
+          <span class="social-icone social-youtube" title="YouTube" aria-label="YouTube">▶</span>
+          <span class="social-icone social-email" title="E-mail" aria-label="E-mail">✉</span>
+        </div>
+        <p class="login-copyright">© 2026 Aguid@Help · Todos os direitos reservados.</p>
+      </footer>
     </div>`;
 
   $("#btnLogin").onclick = () => autenticar($("#lEmail").value.trim(), $("#lSenha").value);

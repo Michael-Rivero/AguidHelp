@@ -477,6 +477,18 @@ body.splash-ativo.rota-publica .public-brandbar .brand-logo { opacity:0; transfo
 .demo-btn { width: 100%; text-align: left; padding: 10px 12px; border: 1px solid var(--borda); border-radius: 12px; background: var(--superficie); margin-bottom: 8px; }
 .demo-btn b { display: block; font-size: 0.88rem; }
 .demo-btn span { font-size: 0.74rem; color: var(--texto-suave); }
+.login-rodape { width:100%; margin:22px auto 8px; text-align:center; }
+.login-social-titulo { color:var(--texto-suave); font-size:.78rem; font-weight:700; margin-bottom:10px; }
+.login-sociais { display:flex; justify-content:center; align-items:center; gap:10px; flex-wrap:wrap; }
+.social-icone { width:34px; height:34px; display:inline-grid; place-items:center; border-radius:50%; color:#fff; font-weight:800; font-size:1.05rem; line-height:1; box-shadow:0 3px 8px rgba(15,23,42,.12); user-select:none; }
+.social-whatsapp { background:#25d366; transform:rotate(-18deg); }
+.social-instagram { background:linear-gradient(135deg,#f9ce34 0%,#ee2a7b 48%,#6228d7 100%); }
+.social-facebook { background:#1877f2; font-family:Arial,sans-serif; font-size:1.35rem; align-items:end; padding-bottom:2px; }
+.social-threads { background:#111827; font-size:.95rem; }
+.social-tiktok { background:#111827; text-shadow:2px 1px 0 #25f4ee,-2px -1px 0 #fe2c55; }
+.social-youtube { background:#ff0000; font-size:.82rem; padding-left:2px; }
+.social-email { background:#64748b; font-size:.95rem; }
+.login-copyright { margin-top:12px; color:var(--texto-fraco); font-size:.68rem; }
 
 /* ---------- Aviso ---------- */
 .aviso { display: flex; gap: 10px; padding: 12px 14px; border-radius: 13px; font-size: 0.84rem; margin-bottom: 12px; }
