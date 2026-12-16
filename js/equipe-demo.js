@@ -2,7 +2,8 @@
 
 const ATALHO_EQUIPE = { icone: "👥", label: "Equipe", hash: "/admin/equipe" };
 const ATALHO_VOLTAR_EQUIPE = { icone: "↩", label: "Voltar à equipe", hash: "/admin/equipe/voltar" };
-const ATALHO_ENCAMINHAMENTOS = { icone: "📥", label: "Encaminhamentos", hash: "/admin/encaminhamentos" };
+const ATALHO_CHAMADOS = { icone: "📋", label: "Chamados", hash: "/admin/chamados" };
+const ATALHO_SUPORTE = { icone: ICONES.mensagens, label: "Suporte", hash: "/admin/suporte" };
 const AREAS_EQUIPE = {
   administracao: {
     nome: "Administração", pessoa: "Helena Duarte", icone: ICONES.admin,
@@ -10,6 +11,7 @@ const AREAS_EQUIPE = {
     atalhos: [
       { icone: ICONES.home, label: "Dashboard", hash: "/admin/dashboard" },
       { icone: ICONES.config, label: "Configurações", hash: "/admin/config" },
+      ATALHO_CHAMADOS,
     ],
   },
   cadastros: {
@@ -18,7 +20,7 @@ const AREAS_EQUIPE = {
     atalhos: [
       { icone: ICONES.perfil, label: "Usuários", hash: "/admin/usuarios" },
       { icone: ICONES.moderacao, label: "Aprovações", hash: "/admin/moderacao" },
-      ATALHO_ENCAMINHAMENTOS,
+      ATALHO_CHAMADOS,
     ],
   },
   operacoes: {
@@ -26,7 +28,7 @@ const AREAS_EQUIPE = {
     resumo: "Acompanha serviços e responde a ocorrências de agendamento e execução.",
     atalhos: [
       { icone: ICONES.monitor, label: "Monitoramento", hash: "/admin/monitoramento" },
-      ATALHO_ENCAMINHAMENTOS,
+      ATALHO_CHAMADOS,
     ],
   },
   financeiro: {
@@ -34,13 +36,13 @@ const AREAS_EQUIPE = {
     resumo: "Confere valores e simula a liberação de repasses aos profissionais.",
     atalhos: [
       { icone: ICONES.repasses, label: "Repasses", hash: "/admin/repasses" },
-      ATALHO_ENCAMINHAMENTOS,
+      ATALHO_CHAMADOS,
     ],
   },
   atendimento: {
     nome: "Atendimento", pessoa: "Diego Santos", icone: ICONES.mensagens,
     resumo: "Recebe solicitações, encaminha casos e encerra chamados.",
-    atalhos: [{ icone: ICONES.mensagens, label: "Chamados", hash: "/admin/chamados" }],
+    atalhos: [ATALHO_SUPORTE, ATALHO_CHAMADOS],
   },
 };
 
@@ -52,6 +54,7 @@ function atalhosEquipeDemo() {
 }
 
 function rotaPermitidaEquipeDemo(rota) {
+  if (rota === "/admin/encaminhamentos") rota = ATALHO_CHAMADOS.hash;
   return rota === ATALHO_VOLTAR_EQUIPE.hash || atalhosEquipeDemo().some((item) => item.hash === rota);
 }
 
@@ -87,7 +90,7 @@ function viewAdminEquipe() {
   const app = $("#app");
   app.innerHTML = `
     <h2>Equipe</h2>
-    <p class="card-sub">Entre como uma das cinco contas para testar as telas e ações da área. As alterações da demonstração são temporárias.</p>
+    <p class="card-sub">Entre como uma das cinco contas para testar as telas e ações da área. Mensagens de suporte e chamados ficam salvos neste ambiente para acompanhamento.</p>
     <div class="equipe-demo-grid">
       ${Object.entries(AREAS_EQUIPE).map(([id, area]) => `
         <section class="card equipe-demo-card">
@@ -177,68 +180,5 @@ function registrarAcaoEquipe(dados, mensagem) {
   dados.logs.unshift({
     id: uid("log"), data: `${hojeISO(0)} ${agoraHora()}`,
     msg: contaEquipeDemo ? `${mensagem} · ${contaEquipeDemo.nome}` : mensagem,
-  });
-}
-
-function viewChamadosDemo() {
-  const dados = DB.dados();
-  dados.chamadosDemo ||= [
-    { id: "agendamento", nome: "Ana Souza", assunto: "Alterar o horário da limpeza", estado: "Aberto" },
-    { id: "pagamento", nome: "Carlos Lima", assunto: "Consultar o prazo de repasse", estado: "Encaminhado", area: "financeiro" },
-  ];
-  const areaAtual = contaEquipeDemo.area;
-  const atende = areaAtual === "atendimento";
-  const chamados = dados.chamadosDemo.filter((chamado) => atende || chamado.area === areaAtual && chamado.estado === "Encaminhado");
-  $("#app").innerHTML = `
-    <h2>${atende ? "Chamados" : "Encaminhamentos"}</h2>
-    <p class="card-sub">${atende ? "Acompanhe solicitações e encaminhe os casos à área responsável." : "Registre o retorno para a equipe de Atendimento."}</p>
-    <div class="lista">
-      ${chamados.map((chamado) => `
-        <section class="card">
-          <div class="flex-between"><h3>${chamado.assunto}</h3><span class="tag">${chamado.estado}</span></div>
-          <p class="card-sub">${chamado.nome}${chamado.area ? " · " + AREAS_EQUIPE[chamado.area].nome : ""}</p>
-          ${chamado.resposta ? `<p>Retorno de ${AREAS_EQUIPE[chamado.area].nome}: ${escaparTextoDemo(chamado.resposta)}</p>` : ""}
-          <div class="acoes">
-            ${atende && chamado.estado === "Aberto" ? `
-              <select id="destino-${chamado.id}" aria-label="Área responsável por ${chamado.assunto}">
-                <option value="operacoes">Operações</option><option value="cadastros">Cadastros</option><option value="financeiro">Financeiro</option>
-              </select>
-              <button class="btn btn-contorno btn-sm" data-encaminhar-demo="${chamado.id}">Encaminhar</button>` : ""}
-            ${atende && ["Aberto", "Respondido"].includes(chamado.estado) ? `<button class="btn btn-pri btn-sm" data-encerrar-demo="${chamado.id}">Encerrar</button>` : ""}
-            ${!atende ? `<button class="btn btn-pri btn-sm" data-responder-demo="${chamado.id}">Registrar retorno</button>` : ""}
-          </div>
-        </section>`).join("") || '<div class="card vazio">Nenhum chamado aguardando retorno.</div>'}
-    </div>`;
-  $$("[data-encaminhar-demo]").forEach((botao) => botao.onclick = () => {
-    const chamado = chamados.find((item) => item.id === botao.dataset.encaminharDemo);
-    chamado.area = $("#destino-" + chamado.id).value;
-    chamado.estado = "Encaminhado";
-    registrarAcaoEquipe(dados, `Chamado encaminhado a ${AREAS_EQUIPE[chamado.area].nome}.`);
-    viewChamadosDemo();
-  });
-  $$("[data-encerrar-demo]").forEach((botao) => botao.onclick = () => {
-    const chamado = chamados.find((item) => item.id === botao.dataset.encerrarDemo);
-    chamado.estado = "Encerrado";
-    registrarAcaoEquipe(dados, `Chamado encerrado: ${chamado.assunto}.`);
-    viewChamadosDemo();
-  });
-  $$("[data-responder-demo]").forEach((botao) => botao.onclick = () => {
-    const chamado = chamados.find((item) => item.id === botao.dataset.responderDemo);
-    abrirModal(`
-      <h3>Registrar retorno</h3>
-      <form id="formRetornoDemo">
-        <div class="field"><label for="retornoDemo">Resposta para Atendimento</label><textarea id="retornoDemo" required maxlength="500"></textarea></div>
-        <div class="modal-acoes"><button type="submit" class="btn btn-pri btn-sm">Salvar retorno</button></div>
-      </form>`);
-    $("#formRetornoDemo").onsubmit = (evento) => {
-      evento.preventDefault();
-      const resposta = $("#retornoDemo").value.trim();
-      if (!resposta) { toast("Escreva o retorno.", "erro"); return; }
-      chamado.resposta = resposta;
-      chamado.estado = "Respondido";
-      registrarAcaoEquipe(dados, `Retorno registrado: ${chamado.assunto}.`);
-      fecharModal();
-      viewChamadosDemo();
-    };
   });
 }

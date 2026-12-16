@@ -359,6 +359,8 @@ function montarMenus() {
     MENU_ITENS_SESSAO = [
       { icone: ICONES.admin, label: "Dashboard", hash: "/admin/dashboard" },
       ATALHO_EQUIPE,
+      ATALHO_CHAMADOS,
+      ATALHO_SUPORTE,
       { icone: ICONES.perfil, label: "Usuários", hash: "/admin/usuarios" },
       { icone: ICONES.moderacao, label: "Aprovações", hash: "/admin/moderacao" },
       { icone: ICONES.monitor, label: "Monitoramento", hash: "/admin/monitoramento" },
@@ -403,7 +405,7 @@ function tituloTelaAtual() {
     "/profissional/servico": "Serviço", "/admin/dashboard": "Início", "/admin/usuarios": "Usuários",
     "/admin/moderacao": "Aprovações", "/admin/monitoramento": "Monitoramento", "/admin/repasses": "Repasses",
     "/admin/config": "Configurações", "/admin/equipe": "Equipe", "/admin/chamados": "Chamados",
-    "/admin/encaminhamentos": "Encaminhamentos",
+    "/admin/encaminhamentos": "Chamados", "/admin/suporte": "Suporte",
   };
   const partes = atual.split("/").filter(Boolean);
   const base = partes.length >= 3 ? `/${partes[0]}/${partes[1]}` : atual;

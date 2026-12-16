@@ -612,6 +612,20 @@ body.splash-ativo.rota-publica .public-brandbar .brand-logo { opacity:0; transfo
 .education-video-empty small { color:#cbd5e1; }
 
 /* ---------- Dashboard administrativo ---------- */
+.suporte-cabecalho { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; }
+.suporte-cabecalho .field { margin:6px 0 0; }
+.suporte-conversa { width:100%; text-align:left; }
+.suporte-conversa .item-sub { display:block; overflow-wrap:anywhere; }
+.suporte-conversa .tag { white-space:normal; text-align:center; }
+.suporte-form { margin-top:12px; }
+.suporte-form textarea { min-height:95px; }
+#historicoSuporte .msg, .chamado-texto { white-space:pre-wrap; overflow-wrap:anywhere; }
+.suporte-lista details, .meus-chamados { font-size:.85rem; margin-top:10px; }
+.suporte-lista summary, .meus-chamados summary { color:var(--pri-forte); font-weight:700; cursor:pointer; }
+.suporte-lista ol, .meus-chamados ul { padding-left:22px; }
+.suporte-lista li + li, .meus-chamados li + li { margin-top:6px; }
+.chamado-texto { margin:6px 0; }
+.chamado-acoes { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
 .equipe-demo-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr)); gap:12px; }
 .equipe-demo-card { display:grid; align-content:start; gap:12px; margin:0; }
 .equipe-demo-card > p { font-size:.87rem; color:var(--texto-suave); }

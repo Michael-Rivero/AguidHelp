@@ -216,6 +216,7 @@ function viewAdminUsuarios() {
           anonimizarDadosUsuario(dados, u, tipo);
           toast("Dados pessoais apagados; histórico anonimizado.", "ok");
         } else {
+          removerDadosAtendimento(dados, u.id);
           const i = listaBase.findIndex((x) => x.id === id);
           if (i >= 0) listaBase.splice(i, 1);
           toast("Conta excluída.", "ok");
@@ -344,6 +345,7 @@ function viewAdminModeracao() {
           anonimizarDadosUsuario(dados, p, "Profissional");
           toast("Dados pessoais apagados; histórico anonimizado.", "ok");
         } else {
+          removerDadosAtendimento(dados, p.id);
           const indice = dados.usuarios.profissionais.findIndex((x) => x.id === p.id);
           if (indice >= 0) dados.usuarios.profissionais.splice(indice, 1);
           toast("Dados pessoais apagados e cadastro removido.", "ok");

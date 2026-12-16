@@ -53,6 +53,10 @@ const DB = {
   /* Retorna os dados (inicia com seed se vazio) */
   dados() {
     if (this._demonstracaoAtiva) return this._dadosDemonstracao;
+    return this.dadosBase();
+  },
+
+  dadosBase() {
     if (!this._dados) {
       this._dados = carregarLocal() || GROW_SEED();
       if (migrarCPFsDemo(this._dados) || migrarPrecosDemo(this._dados) || migrarNomeAdminDemo(this._dados) || migrarEnderecosDemo(this._dados)) salvarLocal(this._dados);
@@ -63,6 +67,10 @@ const DB = {
   /* Salva com debounce; se API, envia; senão grava no localStorage */
   salvar() {
     if (this._demonstracaoAtiva) return;
+    this.salvarBase();
+  },
+
+  salvarBase() {
     if (this._syncTimer) clearTimeout(this._syncTimer);
     this._syncTimer = setTimeout(() => this._salvarAgora(), 120);
   },

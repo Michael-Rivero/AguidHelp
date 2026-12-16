@@ -487,6 +487,7 @@ function viewClienteMensagens() {
   app.innerHTML = `
     <h2>💬 Mensagens</h2>
     <p class="card-sub" style="margin-bottom:14px">Chat interno protegido — sem expor seu número.</p>
+    ${cartaoSuporteUsuario()}
     <div class="lista">
       ${meus.length ? meus.map((s) => `
         <div class="item" data-svc="${s.id}">
@@ -499,4 +500,5 @@ function viewClienteMensagens() {
         </div>`).join("") : `<div class="card vazio">Você ainda não tem conversas.</div>`}
     </div>`;
   $$("[data-svc]").forEach((el) => el.onclick = () => abrirChat(dados.servicos.find((x) => x.id === el.dataset.svc)));
+  $("#abrirSuporteUsuario").onclick = () => abrirConversaSuporte(u, viewClienteMensagens);
 }

@@ -40,8 +40,9 @@ const ROTAS = {
   "/admin/config": { fn: () => viewAdminConfig(), perfil: "admin" },
   "/admin/equipe": { fn: () => viewAdminEquipe(), perfil: "admin" },
   "/admin/equipe/voltar": { fn: () => voltarParaEquipe(), perfil: "admin" },
-  "/admin/chamados": { fn: () => viewChamadosDemo(), perfil: "admin" },
-  "/admin/encaminhamentos": { fn: () => viewChamadosDemo(), perfil: "admin" },
+  "/admin/chamados": { fn: () => viewChamados(), perfil: "admin" },
+  "/admin/encaminhamentos": { fn: () => navegar(ATALHO_CHAMADOS.hash), perfil: "admin" },
+  "/admin/suporte": { fn: () => viewSuporteAdmin(), perfil: "admin" },
 
   // Telas com parâmetro (id)
   "/cliente/servico": { fn: (id) => viewClienteServico(id), perfil: "cliente" },
@@ -65,7 +66,7 @@ const TABS = {
   ],
   admin: [
     { icone: ICONES.perfil, label: "Usuários", hash: "/admin/usuarios" },
-    { icone: ICONES.monitor, label: "Monitor.", hash: "/admin/monitoramento" },
+    ATALHO_CHAMADOS,
     { icone: ICONES.home, label: "Início", hash: "/admin/dashboard" },
     ATALHO_EQUIPE,
     { icone: ICONES.repasses, label: "Repasses", hash: "/admin/repasses" },
@@ -116,10 +117,6 @@ function rotear() {
       navegar(homeDoPerfil(sessao.perfil));
       return;
     }
-    if (rota.perfil === "admin" && !contaEquipeDemo && ["/admin/chamados", "/admin/encaminhamentos"].includes(base)) {
-      navegar(ATALHO_EQUIPE.hash);
-      return;
-    }
   }
 
   // Atualiza UI comum
@@ -158,7 +155,7 @@ function verificarAtualizacaoPwa() {
 /* ---------- Registro de service worker (PWA) ---------- */
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("sw.js?v=61", { updateViaCache: "none" }).then((registro) => {
+    navigator.serviceWorker.register("sw.js?v=62", { updateViaCache: "none" }).then((registro) => {
       registro.update();
       navigator.serviceWorker.addEventListener("controllerchange", () => window.location.reload(), { once: true });
     }).catch(() => {});

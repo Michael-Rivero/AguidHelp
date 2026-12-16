@@ -90,6 +90,7 @@ function gerarCodigoVerificacao() {
 
 /* Remove dados pessoais e desassocia o histórico operacional do titular. */
 function anonimizarDadosUsuario(dados, usuario, tipo) {
+  removerDadosAtendimento(dados, usuario.id);
   const relacionados = (dados.servicos || []).filter((s) =>
     tipo === "Cliente" ? s.idCliente === usuario.id : s.idProfissional === usuario.id
   );
