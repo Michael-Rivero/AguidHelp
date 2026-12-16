@@ -150,25 +150,49 @@ function rotear() {
 }
 
 /* ---------- Atualização automática do PWA ---------- */
+let atualizacaoPwaEmCurso = false;
+const VERSAO_APP = "68";
+async function conferirVersaoPublicada() {
+  if (atualizacaoPwaEmCurso || !navigator.onLine) return;
+  try {
+    const resposta = await fetch(`./index.html?verificar=${Date.now()}`, { cache: "no-store" });
+    if (!resposta.ok) return;
+    const html = await resposta.text();
+    const versao = html.match(/js\/app\.js\?v=(\d+)/)?.[1];
+    if (versao && versao !== VERSAO_APP) {
+      atualizacaoPwaEmCurso = true;
+      const destino = new URL(location.href);
+      destino.searchParams.set("v", versao);
+      location.replace(destino.href);
+    }
+  } catch (erro) { /* Sem rede, mantém a versão local. */ }
+}
 function verificarAtualizacaoPwa() {
   if (!("serviceWorker" in navigator)) return;
   navigator.serviceWorker.getRegistration().then((registro) => {
     if (registro) registro.update();
   }).catch(() => {});
+  conferirVersaoPublicada();
 }
 
 /* ---------- Registro de service worker (PWA) ---------- */
 if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (atualizacaoPwaEmCurso) return;
+    atualizacaoPwaEmCurso = true;
+    window.location.reload();
+  });
   window.addEventListener("load", () => {
-  navigator.serviceWorker.register("sw.js?v=67", { updateViaCache: "none" }).then((registro) => {
+  navigator.serviceWorker.register("sw.js?v=68", { updateViaCache: "none" }).then((registro) => {
       registro.update();
-      navigator.serviceWorker.addEventListener("controllerchange", () => window.location.reload(), { once: true });
+      conferirVersaoPublicada();
     }).catch(() => {});
   });
   window.addEventListener("pageshow", verificarAtualizacaoPwa);
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible") verificarAtualizacaoPwa();
   });
+  window.addEventListener("focus", verificarAtualizacaoPwa);
 }
 
 /* ---------- Inicialização ---------- */

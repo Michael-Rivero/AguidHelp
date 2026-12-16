@@ -1,20 +1,20 @@
 /* Aguid@Help — Service Worker (PWA): instalação offline */
-const CACHE = "aguidhelp-v67";
+const CACHE = "aguidhelp-v68";
 const CACHE_STATIC = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
-  "./css/app.css?v=67",
-  "./js/database.js?v=67",
-  "./js/seed.js?v=67",
-  "./js/ui.js?v=67",
-  "./js/views-comuns.js?v=67",
-  "./js/views-cliente.js?v=67",
-  "./js/views-profissional.js?v=67",
-  "./js/views-admin.js?v=67",
-  "./js/equipe-demo.js?v=67",
-  "./js/atendimento.js?v=67",
-  "./js/app.js?v=67",
+  "./css/app.css?v=68",
+  "./js/database.js?v=68",
+  "./js/seed.js?v=68",
+  "./js/ui.js?v=68",
+  "./js/views-comuns.js?v=68",
+  "./js/views-cliente.js?v=68",
+  "./js/views-profissional.js?v=68",
+  "./js/views-admin.js?v=68",
+  "./js/equipe-demo.js?v=68",
+  "./js/atendimento.js?v=68",
+  "./js/app.js?v=68",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./assets/educacao-tecnicas-limpeza.mp4",
@@ -41,6 +41,7 @@ self.addEventListener("fetch", (e) => {
   if (url.pathname.includes("/api/")) return;
 
   if (e.request.method !== "GET") return;
+  if (url.origin !== location.origin) return;
 
   // HTML e o próprio service worker precisam consultar a rede para detectar versões novas.
   if (e.request.mode === "navigate" || url.pathname.endsWith("/sw.js")) {
@@ -58,18 +59,12 @@ self.addEventListener("fetch", (e) => {
     return;
   }
 
-  e.respondWith(
-    caches.match(e.request).then((cached) => {
-      const rede = fetch(e.request)
-        .then((resp) => {
-          if (resp && resp.ok && url.origin === location.origin) {
-            const clone = resp.clone();
-            caches.open(CACHE).then((c) => c.put(e.request, clone));
-          }
-          return resp;
-        })
-        .catch(() => cached);
-      return cached || rede;
-    })
-  );
+  // Arquivos locais consultam a rede primeiro. O cache serve somente quando offline.
+  e.respondWith(fetch(e.request, { cache: "no-store" }).then((resp) => {
+    if (resp.ok) {
+      const clone = resp.clone();
+      e.waitUntil(caches.open(CACHE).then((cache) => cache.put(e.request, clone)));
+    }
+    return resp;
+  }).catch(async () => (await caches.match(e.request)) || Response.error()));
 });
