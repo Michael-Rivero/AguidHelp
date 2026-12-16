@@ -272,7 +272,10 @@ function sincronizarMenuResponsivo() {
   if (fixo) renderDrawer(MENU_ITENS_SESSAO, DRAWER_EXTRA);
   else fecharDrawer();
 }
+let inicioGestoDrawer = null;
+
 function fecharDrawer() {
+  inicioGestoDrawer = null;
   document.body.classList.remove("menu-fixo");
   $("#overlay").hidden = true;
   $("#overlay").style.display = "none";
@@ -284,11 +287,41 @@ function fecharDrawer() {
     $("#btnMenu").setAttribute("aria-label", "Abrir menu");
   }
 }
+
+function recolherDrawer() {
+  if (menuTelaLarga()) localStorage.setItem("aguidhelp:menu-paisagem", "fechado");
+  fecharDrawer();
+}
+
+const painelMenu = $("#drawer");
+painelMenu.addEventListener("touchstart", (evento) => {
+  if (painelMenu.hidden || evento.touches.length !== 1) {
+    inicioGestoDrawer = null;
+    return;
+  }
+  const toque = evento.touches[0];
+  inicioGestoDrawer = { id: toque.identifier, x: toque.clientX, y: toque.clientY };
+}, { passive: true });
+
+painelMenu.addEventListener("touchcancel", () => { inicioGestoDrawer = null; }, { passive: true });
+painelMenu.addEventListener("touchend", (evento) => {
+  const inicio = inicioGestoDrawer;
+  inicioGestoDrawer = null;
+  if (!inicio || painelMenu.hidden || evento.touches.length) return;
+  const fim = Array.from(evento.changedTouches).find((toque) => toque.identifier === inicio.id);
+  if (!fim) return;
+
+  const distanciaEsquerda = inicio.x - fim.clientX;
+  const distanciaVertical = Math.abs(inicio.y - fim.clientY);
+  if (distanciaEsquerda < 48 || distanciaEsquerda < distanciaVertical * 1.4) return;
+  if (evento.cancelable) evento.preventDefault();
+  recolherDrawer();
+}, { passive: false });
+
 $("#overlay").addEventListener("click", fecharDrawer);
 $("#btnMenu").addEventListener("click", () => {
   if (!$("#drawer").hidden) {
-    if (menuTelaLarga()) localStorage.setItem("aguidhelp:menu-paisagem", "fechado");
-    fecharDrawer();
+    recolherDrawer();
   } else {
     if (menuTelaLarga()) localStorage.setItem("aguidhelp:menu-paisagem", "aberto");
     sincronizarMenuResponsivo();

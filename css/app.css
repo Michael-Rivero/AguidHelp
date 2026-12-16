@@ -398,6 +398,7 @@ h1, h2, h3, p { margin: 0; }
   z-index: 1100;
 }
 .drawer {
+  touch-action: pan-y;
   position: fixed;
   top: var(--topbar-h);
   left: 0;
