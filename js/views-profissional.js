@@ -279,8 +279,8 @@ function viewProfMural() {
             <div class="flex-between" style="margin-bottom:8px">
               <b>${s.tipo}</b> ${chipStatus(s.status)}
             </div>
-            <div class="linha"><span>📍 Local</span><b>${s.endereco.apelido} — ${s.endereco.rua}</b></div>
-            <div class="linha"><span>📅 Quando</span><b>${fmtDataLonga(s.data)} às ${s.hora}</b></div>
+            <div class="linha"><span>📍 Local</span><b>${formatarEndereco(s.endereco)}</b></div>
+            <div class="linha"><span>📅 Quando</span><b>${fmtDataLonga(s.data)} às ${formatarHorario(s.hora)}</b></div>
             <div class="linha"><span>⏱ Duração</span><b>${horaHoras(s.duracaoMin)}</b></div>
             <div class="linha"><span>🧺 Escopo</span><b>${s.comodos ? s.comodos + " cômodos" : s.areaM2 + " m²"}${s.adicionais.length ? " + " + s.adicionais.join(", ") : ""}</b></div>
             <div class="linha"><span>🧑 Cliente</span><b>${s.nomeCliente}</b></div>
@@ -342,14 +342,14 @@ function viewProfServico(id) {
   const render = () => {
     app.innerHTML = `
       <button class="btn btn-ghost btn-sm" onclick="navegar('/profissional/servicos')">← Meus serviços</button>
-      <h2 style="margin:8px 0 4px">${s.tipo} — ${fmtDataCurta(s.data)} às ${s.hora}</h2>
+      <h2 style="margin:8px 0 4px">${s.tipo} — ${fmtDataCurta(s.data)} às ${formatarHorario(s.hora)}</h2>
       <div style="margin-bottom:12px">${chipStatus(s.status)} ${s.recorrencia !== "unica" ? `<span class="chip chip-pri">🔁 ${s.recorrencia}</span>` : ""}</div>
 
       <div class="grid-2">
         <div class="card">
           <h3 style="margin-bottom:10px">📍 Dados do atendimento</h3>
           <div class="linha"><span>Cliente</span><b>${s.nomeCliente}</b></div>
-          <div class="linha"><span>Endereço</span><b>${s.endereco.rua}</b></div>
+          <div class="linha"><span>Endereço</span><b>${formatarEndereco(s.endereco)}</b></div>
           <div class="linha"><span>Duração prevista</span><b>${horaHoras(s.duracaoMin)}</b></div>
           <div class="linha"><span>Valor</span><b class="montante pos">${fmtBrl(liquidoDe(s))}</b></div>
           ${s.checkinAt ? `<div class="linha"><span>Check-in</span><b>${s.checkinAt}</b></div>` : ""}

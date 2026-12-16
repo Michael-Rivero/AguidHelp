@@ -519,7 +519,7 @@ function abrirChat(s) {
   const euEhCliente = sessao.perfil === "cliente";
   abrirModal(`
     <h3>💬 Chat do serviço — ${s.tipo}</h3>
-    <p class="card-sub">${s.endereco.rua}</p>
+    <p class="card-sub">${formatarEndereco(s.endereco)}</p>
     <div class="chat-box" id="chatMsgs"></div>
     <div class="flex" style="margin-top:10px">
       <input id="chatInput" placeholder="Escreva sua mensagem..." style="flex:1;min-height:44px;border:1px solid var(--borda-forte);border-radius:12px;padding:10px 12px" />

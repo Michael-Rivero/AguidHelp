@@ -146,7 +146,7 @@ function viewClienteAgendar() {
         <div class="card">
           <div class="linha"><span>Tipo</span><b>${AG.tipo}</b></div>
           <div class="linha"><span>Local</span><b>${end ? end.apelido : "—"}</b></div>
-          <div class="linha"><span>Data/hora</span><b>${fmtDataCurta(AG.data)} às ${AG.hora}</b></div>
+          <div class="linha"><span>Data/hora</span><b>${fmtDataCurta(AG.data)} às ${formatarHorario(AG.hora)}</b></div>
           <div class="linha"><span>Duração</span><b>${horaHoras(AG.duracao)}</b></div>
           <div class="linha"><span>Profissional</span><b>${p ? p.nome : "—"}</b></div>
           <div class="linha"><span>Frequência</span><b>${AG.frequencia === "unica" ? "Avulso" : AG.frequencia}</b></div>
@@ -228,7 +228,7 @@ function confirmarServico() {
   const valor = calcularOrcamento();
   const s = {
     id: uid("svc"), idCliente: u.id, nomeCliente: u.nome, idProfissional: AG.profissionalId,
-    tipo: AG.tipo, endereco: { apelido: end.apelido, rua: end.rua, cidade: end.cidade, lat: end.lat, lng: end.lng },
+    tipo: AG.tipo, endereco: { apelido: end.apelido, rua: end.rua, bairro: end.bairro, cidade: end.cidade, cep: end.cep, lat: end.lat, lng: end.lng },
     data: AG.data, hora: AG.hora, duracaoMin: AG.duracao,
     comodos: AG.tipo === "Pós-obra" ? null : AG.comodos, areaM2: AG.tipo === "Pós-obra" ? AG.areaM2 : null,
     adicionais: AG.adicionais.map((id) => dados.config.adicionais.find((a) => a.id === id)?.nome || ""),
@@ -275,14 +275,13 @@ function viewClienteServico(id) {
 
   app.innerHTML = `
     <button class="btn btn-ghost btn-sm" onclick="navegar('/cliente/pedidos')">← Meus pedidos</button>
-    <h2 style="margin:8px 0 4px">${s.tipo} — ${fmtDataCurta(s.data)} às ${s.hora}</h2>
+    <h2 style="margin:8px 0 4px">${s.tipo} — ${fmtDataCurta(s.data)} às ${formatarHorario(s.hora)}</h2>
     <div style="margin-bottom:12px">${chipStatus(s.status)} ${s.recorrencia !== "unica" ? `<span class="chip chip-pri">🔁 ${s.recorrencia}</span>` : ""}</div>
 
     <div class="grid-2">
       <div class="card">
         <h3 style="margin-bottom:12px">📍 Informações do serviço</h3>
-        <div class="linha"><span>Local</span><b>${s.endereco.apelido}</b></div>
-        <div class="linha"><span>Endereço</span><b>${s.endereco.rua}</b></div>
+        <div class="linha"><span>Local</span><b>${formatarEndereco(s.endereco)}</b></div>
         <div class="linha"><span>Duração</span><b>${horaHoras(s.duracaoMin)}</b></div>
         <div class="linha"><span>Adicionais</span><b>${s.adicionais.length ? s.adicionais.join(", ") : "—"}</b></div>
         <div class="linha"><span>Valor pago</span><b class="montante">${fmtBrl(s.valor)}</b></div>
@@ -400,11 +399,12 @@ function viewClienteEnderecos() {
     });
   };
   function modalEndereco(edit) {
-    const e = edit || { apelido: "", rua: "", cidade: "São Paulo - SP", cep: "", principal: false };
+    const e = edit || { apelido: "", rua: "", bairro: "", cidade: "São Paulo - SP", cep: "", principal: false };
     abrirModal(`
       <h3>${edit ? "Editar" : "Novo"} endereço</h3>
       <div class="field"><label>Apelido</label><input id="eAp" value="${e.apelido}" placeholder="Ex.: Minha casa" /></div>
       <div class="field"><label>Logradouro</label><input id="eRua" value="${e.rua}" placeholder="Rua, número — complemento" /></div>
+      <div class="field"><label>Bairro</label><input id="eBairro" value="${e.bairro || ""}" placeholder="Ex.: Bela Vista" /></div>
       <div class="grid-2">
         <div class="field"><label>Cidade</label><input id="eCid" value="${e.cidade}" /></div>
         <div class="field"><label>CEP</label><input id="eCep" value="${e.cep}" placeholder="00000-000" /></div>
@@ -418,7 +418,7 @@ function viewClienteEnderecos() {
     $("#eSalva").onclick = () => {
       const ap = $("#eAp").value.trim(); const rua = $("#eRua").value.trim();
       if (!ap || !rua) { toast("Preencha apelido e logradouro.", "erro"); return; }
-      const obj = { apelido: ap, rua, cidade: $("#eCid").value.trim() || "São Paulo - SP", cep: $("#eCep").value.trim(), lat: e.lat || -23.55, lng: e.lng || -46.63, principal: $("#ePrin").checked };
+      const obj = { apelido: ap, rua, bairro: $("#eBairro").value.trim(), cidade: $("#eCid").value.trim() || "São Paulo - SP", cep: $("#eCep").value.trim(), lat: e.lat || -23.55, lng: e.lng || -46.63, principal: $("#ePrin").checked };
       if (edit) Object.assign(edit, obj);
       else u.enderecos.push(Object.assign({ id: uid("end") }, obj));
       if (obj.principal) u.enderecos.forEach((x, i) => { if (x !== (edit || u.enderecos[u.enderecos.length - 1])) x.principal = false; });
@@ -492,7 +492,7 @@ function viewClienteMensagens() {
         <div class="item" data-svc="${s.id}">
           <span class="item-icone">💬</span>
           <div class="item-corpo">
-            <div class="item-titulo">${s.tipo} — ${s.endereco.apelido}</div>
+            <div class="item-titulo">${s.tipo} — ${formatarEndereco(s.endereco)}</div>
             <div class="item-sub">${(s.chat || []).length ? "Última: " + s.chat[s.chat.length - 1].texto : "Nenhuma mensagem ainda"}</div>
           </div>
           <span class="tag">${(s.chat || []).length}</span>

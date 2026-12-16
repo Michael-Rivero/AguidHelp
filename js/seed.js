@@ -146,9 +146,9 @@ function GROW_SEED() {
       id: "cli-ana", nome: "Ana Souza", email: "ana@demo.com", senha: "1234", perfil: "cliente",
       telefone: "(11) 99912-8877", cpf: "286.649.720-10", nascimento: "1990-02-14",
       enderecos: [
-        { id: "end1", apelido: "Minha casa", rua: "Rua das Flores, 123 — Apto 42", cidade: "São Paulo - SP", cep: "01310-100", lat: -23.5613, lng: -46.6559, principal: true },
-        { id: "end2", apelido: "Escritório Vetor", rua: "Av. Paulista, 1000 — 8º andar", cidade: "São Paulo - SP", cep: "01310-100", lat: -23.5629, lng: -46.6544, principal: false },
-        { id: "end3", apelido: "Casa da praia", rua: "Rua do Mar, 45", cidade: "Praia Grande - SP", cep: "11700-000", lat: -24.0060, lng: -46.4021, principal: false },
+        { id: "end1", apelido: "Minha casa", rua: "Rua das Flores, 123 — Apto 42", bairro: "Bela Vista", cidade: "São Paulo - SP", cep: "01310-100", lat: -23.5613, lng: -46.6559, principal: true },
+        { id: "end2", apelido: "Escritório Vetor", rua: "Av. Paulista, 1000 — 8º andar", bairro: "Bela Vista", cidade: "São Paulo - SP", cep: "01310-100", lat: -23.5629, lng: -46.6544, principal: false },
+        { id: "end3", apelido: "Casa da praia", rua: "Rua do Mar, 45", bairro: "Boqueirão", cidade: "Praia Grande - SP", cep: "11700-000", lat: -24.0060, lng: -46.4021, principal: false },
       ],
       formasPagamento: [
         { id: "pg1", tipo: "PIX", desc: "chave: * 999 * 12258366008", padrao: true },
@@ -162,7 +162,7 @@ function GROW_SEED() {
       id: "cli-pedro", nome: "Pedro Martins", email: "pedro@demo.com", senha: "1234", perfil: "cliente",
       telefone: "(11) 98877-5522", cpf: "079.477.180-75", nascimento: "1985-09-30",
       enderecos: [
-        { id: "endp1", apelido: "Consultório", rua: "Rua Augusta, 850", cidade: "São Paulo - SP", cep: "01305-100", lat: -23.5560, lng: -46.6550, principal: true },
+        { id: "endp1", apelido: "Consultório", rua: "Rua Augusta, 850", bairro: "Consolação", cidade: "São Paulo - SP", cep: "01305-100", lat: -23.5560, lng: -46.6550, principal: true },
       ],
       formasPagamento: [
         { id: "pgp1", tipo: "PIX", desc: "chave: pedro.martins@email.com", padrao: true },
@@ -176,7 +176,7 @@ function GROW_SEED() {
     // Oportunidade aberta (para o mural do profissional)
     {
       id: "svc-op1", idCliente: "cli-pedro", nomeCliente: "Pedro Martins", idProfissional: null,
-      tipo: "Comercial", endereco: { apelido: "Consultório", rua: "Rua Augusta, 850", cidade: "São Paulo - SP", lat: -23.5560, lng: -46.6550 },
+      tipo: "Comercial", endereco: { apelido: "Consultório", rua: "Rua Augusta, 850", bairro: "Consolação", cidade: "São Paulo - SP", cep: "01305-100", lat: -23.5560, lng: -46.6550 },
       data: amanha, hora: "14:00", duracaoMin: 180, comodos: 4, areaM2: null,
       adicionais: ["Limpeza de janelas"],
       valor: 265, status: "oportunidade", recorrencia: "unica",
@@ -186,7 +186,7 @@ function GROW_SEED() {
     },
     {
       id: "svc-op2", idCliente: "cli-ana", nomeCliente: "Ana Souza", idProfissional: null,
-      tipo: "Pós-obra", endereco: { apelido: "Minha casa", rua: "Rua das Flores, 123 — Apto 42", cidade: "São Paulo - SP", lat: -23.5613, lng: -46.6559 },
+      tipo: "Pós-obra", endereco: { apelido: "Minha casa", rua: "Rua das Flores, 123 — Apto 42", bairro: "Bela Vista", cidade: "São Paulo - SP", cep: "01310-100", lat: -23.5613, lng: -46.6559 },
       data: d6, hora: "08:30", duracaoMin: 360, comodos: null, areaM2: 62,
       adicionais: ["Limpeza de janelas", "Aspiração de estofados"],
       valor: 1241.6, status: "oportunidade", recorrencia: "unica",
@@ -197,7 +197,7 @@ function GROW_SEED() {
     // Aceito (agendado)
     {
       id: "svc-aceito", idCliente: "cli-ana", nomeCliente: "Ana Souza", idProfissional: "prof-carlos",
-      tipo: "Residencial", endereco: { apelido: "Minha casa", rua: "Rua das Flores, 123 — Apto 42", cidade: "São Paulo - SP", lat: -23.5613, lng: -46.6559 },
+      tipo: "Residencial", endereco: { apelido: "Minha casa", rua: "Rua das Flores, 123 — Apto 42", bairro: "Bela Vista", cidade: "São Paulo - SP", cep: "01310-100", lat: -23.5613, lng: -46.6559 },
       data: amanha, hora: "09:00", duracaoMin: 240, comodos: 5, areaM2: null,
       adicionais: ["Interior de armários"],
       valor: 245, status: "aceito", recorrencia: "unica",
@@ -208,7 +208,7 @@ function GROW_SEED() {
     // Em andamento hoje
     {
       id: "svc-andamento", idCliente: "cli-ana", nomeCliente: "Ana Souza", idProfissional: "prof-carlos",
-      tipo: "Residencial", endereco: { apelido: "Escritório Vetor", rua: "Av. Paulista, 1000 — 8º andar", cidade: "São Paulo - SP", lat: -23.5629, lng: -46.6544 },
+      tipo: "Residencial", endereco: { apelido: "Escritório Vetor", rua: "Av. Paulista, 1000 — 8º andar", bairro: "Bela Vista", cidade: "São Paulo - SP", cep: "01310-100", lat: -23.5629, lng: -46.6544 },
       data: hoje, hora: "13:00", duracaoMin: 240, comodos: 4, areaM2: null,
       adicionais: [],
       valor: 180, status: "em_andamento", recorrencia: "quinzenal",
@@ -222,7 +222,7 @@ function GROW_SEED() {
     // Concluído (aguardando avaliação)
     {
       id: "svc-concluido", idCliente: "cli-pedro", nomeCliente: "Pedro Martins", idProfissional: "prof-carlos",
-      tipo: "Comercial", endereco: { apelido: "Consultório", rua: "Rua Augusta, 850", cidade: "São Paulo - SP", lat: -23.5560, lng: -46.6550 },
+      tipo: "Comercial", endereco: { apelido: "Consultório", rua: "Rua Augusta, 850", bairro: "Consolação", cidade: "São Paulo - SP", cep: "01305-100", lat: -23.5560, lng: -46.6550 },
       data: ontem, hora: "18:00", duracaoMin: 180, comodos: 4, areaM2: null,
       adicionais: ["Aspiração de estofados"],
       valor: 270, status: "concluido", recorrencia: "unica",
@@ -242,7 +242,7 @@ function GROW_SEED() {
     // Avaliado (histórico)
     {
       id: "svc-avaliado", idCliente: "cli-ana", nomeCliente: "Ana Souza", idProfissional: "prof-carlos",
-      tipo: "Residencial", endereco: { apelido: "Minha casa", rua: "Rua das Flores, 123 — Apto 42", cidade: "São Paulo - SP", lat: -23.5613, lng: -46.6559 },
+      tipo: "Residencial", endereco: { apelido: "Minha casa", rua: "Rua das Flores, 123 — Apto 42", bairro: "Bela Vista", cidade: "São Paulo - SP", cep: "01310-100", lat: -23.5613, lng: -46.6559 },
       data: d10, hora: "09:00", duracaoMin: 300, comodos: 6, areaM2: null,
       adicionais: ["Limpeza de janelas", "Interior de armários"],
       valor: 450, status: "avaliado", recorrencia: "unica",

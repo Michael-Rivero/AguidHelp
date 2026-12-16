@@ -29,7 +29,7 @@ const DB = {
         if (dados && dados.usuarios && dados.config && Array.isArray(dados.servicos)) {
           this._modo = "api";
           this._dados = dados;
-          if (migrarCPFsDemo(this._dados) || migrarPrecosDemo(this._dados) || migrarNomeAdminDemo(this._dados)) await this._salvarAgora();
+          if (migrarCPFsDemo(this._dados) || migrarPrecosDemo(this._dados) || migrarNomeAdminDemo(this._dados) || migrarEnderecosDemo(this._dados)) await this._salvarAgora();
           console.info("[AguidHelp] Dados carregados da API do notebook.");
           return;
         }
@@ -44,7 +44,7 @@ const DB = {
     } catch (e) { /* servidor indisponível → localStorage */ }
     this._modo = "local";
     this._dados = carregarLocal();
-    if (this._dados && (migrarCPFsDemo(this._dados) || migrarPrecosDemo(this._dados) || migrarNomeAdminDemo(this._dados))) salvarLocal(this._dados);
+    if (this._dados && (migrarCPFsDemo(this._dados) || migrarPrecosDemo(this._dados) || migrarNomeAdminDemo(this._dados) || migrarEnderecosDemo(this._dados))) salvarLocal(this._dados);
     console.info("[AguidHelp] Dados carregados do localStorage (offline).");
   },
 
@@ -52,7 +52,7 @@ const DB = {
   dados() {
     if (!this._dados) {
       this._dados = carregarLocal() || GROW_SEED();
-      if (migrarCPFsDemo(this._dados) || migrarPrecosDemo(this._dados) || migrarNomeAdminDemo(this._dados)) salvarLocal(this._dados);
+      if (migrarCPFsDemo(this._dados) || migrarPrecosDemo(this._dados) || migrarNomeAdminDemo(this._dados) || migrarEnderecosDemo(this._dados)) salvarLocal(this._dados);
     }
     return this._dados;
   },
@@ -171,6 +171,28 @@ function migrarNomeAdminDemo(dados) {
   return false;
 }
 
+/* Completa os endereços do seed antigo sem substituir dados editados pelo usuário. */
+function migrarEnderecosDemo(dados) {
+  const mapa = {
+    "Rua das Flores, 123 — Apto 42": { bairro: "Bela Vista", cep: "01310-100" },
+    "Rua Augusta, 850": { bairro: "Consolação", cep: "01305-100" },
+    "Av. Paulista, 1000 — 8º andar": { bairro: "Bela Vista", cep: "01310-100" },
+    "Rua do Mar, 45": { bairro: "Boqueirão", cep: "11700-000" },
+  };
+  let alterado = false;
+  const enderecos = [
+    ...(dados?.usuarios?.clientes || []).flatMap((u) => u.enderecos || []),
+    ...(dados?.servicos || []).map((s) => s.endereco).filter(Boolean),
+  ];
+  for (const endereco of enderecos) {
+    const regra = mapa[endereco.rua];
+    if (!regra) continue;
+    if (!endereco.bairro) { endereco.bairro = regra.bairro; alterado = true; }
+    if (!endereco.cep) { endereco.cep = regra.cep; alterado = true; }
+  }
+  return alterado;
+}
+
 /* ---------- Utilidades de dados ---------- */
 let _seq = 0;
 function uid(prefixo) {
@@ -217,5 +239,24 @@ function distanciaKm(lat1, lon1, lat2, lon2) {
   return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 function horaHoras(durMin) {
-  return durMin >= 60 ? (durMin / 60).toFixed(1).replace(".", ",") + "h" : durMin + " min";
+  const total = Math.max(0, Number(durMin) || 0);
+  const horas = Math.floor(total / 60);
+  const minutos = total % 60;
+  return `${String(horas).padStart(2, "0")}h${String(minutos).padStart(2, "0")}m`;
+}
+function formatarHorario(hora) {
+  const valor = String(hora || "");
+  const partes = valor.match(/^(\d{1,2}):(\d{2})$/);
+  return partes ? `${String(partes[1]).padStart(2, "0")}h${partes[2]}` : valor;
+}
+function formatarEndereco(endereco) {
+  if (!endereco) return "Endereço não informado";
+  const apelido = String(endereco.apelido || "").trim();
+  const residencial = /^(minha casa|casa|residencial)$/i.test(apelido);
+  const identificador = apelido && !residencial ? `${apelido} — ` : "";
+  const partes = [endereco.rua, endereco.bairro, endereco.cidade]
+    .map((parte) => String(parte || "").trim())
+    .filter(Boolean);
+  if (endereco.cep) partes.push(`CEP ${String(endereco.cep).trim()}`);
+  return `${identificador}${partes.join(" · ")}`;
 }

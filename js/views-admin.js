@@ -365,7 +365,7 @@ function viewAdminMonitoramento() {
           <span class="item-icone">${s.status === "em_andamento" ? "🧽" : "📅"}</span>
           <div class="item-corpo">
             <div class="item-titulo">${s.tipo} — ${s.nomeCliente}</div>
-            <div class="item-sub">${s.endereco.rua} · ${s.endereco.cidade} <span class="tag">lat ${s.endereco.lat?.toFixed(4)} / lng ${s.endereco.lng?.toFixed(4)}</span></div>
+            <div class="item-sub">${formatarEndereco(s.endereco)} <span class="tag">lat ${s.endereco.lat?.toFixed(4)} / lng ${s.endereco.lng?.toFixed(4)}</span></div>
           </div>
           <div>${chipStatus(s.status)}</div>
         </div>`).join("") : `<div class="card vazio">Nenhum serviço ativo no momento.</div>`}

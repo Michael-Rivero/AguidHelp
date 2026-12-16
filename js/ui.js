@@ -300,15 +300,14 @@ window.addEventListener("orientationchange", () => setTimeout(sincronizarMenuRes
 /* ---------- Cartão de serviço (reuso) ---------- */
 function cardServico(s) {
   const temProf = s.idProfissional;
-  const sub = `${s.tipo} · ${s.endereco.apelido || s.endereco.rua}`;
   const ehProfissional = typeof usuarioAtual === "function" && usuarioAtual()?.perfil === "profissional";
   const valorExibido = ehProfissional ? liquidoDe(s) : brutoDe(s);
   return `
   <div class="item" data-servico="${s.id}">
     <span class="item-icone">🧼</span>
     <div class="item-corpo">
-      <div class="item-titulo">${s.tipo} — ${fmtDataCurta(s.data)} às ${s.hora}</div>
-      <div class="item-sub">${sub}${temProf ? " · " + nomeProfissional(temProf) : ""}</div>
+      <div class="item-titulo">${s.tipo} — ${fmtDataCurta(s.data)} às ${formatarHorario(s.hora)}</div>
+      <div class="item-sub">${formatarEndereco(s.endereco)}${temProf ? " · " + nomeProfissional(temProf) : ""}</div>
       <div style="margin-top:5px">${chipStatus(s.status)}</div>
     </div>
     <div class="item-valor montante">${fmtBrl(valorExibido)}</div>

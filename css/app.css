@@ -450,6 +450,7 @@ body.menu-fixo .drawer { width: 260px; border-radius: 0; box-shadow: none; }
 .pos { color: var(--verde); }
 .neg { color: var(--vermelho); }
 .linha { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; }
+.linha b { max-width: 72%; text-align: right; overflow-wrap: anywhere; }
 .linha + .linha { border-top: 1px dashed var(--borda); }
 .secao-titulo { font-size: 0.78rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--texto-suave); margin: 18px 0 10px; }
 .avatar-grande { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(140deg, var(--pri), var(--accent)); color: #fff; font-size: 1.5rem; font-weight: 800; border: 3px solid #fff; box-shadow: 0 8px 20px -8px rgba(37,99,235,0.6); }
