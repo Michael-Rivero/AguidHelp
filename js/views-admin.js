@@ -8,6 +8,7 @@
 function viewAdminDashboard() {
   const app = $("#app");
   const dados = DB.dados();
+  const aguardandoSuporte = podeVerSuporte() ? conversasAguardandoSuporte() : 0;
   const profs = dados.usuarios.profissionais;
   const clis = dados.usuarios.clientes;
   const serv = dados.servicos;
@@ -34,6 +35,11 @@ function viewAdminDashboard() {
   app.innerHTML = `
     <div class="admin-dashboard">
       <div class="admin-dashboard-heading"><div><span class="perfil-kicker">Visão geral da operação</span><h2>🛡️ Dashboard gerencial</h2><p>Indicadores para acompanhar usuários, serviços, aprovações e resultados financeiros.</p></div>${contaEquipeDemo ? "" : '<a class="btn btn-contorno btn-sm" href="#/admin/equipe">Abrir equipe</a>'}</div>
+
+      ${podeVerSuporte() ? `<section class="card admin-panel suporte-cabecalho">
+        <div><h3>Suporte</h3><p class="card-sub">${aguardandoSuporte} ${aguardandoSuporte === 1 ? "conversa aguardando" : "conversas aguardando"} resposta</p></div>
+        <a class="btn btn-pri btn-sm" href="#/admin/suporte">Abrir suporte</a>
+      </section>` : ""}
 
       <section class="admin-metrics">
         <div class="admin-metric"><span class="admin-metric-icon blue">👥</span><div><strong>${clis.length}</strong><small>Clientes cadastrados</small><em>Base ativa da plataforma</em></div></div>

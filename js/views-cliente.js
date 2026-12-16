@@ -314,7 +314,7 @@ function viewClienteServico(id) {
 
   if ($("#bAvaliar")) $("#bAvaliar").onclick = () => abrirAvaliacao(s);
   if ($("#bChat")) $("#bChat").onclick = () => abrirChat(s);
-  $("#bSuporte").onclick = () => toast("Suporte Aguid@Help: atendimento@aguidhelp.com (simulado).");
+  $("#bSuporte").onclick = () => abrirConversaSuporte(u);
 }
 
 function abrirAvaliacao(s) {

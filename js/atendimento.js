@@ -42,6 +42,13 @@ function podeVerSuporte() {
   return sessao?.perfil === "admin" && (!contaEquipeDemo || contaEquipeDemo.area === "atendimento");
 }
 
+function conversasAguardandoSuporte() {
+  const ids = new Set(pessoasSuporte().map((pessoa) => pessoa.id));
+  return moduloAtendimento().conversas.filter((conversa) =>
+    ids.has(conversa.usuarioId) && conversa.mensagens.at(-1)?.origem === "usuario"
+  ).length;
+}
+
 function perfilChamados() {
   return contaEquipeDemo?.area || "admin";
 }
@@ -96,7 +103,7 @@ function viewSuporteAdmin(filtro = "todos") {
   const texto = escaparTextoDemo;
   $("#app").innerHTML = `
     <h2>Mensagens de suporte</h2>
-    <p class="card-sub">Converse com clientes e profissionais. Você pode abrir um chamado a partir de uma conversa.</p>
+    <p class="card-sub">Caixa de entrada compartilhada entre Atendimento e Administrador.</p>
     <div class="card suporte-cabecalho">
       <div class="field"><label for="filtroSuporte">Conversas</label>
         <select id="filtroSuporte">
@@ -111,7 +118,7 @@ function viewSuporteAdmin(filtro = "todos") {
         const ultima = conversa.mensagens.at(-1);
         return `<button class="item suporte-conversa" type="button" data-conversa-suporte="${texto(pessoa.id)}">
           <span class="item-corpo"><b>${texto(rotuloPessoaSuporte(pessoa))}</b><span class="item-sub">${texto(ultima.texto)}</span></span>
-          <span class="tag">${ultima.origem === "usuario" ? "Mensagem recebida" : "Resposta enviada"}</span>
+          <span class="chip ${ultima.origem === "usuario" ? "chip-ambar" : "chip-verde"}">${ultima.origem === "usuario" ? "Aguardando resposta" : "Respondida"}</span>
         </button>`;
       }).join("") || '<div class="card vazio">Nenhuma conversa neste filtro.</div>'}
     </div>`;
@@ -130,7 +137,7 @@ function viewSuporteAdmin(filtro = "todos") {
   };
 }
 
-function abrirConversaSuporte(pessoa, atualizar) {
+function abrirConversaSuporte(pessoa, atualizar = () => {}) {
   const equipe = podeVerSuporte();
   if (!pessoa || pessoa.excluido || (!equipe && (sessao?.perfil === "admin" || sessao?.id !== pessoa.id))) return;
   const { conversas } = moduloAtendimento();
@@ -138,8 +145,12 @@ function abrirConversaSuporte(pessoa, atualizar) {
   const origem = equipe ? "suporte" : "usuario";
   const texto = escaparTextoDemo;
   abrirModal(`<h3>${equipe ? texto(rotuloPessoaSuporte(pessoa)) : "Suporte do Aguid@Help"}</h3>
+    ${equipe ? "" : '<p class="card-sub">Sua mensagem chega à equipe de Atendimento. O Administrador também pode responder por aqui.</p>'}
     <div id="historicoSuporte" class="chat-box" role="log" aria-label="Histórico da conversa">
-      ${conversa.mensagens.map((m) => `<div class="msg ${m.origem === origem ? "minha" : "deles"}"><b>${m.origem === "usuario" ? texto(pessoa.nome) : "Suporte"}</b><div>${texto(m.texto)}</div><time class="mt" datetime="${m.data}">${DATA_SUPORTE.format(new Date(m.data))}</time></div>`).join("") || '<p class="card-sub">Envie a primeira mensagem para começar.</p>'}
+      ${conversa.mensagens.map((m) => {
+        const autor = m.origem === "usuario" ? pessoa.nome : equipe && m.autor ? m.autor : "Suporte";
+        return `<div class="msg ${m.origem === origem ? "minha" : "deles"}"><b>${texto(autor)}</b><div>${texto(m.texto)}</div><time class="mt" datetime="${m.data}">${DATA_SUPORTE.format(new Date(m.data))}</time></div>`;
+      }).join("") || '<p class="card-sub">Envie a primeira mensagem para começar.</p>'}
     </div>
     <form id="formMensagemSuporte" class="suporte-form">
       <div class="field"><label for="textoSuporte">Mensagem</label><textarea id="textoSuporte" maxlength="1500" required></textarea></div>
@@ -158,7 +169,9 @@ function abrirConversaSuporte(pessoa, atualizar) {
     const mensagem = $("#textoSuporte").value.trim();
     if (!mensagem) { toast("Digite a mensagem.", "erro"); return; }
     if (!conversas.includes(conversa)) conversas.push(conversa);
-    conversa.mensagens.push({ origem, texto: mensagem, data: new Date().toISOString() });
+    const registro = { origem, texto: mensagem, data: new Date().toISOString() };
+    if (equipe) registro.autor = autorAtendimento();
+    conversa.mensagens.push(registro);
     DB.salvarBase();
     atualizar();
     abrirConversaSuporte(pessoa, atualizar);

@@ -398,6 +398,7 @@ function viewProfServico(id) {
     if ($("#bCheckin")) $("#bCheckin").onclick = () => fazerCheckin(s, render);
     if ($("#bCheckout")) $("#bCheckout").onclick = () => fazerCheckout(s, cheque, feitas, render);
     if ($("#bChat")) $("#bChat").onclick = () => abrirChat(s);
+    $("#bSuporte").onclick = () => abrirConversaSuporte(u);
     if ($("#bFoto")) $("#bFoto").onclick = () => {
       s.evidencias = s.evidencias || [];
       s.evidencias.push("evidencia-" + (s.evidencias.length + 1) + ".jpg");
@@ -612,7 +613,7 @@ function viewProfEducacao() {
       $("#beneficiosFechaTopo").onclick = fecharModal;
       $("#beneficiosFecha").onclick = fecharModal;
     });
-    $$('[data-falar-suporte]').forEach((el) => el.onclick = () => navegar("/profissional/mensagens"));
+    $$('[data-falar-suporte]').forEach((el) => el.onclick = () => abrirConversaSuporte(u));
   };
   render();
 }
