@@ -611,6 +611,14 @@ body.splash-ativo.rota-publica .public-brandbar .brand-logo { opacity:0; transfo
 .education-video-empty small { color:#cbd5e1; }
 
 /* ---------- Dashboard administrativo ---------- */
+.equipe-demo-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr)); gap:12px; }
+.equipe-demo-card { display:grid; align-content:start; gap:12px; margin:0; }
+.equipe-demo-card > p { font-size:.87rem; color:var(--texto-suave); }
+.equipe-demo-card button { justify-self:start; }
+.faixa-equipe-demo { position:fixed; right:12px; bottom:calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 8px); z-index:1050; display:flex; align-items:center; flex-wrap:wrap; gap:6px 12px; max-width:calc(100% - 24px); padding:7px 10px; border:1px solid var(--borda-forte); border-radius:12px; background:var(--superficie); box-shadow:var(--sombra); }
+.faixa-equipe-demo small, .faixa-equipe-demo b { display:block; font-size:.74rem; }
+.faixa-equipe-demo small { color:var(--texto-suave); }
+.faixa-equipe-demo:not([hidden]) + .app { padding-bottom:calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 102px); }
 .admin-dashboard { display:grid; gap:16px; }
 .admin-dashboard-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; }
 .admin-dashboard-heading h2 { color:#0b1f4b; font-size:clamp(1.4rem,3vw,2rem); letter-spacing:-.035em; }
@@ -628,6 +636,7 @@ body.splash-ativo.rota-publica .public-brandbar .brand-logo { opacity:0; transfo
 .admin-metric small { margin-top:3px; font-size:.76rem; font-weight:800; }
 .admin-metric em { margin-top:3px; color:var(--texto-suave); font-size:.66rem; }
 .admin-finance-strip { display:grid; grid-template-columns:repeat(3,1fr) auto; align-items:center; gap:14px; padding:15px 18px; border:1px solid #bfdbfe; border-radius:16px; background:linear-gradient(105deg,#eff6ff,#fff); box-shadow:var(--sombra); }
+.admin-finance-resumo { grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr)); }
 .admin-finance-strip small { display:block; color:var(--texto-suave); font-size:.68rem; }
 .admin-finance-strip strong { display:block; margin-top:3px; color:#0b1f4b; font-size:1.1rem; }
 .admin-dashboard-grid { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr); gap:14px; align-items:start; }

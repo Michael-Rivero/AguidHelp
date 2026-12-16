@@ -191,6 +191,7 @@ function chipStatus(status) {
     "cancelado": ["chip-vermelho", "Cancelado"],
     "aprovado": ["chip-verde", "Aprovado"],
     "em_analise": ["chip-ambar", "Em análise"],
+    "correcao_solicitada": ["chip-ambar", "Correção solicitada"],
     "reprovado": ["chip-vermelho", "Reprovado"],
     "pendente": ["chip-ambar", "Pendente"],
     "recusado": ["chip-vermelho", "Recusado"],

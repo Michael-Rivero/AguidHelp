@@ -17,7 +17,7 @@ function viewAdminDashboard() {
   const ativos = serv.filter((s) => ["oportunidade", "aceito", "em_andamento"].includes(s.status));
   const emAndamento = serv.filter((s) => s.status === "em_andamento");
   const aprovados = profs.filter((p) => p.status === "aprovado");
-  const pendentes = profs.filter((p) => ["pendente", "em_analise"].includes(p.status));
+  const pendentes = profs.filter((p) => ["pendente", "em_analise", "correcao_solicitada"].includes(p.status));
   const reprovados = profs.filter((p) => ["reprovado", "recusado"].includes(p.status));
   const profissionaisAtivos = new Set(emAndamento.map((s) => s.idProfissional).filter(Boolean)).size;
   const porStatus = [
@@ -33,7 +33,7 @@ function viewAdminDashboard() {
 
   app.innerHTML = `
     <div class="admin-dashboard">
-      <div class="admin-dashboard-heading"><div><span class="perfil-kicker">Visão geral da operação</span><h2>🛡️ Dashboard gerencial</h2><p>Indicadores para acompanhar usuários, serviços, aprovações e resultados financeiros.</p></div><span class="admin-dashboard-badge">Atualizado agora</span></div>
+      <div class="admin-dashboard-heading"><div><span class="perfil-kicker">Visão geral da operação</span><h2>🛡️ Dashboard gerencial</h2><p>Indicadores para acompanhar usuários, serviços, aprovações e resultados financeiros.</p></div>${contaEquipeDemo ? "" : '<a class="btn btn-contorno btn-sm" href="#/admin/equipe">Abrir equipe</a>'}</div>
 
       <section class="admin-metrics">
         <div class="admin-metric"><span class="admin-metric-icon blue">👥</span><div><strong>${clis.length}</strong><small>Clientes cadastrados</small><em>Base ativa da plataforma</em></div></div>
@@ -42,11 +42,11 @@ function viewAdminDashboard() {
         <div class="admin-metric"><span class="admin-metric-icon amber">⏳</span><div><strong>${pendentes.length}</strong><small>Cadastros pendentes</small><em>${reprovados.length} reprovados</em></div></div>
       </section>
 
-      <section class="admin-finance-strip">
+      <section class="admin-finance-strip${contaEquipeDemo ? " admin-finance-resumo" : ""}">
         <div><small>Faturamento realizado</small><strong class="montante">${fmtBrl(faturamento)}</strong></div>
         <div><small>Comissões da plataforma</small><strong class="montante pos">${fmtBrl(comissoes)}</strong></div>
         <div><small>Valor líquido a repassar</small><strong class="montante">${fmtBrl(faturamento - comissoes)}</strong></div>
-        <button class="btn btn-contorno btn-sm" onclick="navegar('/admin/repasses')">Ver repasses →</button>
+        ${contaEquipeDemo ? "" : '<a class="btn btn-contorno btn-sm" href="#/admin/repasses">Ver repasses →</a>'}
       </section>
 
       <div class="admin-dashboard-grid">
@@ -54,16 +54,16 @@ function viewAdminDashboard() {
           ${porStatus.map((x) => `<div class="admin-status-row"><span class="admin-status-label">${x.label}</span><div class="admin-status-track"><span class="${x.tone}" style="width:${Math.max(x.qtd ? 5 : 0, Math.round((x.qtd / maxSt) * 100))}%"></span></div><b>${x.qtd}</b></div>`).join("")}
         </div></section>
 
-        <section class="card admin-panel"><div class="admin-panel-heading"><div><h3>Cadastros e aprovação</h3><p>Fila que exige atenção administrativa.</p></div><button class="btn btn-ghost btn-sm" onclick="navegar('/admin/usuarios')">Ver usuários</button></div><div class="admin-approval-grid"><div><strong>${aprovados.length}</strong><span>Aprovados</span></div><div><strong>${pendentes.length}</strong><span>Em análise</span></div><div><strong>${reprovados.length}</strong><span>Reprovados</span></div></div><div class="admin-approval-note">${pendentes.length ? `Existem ${pendentes.length} cadastro(s) aguardando decisão.` : "Nenhum cadastro pendente no momento."}</div></section>
+        <section class="card admin-panel"><div class="admin-panel-heading"><div><h3>Cadastros e aprovação</h3><p>Situação dos profissionais cadastrados.</p></div>${contaEquipeDemo ? "" : '<a class="btn btn-ghost btn-sm" href="#/admin/usuarios">Ver usuários</a>'}</div><div class="admin-approval-grid"><div><strong>${aprovados.length}</strong><span>Aprovados</span></div><div><strong>${pendentes.length}</strong><span>Pendentes</span></div><div><strong>${reprovados.length}</strong><span>Reprovados</span></div></div><div class="admin-approval-note">${pendentes.length ? `Existem ${pendentes.length} cadastro(s) aguardando decisão.` : "Nenhum cadastro pendente no momento."}</div></section>
       </div>
 
       <div class="admin-dashboard-grid">
-        <section class="card admin-panel"><div class="admin-panel-heading"><div><h3>Serviços em andamento</h3><p>Acompanhamento dos atendimentos ativos.</p></div><button class="btn btn-ghost btn-sm" onclick="navegar('/admin/monitoramento')">Monitorar</button></div>${emAndamento.length ? `<div class="lista admin-active-services">${emAndamento.map(cardServico).join("")}</div>` : `<div class="vazio">Nenhum serviço em execução agora.</div>`}</section>
+        <section class="card admin-panel"><div class="admin-panel-heading"><div><h3>Serviços em andamento</h3><p>Acompanhamento dos atendimentos ativos.</p></div>${contaEquipeDemo ? "" : '<a class="btn btn-ghost btn-sm" href="#/admin/monitoramento">Monitorar</a>'}</div>${emAndamento.length ? `<div class="lista admin-active-services">${emAndamento.map(cardServico).join("")}</div>` : `<div class="vazio">Nenhum serviço em execução agora.</div>`}</section>
         <section class="card admin-panel"><div class="admin-panel-heading"><div><h3>Atividade recente</h3><p>Últimos eventos registrados.</p></div><span class="tag">${logs.length} eventos</span></div><div class="admin-feed">${logs.slice(0, 6).map((l) => `<div class="admin-feed-item"><span>•</span><div><b>${l.msg}</b><small>${l.data}</small></div></div>`).join("") || `<div class="vazio">Nenhuma atividade registrada.</div>`}</div></section>
       </div>
     </div>`;
 
-  $("#app .item[data-servico]").forEach((el) => el.onclick = () => navegar("/admin/monitoramento"));
+  if (!contaEquipeDemo) $$(".admin-active-services [data-servico]").forEach((el) => el.onclick = () => navegar("/admin/monitoramento"));
 }
 
 /* ---------- Gestão de usuários ---------- */
@@ -84,7 +84,7 @@ function viewAdminUsuarios() {
 
   const rotuloStatus = (u) => {
     if (u.excluido) return `<span class="chip chip-cinza">Anonimizado</span>`;
-    return u.tipo === "Profissional" ? chipStatus(u.status) : `<span class="chip chip-verde">Ativo</span>`;
+    return u.status ? chipStatus(u.status) : `<span class="chip chip-verde">Ativo</span>`;
   };
 
   const render = () => {
@@ -94,7 +94,7 @@ function viewAdminUsuarios() {
       const bateBusca = !termo || [u.nome, u.email, u.cpf, u.telefone].some((v) => String(v || "").toLowerCase().includes(termo));
       return batePerfil && bateBusca;
     });
-    const totalAtivos = montarLista().filter((u) => !u.excluido).length;
+    const totalAtivos = montarLista().filter((u) => !u.excluido && (!u.status || u.status === "aprovado")).length;
     const totalAnonimizados = montarLista().filter((u) => u.excluido).length;
 
     app.innerHTML = `
@@ -126,7 +126,14 @@ function viewAdminUsuarios() {
                 <td>${u.telefone || "—"}</td>
                 <td>${rotuloStatus(u)}</td>
                 <td>${u.excluido ? (u.servicosAnonimizados || 0) : servicosDoUsuario(u).length}</td>
-                <td><div class="acoes"><button class="btn btn-ghost btn-sm" data-usuario-ver="${u.tipo}:${u.id}">Ver</button>${u.tipo === "Profissional" && !u.excluido ? `${u.status !== "aprovado" ? `<button class="btn btn-verde btn-sm" data-usuario-aprovar="${u.id}">Aprovar</button>` : ""}${u.status !== "reprovado" ? `<button class="btn btn-contorno btn-sm" data-usuario-reprovar="${u.id}">Reprovar</button>` : ""}` : ""}${!u.excluido ? `<button class="btn btn-vermelho btn-sm" data-usuario-excluir="${u.tipo}:${u.id}">Excluir dados pessoais</button>` : `<button class="btn btn-contorno btn-sm" data-usuario-limpar="${u.tipo}:${u.id}">Limpar referências</button>`}</div></td>
+                <td><div class="acoes">
+                  <button class="btn btn-ghost btn-sm" data-usuario-ver="${u.tipo}:${u.id}">Ver</button>
+                  ${contaEquipeDemo ? botoesDecisaoCadastroDemo(u, u.tipo) : `
+                    ${u.tipo === "Profissional" && !u.excluido ? `
+                      ${u.status !== "aprovado" ? `<button class="btn btn-verde btn-sm" data-usuario-aprovar="${u.id}">Aprovar</button>` : ""}
+                      ${u.status !== "reprovado" ? `<button class="btn btn-contorno btn-sm" data-usuario-reprovar="${u.id}">Reprovar</button>` : ""}` : ""}
+                    ${!u.excluido ? `<button class="btn btn-vermelho btn-sm" data-usuario-excluir="${u.tipo}:${u.id}">Excluir dados pessoais</button>` : `<button class="btn btn-contorno btn-sm" data-usuario-limpar="${u.tipo}:${u.id}">Limpar referências</button>`}`}
+                </div></td>
               </tr>`).join("") : `<tr><td colspan="7"><div class="vazio">Nenhum usuário encontrado.</div></td></tr>`}
           </tbody>
         </table>
@@ -134,6 +141,7 @@ function viewAdminUsuarios() {
 
     $("#uBusca").oninput = (e) => { busca = e.target.value; render(); const campo = $("#uBusca"); campo.focus(); campo.setSelectionRange(campo.value.length, campo.value.length); };
     $("#uPerfil").onchange = (e) => { filtroPerfil = e.target.value; render(); };
+    if (contaEquipeDemo) ligarDecisoesCadastroDemo(dados, render);
 
     $$('[data-usuario-ver]').forEach((botao) => botao.onclick = () => {
       const [tipo, id] = botao.dataset.usuarioVer.split(":");
@@ -147,7 +155,9 @@ function viewAdminUsuarios() {
           <div class="linha"><span>Telefone</span><b>${u.telefone || "—"}</b></div>
           <div class="linha"><span>CPF</span><b>${u.cpf || "Anonimizado"}</b></div>
           <div class="linha"><span>Serviços relacionados</span><b>${servicosDoUsuario({ ...u, tipo }).length}</b></div>
-          ${tipo === "Profissional" ? `<div class="linha"><span>Status</span><b>${u.status || "—"}</b></div><div class="linha"><span>Áreas</span><b>${(u.areas || []).join(", ") || "—"}</b></div>` : ""}
+          <div class="linha"><span>Status</span>${rotuloStatus({ ...u, tipo })}</div>
+          ${u.motivoRecusa ? `<div class="linha"><span>Motivo</span><b>${escaparTextoDemo(u.motivoRecusa)}</b></div>` : ""}
+          ${tipo === "Profissional" ? `<div class="linha"><span>Áreas</span><b>${(u.areas || []).join(", ") || "—"}</b></div>` : ""}
         </div>
         <div class="modal-acoes"><button class="btn btn-contorno btn-sm" id="uFecha">Fechar</button></div>`);
       $("#uFecha").onclick = fecharModal;
@@ -261,9 +271,9 @@ function viewAdminModeracao() {
                 <td>
                   <div class="acoes">
                     ${!p.excluido ? `<button class="btn btn-ghost btn-sm" data-docs="${p.id}">📄</button>
-                    ${p.status !== "aprovado" ? `<button class="btn btn-verde btn-sm" data-aprov="${p.id}">Aprovar</button>` : ""}
-                    ${p.status !== "reprovado" ? `<button class="btn btn-vermelho btn-sm" data-reprov="${p.id}">Reprovar</button>` : ""}` : `<span class="card-sub">Sem ações</span>`}
-                    ${!p.excluido ? `<button class="btn btn-vermelho btn-sm" data-remover-cadastro="${p.id}">Excluir dados</button>` : ""}
+                    ${contaEquipeDemo ? botoesDecisaoCadastroDemo(p, "Profissional") : `${p.status !== "aprovado" ? `<button class="btn btn-verde btn-sm" data-aprov="${p.id}">Aprovar</button>` : ""}
+                    ${p.status !== "reprovado" ? `<button class="btn btn-vermelho btn-sm" data-reprov="${p.id}">Reprovar</button>` : ""}`}` : `<span class="card-sub">Sem ações</span>`}
+                    ${!p.excluido && !contaEquipeDemo ? `<button class="btn btn-vermelho btn-sm" data-remover-cadastro="${p.id}">Excluir dados</button>` : ""}
                   </div>
                 </td>
               </tr>`).join("")}
@@ -271,6 +281,7 @@ function viewAdminModeracao() {
         </table>
       </div>`;
 
+    if (contaEquipeDemo) ligarDecisoesCadastroDemo(dados, render);
     $$("[data-docs]").forEach((b) => b.onclick = () => {
       const p = lista.find((x) => x.id === b.dataset.docs);
       abrirModal(`
@@ -282,7 +293,8 @@ function viewAdminModeracao() {
         <div class="modal-acoes"><button class="btn btn-contorno btn-sm" id="dFecha">Fechar</button></div>`);
       $("#dFecha").onclick = fecharModal;
       if ($("#dAprovaTodos")) $("#dAprovaTodos").onclick = () => {
-        p.documentos.forEach((d) => { if (d.status !== "aprovado") d.status = "aprovado"; });
+        p.documentos.forEach((d) => { if (d.status === "em_analise") d.status = "aprovado"; });
+        if (contaEquipeDemo) registrarAcaoEquipe(dados, `Documentos em análise aprovados para ${escaparTextoDemo(p.nome)}.`);
         DB.salvar(); fecharModal(); render(); toast("Documentos aprovados.");
       };
     });
@@ -414,7 +426,7 @@ function viewAdminRepasses() {
     const repassar = (p) => {
       p.saldoDisponivel = Math.round((p.saldoDisponivel + p.saldoPendente) * 100) / 100;
       p.extrato.unshift({ data: hojeISO(0), desc: "Repasse liberado pela plataforma (líquido)", valor: Math.round(p.saldoPendente * 100) / 100 });
-      dados.logs.unshift({ id: uid("log"), data: `${hojeISO(0)} ${agoraHora()}`, msg: `Repasse de ${fmtBrl(p.saldoPendente)} liberado para ${p.nome}.` });
+      registrarAcaoEquipe(dados, `Repasse de ${fmtBrl(p.saldoPendente)} liberado para ${escaparTextoDemo(p.nome)}.`);
       p.saldoPendente = 0;
       DB.salvar();
       toast(`Repasse liberado para ${p.nome}! 💚`, "ok");

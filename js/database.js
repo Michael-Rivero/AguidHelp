@@ -10,6 +10,8 @@
 
 const DB = {
   _dados: null,
+  _dadosDemonstracao: null,
+  _demonstracaoAtiva: false,
   _modo: "local",          // "local" | "api"
   _apiURL: null,           // ex.: http://localhost:8933/api/dados
   _syncTimer: null,
@@ -50,6 +52,7 @@ const DB = {
 
   /* Retorna os dados (inicia com seed se vazio) */
   dados() {
+    if (this._demonstracaoAtiva) return this._dadosDemonstracao;
     if (!this._dados) {
       this._dados = carregarLocal() || GROW_SEED();
       if (migrarCPFsDemo(this._dados) || migrarPrecosDemo(this._dados) || migrarNomeAdminDemo(this._dados) || migrarEnderecosDemo(this._dados)) salvarLocal(this._dados);
@@ -59,6 +62,7 @@ const DB = {
 
   /* Salva com debounce; se API, envia; senão grava no localStorage */
   salvar() {
+    if (this._demonstracaoAtiva) return;
     if (this._syncTimer) clearTimeout(this._syncTimer);
     this._syncTimer = setTimeout(() => this._salvarAgora(), 120);
   },
@@ -83,6 +87,25 @@ const DB = {
     this._dados = GROW_SEED();
     this.salvar();
     return this._dados;
+  },
+
+  iniciarDemonstracao() {
+    if (!this._dadosDemonstracao) {
+      const dados = GROW_SEED();
+      migrarPrecosDemo(dados);
+      dados.usuarios.clientes.find((cliente) => cliente.id === "cli-pedro").status = "em_analise";
+      this._dadosDemonstracao = dados;
+    }
+    this._demonstracaoAtiva = true;
+  },
+
+  pausarDemonstracao() {
+    this._demonstracaoAtiva = false;
+  },
+
+  encerrarDemonstracao() {
+    this.pausarDemonstracao();
+    this._dadosDemonstracao = null;
   },
 };
 

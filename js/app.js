@@ -38,6 +38,10 @@ const ROTAS = {
   "/admin/monitoramento": { fn: () => viewAdminMonitoramento(), perfil: "admin" },
   "/admin/repasses": { fn: () => viewAdminRepasses(), perfil: "admin" },
   "/admin/config": { fn: () => viewAdminConfig(), perfil: "admin" },
+  "/admin/equipe": { fn: () => viewAdminEquipe(), perfil: "admin" },
+  "/admin/equipe/voltar": { fn: () => voltarParaEquipe(), perfil: "admin" },
+  "/admin/chamados": { fn: () => viewChamadosDemo(), perfil: "admin" },
+  "/admin/encaminhamentos": { fn: () => viewChamadosDemo(), perfil: "admin" },
 
   // Telas com parâmetro (id)
   "/cliente/servico": { fn: (id) => viewClienteServico(id), perfil: "cliente" },
@@ -61,9 +65,9 @@ const TABS = {
   ],
   admin: [
     { icone: ICONES.perfil, label: "Usuários", hash: "/admin/usuarios" },
-    { icone: ICONES.moderacao, label: "Moderação", hash: "/admin/moderacao" },
-    { icone: ICONES.home, label: "Início", hash: "/admin/dashboard" },
     { icone: ICONES.monitor, label: "Monitor.", hash: "/admin/monitoramento" },
+    { icone: ICONES.home, label: "Início", hash: "/admin/dashboard" },
+    ATALHO_EQUIPE,
     { icone: ICONES.repasses, label: "Repasses", hash: "/admin/repasses" },
   ],
 };
@@ -96,11 +100,24 @@ function rotear() {
   if (!rota) { rota = ROTAS["/login"]; param = null; }
 
   // Guarda de perfil
+  if (contaEquipeDemo && !rotaPermitidaEquipeDemo(base)) {
+    toast("Acesso disponível apenas para a área responsável.", "erro");
+    navegar(homeDoPerfil("admin"));
+    return;
+  }
+  if (base === "/admin/equipe/voltar" && sessao?.perfil === "admin") {
+    voltarParaEquipe();
+    return;
+  }
   if (!rota.publico) {
     if (!sessao) { navegar("/login"); return; }
     if (rota.perfil && sessao.perfil !== rota.perfil) {
       toast("Acesso restrito ao seu perfil.", "erro");
       navegar(homeDoPerfil(sessao.perfil));
+      return;
+    }
+    if (rota.perfil === "admin" && !contaEquipeDemo && ["/admin/chamados", "/admin/encaminhamentos"].includes(base)) {
+      navegar(ATALHO_EQUIPE.hash);
       return;
     }
   }
@@ -118,13 +135,14 @@ function rotear() {
     mostrarBarra("#tabbar");
     montarMenus();
     renderTopbar();
-    const tabs = TABS[sessao.perfil] || [];
+    const tabs = contaEquipeDemo ? [...atalhosEquipeDemo(), ATALHO_VOLTAR_EQUIPE] : TABS[sessao.perfil] || [];
     renderTabbar(tabs.map((t) => ({ ...t })), base);
     sincronizarMenuResponsivo();
   }
 
   // Executa a tela
   rota.fn(param);
+  mostrarFaixaEquipeDemo();
   $("#app").scrollTop = 0;
   window.scrollTo(0, 0);
 }
@@ -140,7 +158,7 @@ function verificarAtualizacaoPwa() {
 /* ---------- Registro de service worker (PWA) ---------- */
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("sw.js?v=59", { updateViaCache: "none" }).then((registro) => {
+    navigator.serviceWorker.register("sw.js?v=60", { updateViaCache: "none" }).then((registro) => {
       registro.update();
       navigator.serviceWorker.addEventListener("controllerchange", () => window.location.reload(), { once: true });
     }).catch(() => {});
@@ -166,7 +184,10 @@ async function iniciar() {
       (s.perfil === "cliente" && dados.usuarios.clientes.find((x) => x.id === s.id)) ||
       (s.perfil === "profissional" && dados.usuarios.profissionais.find((x) => x.id === s.id)) ||
       (s.perfil === "admin" && dados.admin.find((x) => x.id === s.id));
-    if (existe) sessao = s;
+    if (existe) {
+      sessao = s;
+      if (s.perfil === "admin") restaurarContaEquipeDemo();
+    }
     else limparSessao();
   }
 

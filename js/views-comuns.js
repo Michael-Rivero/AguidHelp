@@ -50,6 +50,7 @@ const ICONES = {
 function viewLogin() {
   const app = $("#app");
   sessao = null;
+  encerrarDemoAdministrativa();
   limparSessao();
   app.innerHTML = `
     ${barraPublica()}
@@ -142,16 +143,19 @@ function entrar(id, perfil) {
 
 function sair() {
   sessao = null;
+  encerrarDemoAdministrativa();
   limparSessao();
   navegar("/login");
 }
 
 function homeDoPerfil(p) {
+  if (p === "admin" && contaEquipeDemo) return AREAS_EQUIPE[contaEquipeDemo.area].atalhos[0].hash;
   return p === "cliente" ? "/cliente/home" : p === "profissional" ? "/profissional/home" : "/admin/dashboard";
 }
 
 function usuarioAtual() {
   if (!sessao) return null;
+  if (sessao.perfil === "admin" && contaEquipeDemo) return contaEquipeDemo;
   const dados = DB.dados();
   if (sessao.perfil === "cliente") return dados.usuarios.clientes.find((x) => x.id === sessao.id) || null;
   if (sessao.perfil === "profissional") return dados.usuarios.profissionais.find((x) => x.id === sessao.id) || null;
@@ -168,6 +172,7 @@ function limparSessao() { try { sessionStorage.removeItem(CHAVE_SESSAO); } catch
 function viewCadastro() {
   const app = $("#app");
   sessao = null;
+  encerrarDemoAdministrativa();
   limparSessao();
   app.innerHTML = `
     ${barraPublica()}
@@ -317,7 +322,8 @@ function montarMenus() {
   if (!sessao) return;
   const u = usuarioAtual();
   const ini = inicialNome(u ? u.nome : "");
-  const perfilNome = { cliente: "Cliente", profissional: "Profissional", admin: "Administrador" }[sessao.perfil] || "Usuário";
+  const perfilNome = contaEquipeDemo ? AREAS_EQUIPE[contaEquipeDemo.area].nome :
+    { cliente: "Cliente", profissional: "Profissional", admin: "Administrador" }[sessao.perfil] || "Usuário";
   DRAWER_EXTRA = `
     <div class="drawer-identidade">
       <span class="avatar">${ini}</span>
@@ -347,9 +353,12 @@ function montarMenus() {
       { icone: ICONES.config, label: "Configurações", hash: "/profissional/config" },
       { icone: ICONES.sair, label: "Sair", hash: "/sair" },
     ];
+  } else if (contaEquipeDemo) {
+    MENU_ITENS_SESSAO = [...atalhosEquipeDemo(), ATALHO_VOLTAR_EQUIPE];
   } else {
     MENU_ITENS_SESSAO = [
       { icone: ICONES.admin, label: "Dashboard", hash: "/admin/dashboard" },
+      ATALHO_EQUIPE,
       { icone: ICONES.perfil, label: "Usuários", hash: "/admin/usuarios" },
       { icone: ICONES.moderacao, label: "Aprovações", hash: "/admin/moderacao" },
       { icone: ICONES.monitor, label: "Monitoramento", hash: "/admin/monitoramento" },
@@ -393,7 +402,8 @@ function tituloTelaAtual() {
     "/profissional/educacao": "Educação", "/profissional/mensagens": "Mensagens", "/profissional/conta": "Configurações", "/profissional/config": "Configurações",
     "/profissional/servico": "Serviço", "/admin/dashboard": "Início", "/admin/usuarios": "Usuários",
     "/admin/moderacao": "Aprovações", "/admin/monitoramento": "Monitoramento", "/admin/repasses": "Repasses",
-    "/admin/config": "Configurações",
+    "/admin/config": "Configurações", "/admin/equipe": "Equipe", "/admin/chamados": "Chamados",
+    "/admin/encaminhamentos": "Encaminhamentos",
   };
   const partes = atual.split("/").filter(Boolean);
   const base = partes.length >= 3 ? `/${partes[0]}/${partes[1]}` : atual;
