@@ -308,7 +308,8 @@ function viewClienteServico(id) {
       </div>` : ""}
 
     <div class="flex" style="margin-top:6px">
-      ${s.chat !== undefined ? `<button class="btn btn-contorno" id="bChat">💬 Abrir chat</button>` : ""}
+      ${chatServicoAberto(s) ? `<button class="btn btn-contorno" id="bChat">💬 Chat do serviço</button>` : ""}
+      ${s.operacaoConfirmadaEm ? `<span class="card-sub">Chat encerrado por Operações após a finalização.</span>` : ""}
       <button class="btn btn-contorno" id="bSuporte">🛟 Suporte</button>
     </div>`;
 

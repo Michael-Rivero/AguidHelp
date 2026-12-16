@@ -391,7 +391,7 @@ function viewProfServico(id) {
       </div>` : ""}
 
       <div class="flex" style="margin-top:6px">
-        <button class="btn btn-contorno" id="bChat">💬 Chat com o cliente</button>
+        ${chatServicoAberto(s) ? `<button class="btn btn-contorno" id="bChat">💬 Chat do serviço</button>` : `<span class="card-sub">Chat encerrado ou ainda não liberado.</span>`}
         <button class="btn btn-contorno" id="bSuporte">🛟 Suporte</button>
       </div>`;
 

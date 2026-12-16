@@ -634,6 +634,9 @@ body.splash-ativo.rota-publica .public-brandbar .brand-logo { opacity:0; transfo
 .faixa-equipe-demo small, .faixa-equipe-demo b { display:block; font-size:.74rem; }
 .faixa-equipe-demo small { color:var(--texto-suave); }
 .faixa-equipe-demo:not([hidden]) + .app { padding-bottom:calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 102px); }
+.suporte-flutuante { position:fixed; right:16px; bottom:calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 14px); z-index:1040; display:flex; align-items:center; gap:6px; border:0; border-radius:999px; padding:11px 15px; background:var(--pri); color:#fff; font-weight:800; box-shadow:0 8px 22px rgba(15,23,42,.24); cursor:pointer; }
+.suporte-flutuante:hover { background:var(--pri-forte); }
+body.menu-fixo .suporte-flutuante { right:24px; }
 .admin-dashboard { display:grid; gap:16px; }
 .admin-dashboard-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; }
 .admin-dashboard-heading h2 { color:#0b1f4b; font-size:clamp(1.4rem,3vw,2rem); letter-spacing:-.035em; }

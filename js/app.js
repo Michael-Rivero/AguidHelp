@@ -18,6 +18,7 @@ const ROTAS = {
   "/cliente/mensagens": { fn: () => viewClienteMensagens(), perfil: "cliente" },
   "/cliente/conta": { fn: () => viewContaLGPD("cliente"), perfil: "cliente" },
   "/cliente/config": { fn: () => viewConfiguracoesApp(), perfil: "cliente" },
+  "/cliente/suporte": { fn: () => viewSuporteUsuario(), perfil: "cliente" },
 
   // Profissional
   "/profissional/home": { fn: () => viewProfHome(), perfil: "profissional" },
@@ -30,6 +31,7 @@ const ROTAS = {
   "/profissional/mensagens": { fn: () => viewProfMensagens(), perfil: "profissional" },
   "/profissional/conta": { fn: () => viewConfiguracoesApp(), perfil: "profissional" },
   "/profissional/config": { fn: () => viewConfiguracoesApp(), perfil: "profissional" },
+  "/profissional/suporte": { fn: () => viewSuporteUsuario(), perfil: "profissional" },
 
   // Admin
   "/admin/dashboard": { fn: () => viewAdminDashboard(), perfil: "admin" },
@@ -125,6 +127,8 @@ function rotear() {
     $("#app").classList.add("app-publico");
     ocultarBarra("#topbar");
     ocultarBarra("#tabbar");
+    const suporteFlutuante = $("#suporteFlutuante");
+    if (suporteFlutuante) { suporteFlutuante.hidden = true; suporteFlutuante.style.display = "none"; }
   } else {
     document.body.classList.remove("rota-publica");
     $("#app").classList.remove("app-publico");
@@ -135,6 +139,7 @@ function rotear() {
     const tabs = contaEquipeDemo ? [...atalhosEquipeDemo(), ATALHO_VOLTAR_EQUIPE] : TABS[sessao.perfil] || [];
     renderTabbar(tabs.map((t) => ({ ...t })), base);
     sincronizarMenuResponsivo();
+    renderSuporteFlutuante();
   }
 
   // Executa a tela
@@ -155,7 +160,7 @@ function verificarAtualizacaoPwa() {
 /* ---------- Registro de service worker (PWA) ---------- */
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("sw.js?v=63", { updateViaCache: "none" }).then((registro) => {
+  navigator.serviceWorker.register("sw.js?v=67", { updateViaCache: "none" }).then((registro) => {
       registro.update();
       navigator.serviceWorker.addEventListener("controllerchange", () => window.location.reload(), { once: true });
     }).catch(() => {});

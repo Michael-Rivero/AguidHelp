@@ -43,7 +43,7 @@ const ICONES = {
   home: "🏠", agenda: "📅", agendar: "➕", mural: "🗂️", servico: "🧽",
   financeiro: "💰", educacao: "🎓", perfil: "👤", enderecos: "📍",
   pagamentos: "💳", mensagens: "💬", admin: "🛡️", moderacao: "🔎",
-  monitor: "🛰️", config: "⚙️", repasses: "🔄", sair: "🚪",
+  monitor: "🛰️", config: "⚙️", repasses: "🔄", suporte: "🛟", sair: "🚪",
 };
 
 /* ---------- Login ---------- */
@@ -336,10 +336,10 @@ function montarMenus() {
       { icone: ICONES.agendar, label: "Agendamentos", hash: "/cliente/agendar" },
       { icone: ICONES.servico, label: "Meus serviços", hash: "/cliente/pedidos" },
       { icone: ICONES.financeiro, label: "Financeiro", hash: "/cliente/pagamentos" },
-      { icone: ICONES.mensagens, label: "Mensagens", hash: "/cliente/mensagens" },
       { icone: ICONES.enderecos, label: "Endereços", hash: "/cliente/enderecos" },
-      { icone: ICONES.config, label: "Configurações", hash: "/cliente/config" },
       { icone: ICONES.home, label: "Início", hash: "/cliente/home" },
+      { icone: ICONES.suporte, label: "Suporte", hash: "/cliente/suporte" },
+      { icone: ICONES.config, label: "Configurações", hash: "/cliente/config" },
       { icone: ICONES.sair, label: "Sair", hash: "/sair" },
     ];
   } else if (sessao.perfil === "profissional") {
@@ -349,7 +349,7 @@ function montarMenus() {
       { icone: ICONES.agenda, label: "Agendamentos", hash: "/profissional/servicos" },
       { icone: ICONES.financeiro, label: "Financeiro", hash: "/profissional/financeiro" },
       { icone: ICONES.educacao, label: "Educação", hash: "/profissional/educacao" },
-      { icone: ICONES.mensagens, label: "Mensagens", hash: "/profissional/mensagens" },
+      { icone: ICONES.suporte, label: "Suporte", hash: "/profissional/suporte" },
       { icone: ICONES.config, label: "Configurações", hash: "/profissional/config" },
       { icone: ICONES.sair, label: "Sair", hash: "/sair" },
     ];
@@ -526,9 +526,17 @@ function viewConfiguracoesApp() {
 }
 
 /* ---------- Chat (modal) ---------- */
+function chatServicoAberto(s) {
+  return !!s && ["aceito", "em_andamento", "concluido", "avaliado"].includes(s.status) && !s.operacaoConfirmadaEm;
+}
+
 function abrirChat(s) {
   const eu = usuarioAtual();
   const euEhCliente = sessao.perfil === "cliente";
+  if (!chatServicoAberto(s)) {
+    toast(s?.operacaoConfirmadaEm ? "O chat foi encerrado após a confirmação de Operações. Use o Suporte para continuar." : "O chat será liberado quando o profissional aceitar o agendamento.", "erro");
+    return;
+  }
   abrirModal(`
     <h3>💬 Chat do serviço — ${s.tipo}</h3>
     <p class="card-sub">${formatarEndereco(s.endereco)}</p>

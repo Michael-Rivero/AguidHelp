@@ -1,6 +1,10 @@
 "use strict";
 
-const PRAZO_CHAMADO_HORAS = 48;
+const PRAZO_NORMAL_HORAS = 48;
+const PRAZO_MAXIMO_HORAS = 72;
+const INICIO_EXPEDIENTE = 8;
+const FIM_EXPEDIENTE = 17;
+const FERIADOS_FIXOS = new Set(["01-01", "04-21", "05-01", "09-07", "10-12", "11-02", "11-15", "11-20", "12-25"]);
 const ESTADOS_CHAMADO = {
   aberto: "Aberto",
   em_andamento: "Em andamento",
@@ -14,6 +18,66 @@ const ESTADOS_CHAMADO = {
 const ESTADOS_ATIVOS_CHAMADO = ["aberto", "em_andamento", "encaminhado", "respondido", "reaberto"];
 const DATA_SUPORTE = new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyle: "short" });
 
+function ehFeriado(data) {
+  return FERIADOS_FIXOS.has(`${String(data.getMonth() + 1).padStart(2, "0")}-${String(data.getDate()).padStart(2, "0")}`);
+}
+
+function proximoHorarioUtil(valor) {
+  const data = new Date(valor);
+  if (Number.isNaN(data.getTime())) return new Date();
+  while (data.getDay() === 0 || data.getDay() === 6 || ehFeriado(data)) {
+    data.setDate(data.getDate() + 1);
+    data.setHours(INICIO_EXPEDIENTE, 0, 0, 0);
+  }
+  if (data.getHours() < INICIO_EXPEDIENTE) data.setHours(INICIO_EXPEDIENTE, 0, 0, 0);
+  if (data.getHours() >= FIM_EXPEDIENTE) {
+    data.setDate(data.getDate() + 1);
+    data.setHours(INICIO_EXPEDIENTE, 0, 0, 0);
+    return proximoHorarioUtil(data);
+  }
+  return data;
+}
+
+function adicionarHorasUteis(inicio, horas) {
+  let cursor = proximoHorarioUtil(inicio);
+  let restantes = horas;
+  while (restantes > 0) {
+    const fimDoDia = new Date(cursor);
+    fimDoDia.setHours(FIM_EXPEDIENTE, 0, 0, 0);
+    const disponiveis = (fimDoDia - cursor) / 3600000;
+    if (restantes <= disponiveis) return new Date(cursor.getTime() + restantes * 3600000);
+    restantes -= disponiveis;
+    cursor = new Date(cursor);
+    cursor.setDate(cursor.getDate() + 1);
+    cursor.setHours(INICIO_EXPEDIENTE, 0, 0, 0);
+    cursor = proximoHorarioUtil(cursor);
+  }
+  return cursor;
+}
+
+function inicioAtendimento(registro, fallback = new Date().toISOString()) {
+  return registro.iniciadoEm || registro.criadoEm || registro.mensagens?.[0]?.data || registro.historico?.[0]?.data || registro.atualizadoEm || fallback;
+}
+
+function prazoAtendimento(registro) {
+  if (!registro) return null;
+  const inicio = inicioAtendimento(registro);
+  return {
+    inicio: new Date(inicio),
+    normal: adicionarHorasUteis(inicio, PRAZO_NORMAL_HORAS),
+    maximo: adicionarHorasUteis(inicio, PRAZO_MAXIMO_HORAS),
+  };
+}
+
+function statusPrazoAtendimento(registro, agora = new Date()) {
+  if (["finalizado", "cancelado"].includes(registro?.estado)) return null;
+  const prazo = prazoAtendimento(registro);
+  if (!prazo) return null;
+  if (agora >= prazo.maximo) return { ...prazo, estado: "vencido", rotulo: "Prazo máximo vencido" };
+  if (agora >= prazo.normal) return { ...prazo, estado: "prioridade", rotulo: "Prioridade · até " + DATA_SUPORTE.format(prazo.maximo) };
+  return { ...prazo, estado: "normal", rotulo: "Prazo normal · até " + DATA_SUPORTE.format(prazo.normal) };
+}
+
 function moduloAtendimento() {
   const dados = DB.dadosBase();
   if (!dados.atendimento) {
@@ -26,10 +90,14 @@ function moduloAtendimento() {
       const pessoa = pessoasSuporte().find((u) => u.id === usuarioId);
       if (!pessoa) continue;
       const data = new Date().toISOString();
-      dados.atendimento.conversas.push({ usuarioId, mensagens: [{ origem: "usuario", texto: `[Exemplo] ${texto}`, data }] });
+      dados.atendimento.conversas.push({ id: uid("at"), usuarioId, area: "atendimento", mensagens: [{ origem: "usuario", texto: `[Exemplo] ${texto}`, data }] });
       dados.atendimento.chamados.push({ id: uid("ch"), usuarioId, assunto, descricao: `Exemplo de demonstração. ${texto}`, area, estado, atualizadoEm: data, historico: [{ data, acao: "Chamado de exemplo", autor: "Demonstração" }] });
     }
   }
+  dados.atendimento.conversas.forEach((conversa) => {
+    if (!conversa.id) conversa.id = uid("at");
+    if (!conversa.area) conversa.area = "atendimento";
+  });
   return dados.atendimento;
 }
 
@@ -39,7 +107,11 @@ function pessoasSuporte() {
 }
 
 function podeVerSuporte() {
-  return sessao?.perfil === "admin" && (!contaEquipeDemo || contaEquipeDemo.area === "atendimento");
+  return sessao?.perfil === "admin";
+}
+
+function podeAtenderConversa(conversa) {
+  return !contaEquipeDemo || contaEquipeDemo.area === "admin" || !conversa.area || conversa.area === contaEquipeDemo.area;
 }
 
 function conversasAguardandoSuporte() {
@@ -81,6 +153,25 @@ function cartaoSuporteUsuario() {
   </div>`;
 }
 
+function renderSuporteFlutuante() {
+  const botao = $("#suporteFlutuante");
+  if (!botao) return;
+  const visivel = !!sessao && ["cliente", "profissional"].includes(sessao.perfil);
+  botao.hidden = !visivel;
+  botao.style.display = visivel ? "flex" : "none";
+  botao.onclick = visivel ? () => abrirConversaSuporte(usuarioAtual()) : null;
+}
+
+function viewSuporteUsuario() {
+  if (!sessao || !["cliente", "profissional"].includes(sessao.perfil)) return;
+  const app = $("#app");
+  app.innerHTML = `<h2>🛟 Suporte</h2>
+    <p class="card-sub" style="margin-bottom:14px">Fale com o Atendimento sobre sua conta ou sobre qualquer situação que precise de ajuda.</p>
+    ${cartaoSuporteUsuario()}
+    <div class="card"><h3>Como funciona</h3><p class="card-sub">O Atendimento recebe sua mensagem, pode encaminhar o caso para outra área e mantém todo o histórico. O prazo é de até 48 horas úteis. Depois disso, o caso vira prioridade e deve ser resolvido até 72 horas úteis desde a primeira mensagem.</p></div>`;
+  $("#abrirSuporteUsuario").onclick = () => abrirConversaSuporte(usuarioAtual(), () => viewSuporteUsuario());
+}
+
 function removerDadosAtendimento(dados, usuarioId) {
   if (!dados.atendimento) return;
   dados.atendimento.conversas = dados.atendimento.conversas.filter((c) => c.usuarioId !== usuarioId);
@@ -98,7 +189,7 @@ function viewSuporteAdmin(filtro = "todos") {
   const conversas = moduloAtendimento().conversas;
   const pessoas = pessoasSuporte().filter((pessoa) => filtro === "todos" || pessoa.perfil === filtro);
   const paraExibir = conversas
-    .filter((c) => pessoas.some((u) => u.id === c.usuarioId) && c.mensagens.length)
+    .filter((c) => pessoas.some((u) => u.id === c.usuarioId) && c.mensagens.length && podeAtenderConversa(c))
     .sort((a, b) => b.mensagens.at(-1).data.localeCompare(a.mensagens.at(-1).data));
   const texto = escaparTextoDemo;
   $("#app").innerHTML = `
@@ -116,9 +207,10 @@ function viewSuporteAdmin(filtro = "todos") {
       ${paraExibir.map((conversa) => {
         const pessoa = pessoas.find((u) => u.id === conversa.usuarioId);
         const ultima = conversa.mensagens.at(-1);
+        const prazo = statusPrazoAtendimento(conversa);
         return `<button class="item suporte-conversa" type="button" data-conversa-suporte="${texto(pessoa.id)}">
-          <span class="item-corpo"><b>${texto(rotuloPessoaSuporte(pessoa))}</b><span class="item-sub">${texto(ultima.texto)}</span></span>
-          <span class="chip ${ultima.origem === "usuario" ? "chip-ambar" : "chip-verde"}">${ultima.origem === "usuario" ? "Aguardando resposta" : "Respondida"}</span>
+          <span class="item-corpo"><b>${texto(rotuloPessoaSuporte(pessoa))}</b><span class="item-sub">${texto(conversa.id)} · ${texto(ultima.texto)}</span></span>
+          <span class="chip ${prazo?.estado === "vencido" ? "chip-vermelho" : prazo?.estado === "prioridade" ? "chip-ambar" : ultima.origem === "usuario" ? "chip-ambar" : "chip-verde"}">${prazo?.estado === "vencido" ? "Prioridade vencida" : prazo?.estado === "prioridade" ? "Prioridade" : ultima.origem === "usuario" ? "Aguardando resposta" : "Respondida"}</span>
         </button>`;
       }).join("") || '<div class="card vazio">Nenhuma conversa neste filtro.</div>'}
     </div>`;
@@ -141,11 +233,15 @@ function abrirConversaSuporte(pessoa, atualizar = () => {}) {
   const equipe = podeVerSuporte();
   if (!pessoa || pessoa.excluido || (!equipe && (sessao?.perfil === "admin" || sessao?.id !== pessoa.id))) return;
   const { conversas } = moduloAtendimento();
-  const conversa = conversas.find((c) => c.usuarioId === pessoa.id) || { usuarioId: pessoa.id, mensagens: [] };
+  const conversaExistente = equipe
+    ? conversas.find((c) => c.usuarioId === pessoa.id)
+    : conversas.find((c) => c.usuarioId === pessoa.id && c.estado !== "finalizado");
+  const conversa = conversaExistente || { id: uid("at"), usuarioId: pessoa.id, area: "atendimento", estado: "aberto", mensagens: [] };
   const origem = equipe ? "suporte" : "usuario";
   const texto = escaparTextoDemo;
   abrirModal(`<h3>${equipe ? texto(rotuloPessoaSuporte(pessoa)) : "Suporte do Aguid@Help"}</h3>
-    ${equipe ? "" : '<p class="card-sub">Sua mensagem chega à equipe de Atendimento. O Administrador também pode responder por aqui.</p>'}
+    <p class="card-sub">Protocolo ${texto(conversa.id)}</p>
+    ${equipe ? `<p class="card-sub">Área atual: <b>${texto(AREAS_EQUIPE[conversa.area || "atendimento"]?.nome || "Atendimento")}</b>. O histórico acompanha qualquer transferência.</p>` : '<p class="card-sub">Sua mensagem chega à equipe de Atendimento. O Administrador também pode responder por aqui.</p>'}
     <div id="historicoSuporte" class="chat-box" role="log" aria-label="Histórico da conversa">
       ${conversa.mensagens.map((m) => {
         const autor = m.origem === "usuario" ? pessoa.nome : equipe && m.autor ? m.autor : "Suporte";
@@ -156,20 +252,46 @@ function abrirConversaSuporte(pessoa, atualizar = () => {}) {
       <div class="field"><label for="textoSuporte">Mensagem</label><textarea id="textoSuporte" maxlength="1500" required></textarea></div>
       <div class="modal-acoes">
         <button type="button" class="btn btn-contorno btn-sm" id="fecharConversaSuporte">Fechar</button>
-        ${equipe ? '<button type="button" class="btn btn-contorno btn-sm" id="criarChamadoConversa">Criar chamado</button>' : ""}
-        <button type="submit" class="btn btn-pri btn-sm">Enviar</button>
+        ${equipe && conversa.estado !== "finalizado" ? `<button type="button" class="btn btn-contorno btn-sm" id="transferirConversaSuporte">Transferir</button><button type="button" class="btn btn-contorno btn-sm" id="criarChamadoConversa">Criar chamado interno</button><button type="button" class="btn btn-verde btn-sm" id="finalizarConversaSuporte">Finalizar atendimento</button>` : ""}
+        <button type="submit" class="btn btn-pri btn-sm" ${conversa.estado === "finalizado" ? "disabled" : ""}>Enviar</button>
       </div>
     </form>`);
   const historico = $("#historicoSuporte");
   historico.scrollTop = historico.scrollHeight;
   $("#fecharConversaSuporte").onclick = fecharModal;
-  if (equipe) $("#criarChamadoConversa").onclick = () => abrirNovoChamado(viewChamados, pessoa.id);
+  if (equipe && $("#criarChamadoConversa")) $("#criarChamadoConversa").onclick = () => abrirNovoChamado(viewChamados, pessoa.id);
+  if (equipe && $("#finalizarConversaSuporte")) $("#finalizarConversaSuporte").onclick = () => {
+    conversa.estado = "finalizado";
+    conversa.finalizadoEm = new Date().toISOString();
+    conversa.mensagens.push({ origem: "sistema", texto: "Atendimento finalizado pela última área responsável.", data: conversa.finalizadoEm, autor: autorAtendimento() });
+    if (!conversas.includes(conversa)) conversas.push(conversa);
+    DB.salvarBase();
+    fecharModal();
+    atualizar();
+    toast("Atendimento finalizado.", "ok");
+  };
+  if (equipe && $("#transferirConversaSuporte")) $("#transferirConversaSuporte").onclick = () => {
+    abrirModal(`<h3>Transferir conversa</h3><p class="card-sub">O histórico completo será mantido para a próxima área.</p><div class="field"><label for="areaDestinoSuporte">Área responsável</label><select id="areaDestinoSuporte">${Object.entries(AREAS_EQUIPE).filter(([id]) => id !== (conversa.area || "atendimento")).map(([id, area]) => `<option value="${id}">${texto(area.nome)}</option>`).join("")}</select></div><div class="modal-acoes"><button type="button" class="btn btn-contorno btn-sm" id="cancelarTransferencia">Voltar</button><button type="button" class="btn btn-pri btn-sm" id="confirmarTransferencia">Transferir</button></div>`);
+    $("#cancelarTransferencia").onclick = fecharModal;
+    $("#confirmarTransferencia").onclick = () => {
+      conversa.area = $("#areaDestinoSuporte").value;
+      conversa.mensagens.push({ origem: "sistema", texto: `Conversa transferida para ${AREAS_EQUIPE[conversa.area].nome}. O histórico foi preservado.`, data: new Date().toISOString(), autor: autorAtendimento() });
+      DB.salvarBase();
+      fecharModal();
+      fecharModal();
+      atualizar();
+      toast("Conversa transferida com o histórico.", "ok");
+    };
+  };
   $("#formMensagemSuporte").onsubmit = (evento) => {
     evento.preventDefault();
+    if (conversa.estado === "finalizado") { toast("Este atendimento já foi finalizado. Abra uma nova conversa pelo Suporte.", "erro"); return; }
     const mensagem = $("#textoSuporte").value.trim();
     if (!mensagem) { toast("Digite a mensagem.", "erro"); return; }
     if (!conversas.includes(conversa)) conversas.push(conversa);
-    const registro = { origem, texto: mensagem, data: new Date().toISOString() };
+    const data = new Date().toISOString();
+    if (!conversa.iniciadoEm) conversa.iniciadoEm = data;
+    const registro = { origem, texto: mensagem, data };
     if (equipe) registro.autor = autorAtendimento();
     conversa.mensagens.push(registro);
     DB.salvarBase();
@@ -181,7 +303,7 @@ function abrirConversaSuporte(pessoa, atualizar = () => {}) {
 
 function prazoChamado(chamado) {
   if (["cancelado", "finalizado"].includes(chamado.estado)) return null;
-  return new Date(new Date(chamado.atualizadoEm).getTime() + PRAZO_CHAMADO_HORAS * 60 * 60 * 1000);
+  return prazoAtendimento(chamado)?.maximo || null;
 }
 
 function acoesChamado(chamado, area = perfilChamados()) {
@@ -236,7 +358,7 @@ function viewChamados(filtro = "ativos") {
   const atrasados = visiveis.filter((c) => prazoChamado(c)?.getTime() <= agora).length;
   $("#app").innerHTML = `
     <h2>Chamados</h2>
-    <p class="card-sub">Cada etapa tem ${PRAZO_CHAMADO_HORAS} horas para acompanhamento. Fechar mantém o chamado disponível para reabertura. Finalizar conclui o caso.</p>
+    <p class="card-sub">A contagem começa na primeira mensagem ou abertura. O prazo normal é de ${PRAZO_NORMAL_HORAS} horas úteis. Depois disso, o caso vira prioridade e deve ser concluído até ${PRAZO_MAXIMO_HORAS} horas úteis, sem reiniciar ao transferir de área.</p>
     <div class="card suporte-cabecalho">
       <div><b>${pendentes} em aberto · ${atrasados} em atraso</b>
       <div class="field"><label for="filtroChamados">Status</label>
@@ -248,13 +370,15 @@ function viewChamados(filtro = "ativos") {
     <div class="lista suporte-lista">
       ${lista.map((c) => {
         const pessoa = pessoas.get(c.usuarioId);
-        const prazo = prazoChamado(c);
-        const atrasado = prazo?.getTime() <= agora;
+        const prazo = prazoAtendimento(c);
+        const statusPrazo = statusPrazoAtendimento(c, new Date(agora));
+        const atrasado = statusPrazo?.estado === "vencido";
+        const prioritario = statusPrazo?.estado === "prioridade";
         return `<section class="card">
-          <div class="suporte-cabecalho"><h3>${texto(c.assunto)}</h3><span class="chip ${atrasado ? "chip-vermelho" : "chip-pri"}">${ESTADOS_CHAMADO[c.estado]}</span></div>
+          <div class="suporte-cabecalho"><h3>${texto(c.assunto)}</h3><span class="chip ${atrasado ? "chip-vermelho" : prioritario ? "chip-ambar" : "chip-pri"}">${ESTADOS_CHAMADO[c.estado]}${prioritario ? " · Prioridade" : ""}</span></div>
           <p class="card-sub">${pessoa ? texto(rotuloPessoaSuporte(pessoa)) : "Chamado interno"} · ${AREAS_EQUIPE[c.area].nome}</p>
           <p class="chamado-texto">${texto(c.descricao)}</p>
-          ${prazo ? `<p class="card-sub ${atrasado ? "neg" : ""}">${atrasado ? "Prazo vencido" : c.estado === "fechado" ? "Prazo para revisar o fechamento" : "Prazo da etapa"} · ${DATA_SUPORTE.format(prazo)}</p>` : ""}
+          ${prazo ? `<p class="card-sub ${atrasado || prioritario ? "neg" : ""}">${statusPrazo?.rotulo || "Prazo"} · limite máximo ${DATA_SUPORTE.format(prazo.maximo)}</p>` : ""}
           <details><summary>Histórico (${c.historico.length})</summary><ol>
             ${c.historico.map((evento) => `<li><b>${texto(evento.acao)}</b> · ${texto(evento.autor)} <time datetime="${evento.data}">${DATA_SUPORTE.format(new Date(evento.data))}</time>${evento.nota ? `<p class="chamado-texto">${texto(evento.nota)}</p>` : ""}</li>`).join("")}
           </ol></details>
@@ -302,7 +426,7 @@ function abrirNovoChamado(atualizar, usuarioId = "") {
     moduloAtendimento().chamados.push({
       id: uid("ch"), usuarioId: coordena ? $("#pessoaChamado").value : "",
       assunto, descricao, area: coordena ? $("#areaChamado").value : areaAtual,
-      estado: "aberto", atualizadoEm: data, historico: [{ data, acao: "Chamado criado", autor: autorAtendimento() }],
+      estado: "aberto", criadoEm: data, iniciadoEm: data, atualizadoEm: data, historico: [{ data, acao: "Chamado criado", autor: autorAtendimento() }],
     });
     DB.salvarBase();
     fecharModal();

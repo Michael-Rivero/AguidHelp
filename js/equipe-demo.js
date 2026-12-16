@@ -11,6 +11,7 @@ const AREAS_EQUIPE = {
     atalhos: [
       { icone: ICONES.home, label: "Dashboard", hash: "/admin/dashboard" },
       { icone: ICONES.config, label: "Configurações", hash: "/admin/config" },
+      ATALHO_SUPORTE,
       ATALHO_CHAMADOS,
     ],
   },
@@ -20,6 +21,7 @@ const AREAS_EQUIPE = {
     atalhos: [
       { icone: ICONES.perfil, label: "Usuários", hash: "/admin/usuarios" },
       { icone: ICONES.moderacao, label: "Aprovações", hash: "/admin/moderacao" },
+      ATALHO_SUPORTE,
       ATALHO_CHAMADOS,
     ],
   },
@@ -28,6 +30,7 @@ const AREAS_EQUIPE = {
     resumo: "Acompanha serviços e responde a ocorrências de agendamento e execução.",
     atalhos: [
       { icone: ICONES.monitor, label: "Monitoramento", hash: "/admin/monitoramento" },
+      ATALHO_SUPORTE,
       ATALHO_CHAMADOS,
     ],
   },
@@ -36,6 +39,7 @@ const AREAS_EQUIPE = {
     resumo: "Confere valores e simula a liberação de repasses aos profissionais.",
     atalhos: [
       { icone: ICONES.repasses, label: "Repasses", hash: "/admin/repasses" },
+      ATALHO_SUPORTE,
       ATALHO_CHAMADOS,
     ],
   },

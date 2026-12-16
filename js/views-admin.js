@@ -370,6 +370,7 @@ function viewAdminMonitoramento() {
   const app = $("#app");
   const dados = DB.dados();
   const ativos = dados.servicos.filter((s) => ["aceito", "em_andamento"].includes(s.status));
+  const aguardandoConfirmacao = dados.servicos.filter((s) => ["concluido", "avaliado"].includes(s.status) && !s.operacaoConfirmadaEm);
   app.innerHTML = `
     <h2>🛰️ Monitoramento em tempo real</h2>
     <p class="card-sub" style="margin-bottom:14px">Acompanhe a execução dos serviços ativos. Mapa logístico com Google Maps API (simulado).</p>
@@ -389,8 +390,22 @@ function viewAdminMonitoramento() {
           </div>
           <div>${chipStatus(s.status)}</div>
         </div>`).join("") : `<div class="card vazio">Nenhum serviço ativo no momento.</div>`}
-    </div>`;
+    </div>
+    ${aguardandoConfirmacao.length ? `<section class="card" style="margin-top:14px"><h3>Finalizações aguardando confirmação</h3><p class="card-sub">O chat do serviço permanece disponível até Operações confirmar que não há pendências.</p><div class="lista">${aguardandoConfirmacao.map((s) => `<div class="item"><span class="item-icone">✅</span><div class="item-corpo"><b>${s.tipo} — ${s.nomeCliente}</b><span class="item-sub">${formatarEndereco(s.endereco)} · ${s.id}</span></div><button class="btn btn-pri btn-sm" data-confirmar-operacao="${s.id}">Confirmar finalização</button></div>`).join("")}</div></section>` : ""}`;
   $("#bRecarregar").onclick = () => { toast("Mapa atualizado (integração simulada).", "ok"); viewAdminMonitoramento(); };
+  $$('[data-confirmar-operacao]').forEach((botao) => botao.onclick = () => {
+    const servico = dados.servicos.find((s) => s.id === botao.dataset.confirmarOperacao);
+    if (!servico) return;
+    const agora = `${hojeISO(0)} ${agoraHora()}`;
+    servico.operacaoConfirmadaEm = agora;
+    servico.chatEncerradoEm = agora;
+    servico.timeline = servico.timeline || [];
+    servico.timeline.push({ status: "operacao_confirmada", data: hojeISO(0), hora: agoraHora() });
+    dados.logs.unshift({ id: uid("log"), data: agora, msg: `Operações confirmou a finalização do serviço ${servico.id}. Chat encerrado.` });
+    DB.salvar();
+    toast("Finalização confirmada e chat encerrado.", "ok");
+    viewAdminMonitoramento();
+  });
 }
 
 /* ---------- Repasses (RF20) ---------- */
