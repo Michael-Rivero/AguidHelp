@@ -401,11 +401,10 @@ function viewProfServico(id) {
 
       <div class="card">
         <h3 style="margin-bottom:10px">📸 Evidências e observações</h3>
-        <div class="flex" style="flex-wrap:wrap;gap:8px;margin-bottom:10px">
-          ${(s.evidencias || []).map((e) => typeof e === "string" ? `<span class="tag">🖼 ${escaparTextoDemo(e)}</span>` : `<figure class="evidencia-foto"><img src="${e.imagem}" alt="Evidência do serviço" /><figcaption>${escaparTextoDemo(e.nome)}</figcaption></figure>`).join("") || '<span class="card-sub">Sem evidências anexadas.</span>'}
-        </div>
+        ${evidenciasServicoHtml(s, s.status === "em_andamento")}
         ${(s.status === "em_andamento") ? `
-          <div class="flex evidencia-acoes"><button type="button" class="btn btn-contorno btn-sm" id="bGaleria">🖼️ Galeria</button><button type="button" class="btn btn-contorno btn-sm" id="bCamera">📷 Câmera</button></div>
+          <button type="button" class="btn btn-ghost btn-sm" id="bFoto" aria-expanded="false">＋ Anexar foto/evidência</button>
+          <div class="flex evidencia-acoes" id="opcoesFoto" hidden><button type="button" class="btn btn-contorno btn-sm" id="bGaleria">🖼️ Galeria</button><button type="button" class="btn btn-contorno btn-sm" id="bCamera">📷 Câmera</button></div>
           <input id="fotoGaleria" type="file" accept="image/*" hidden />
           <input id="fotoCamera" type="file" accept="image/*" capture="environment" hidden />
           <div class="field" style="margin-top:10px"><label>Observações</label><textarea id="bObs">${s.observacoes || ""}</textarea></div>` : ""}
@@ -418,6 +417,17 @@ function viewProfServico(id) {
     if ($("#bCheckin")) $("#bCheckin").onclick = () => fazerCheckin(s, render);
     if ($("#bCheckout")) $("#bCheckout").onclick = () => fazerCheckout(s, cheque, feitas, render);
     if ($("#bChat")) $("#bChat").onclick = () => abrirChat(s);
+    if ($("#bFoto")) $("#bFoto").onclick = () => {
+      const opcoes = $("#opcoesFoto");
+      opcoes.hidden = !opcoes.hidden;
+      $("#bFoto").setAttribute("aria-expanded", String(!opcoes.hidden));
+    };
+    $$('[data-remover-evidencia]').forEach((botao) => botao.onclick = () => {
+      const indice = Number(botao.dataset.removerEvidencia);
+      confirmar('<h3>Retirar esta foto?</h3><p class="card-sub">Ela deixará de aparecer para o cliente e para Operações.</p>', () => {
+        s.evidencias.splice(indice, 1); DB.salvar(); render(); toast("Foto retirada.", "ok");
+      });
+    });
     if ($("#bGaleria")) $("#bGaleria").onclick = () => $("#fotoGaleria").click();
     if ($("#bCamera")) $("#bCamera").onclick = () => $("#fotoCamera").click();
     ["#fotoGaleria", "#fotoCamera"].forEach((seletor) => {

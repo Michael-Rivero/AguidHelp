@@ -293,6 +293,8 @@ function viewClienteServico(id) {
       </div>
     </div>
 
+    ${(s.evidencias || []).length || s.observacoes ? `<div class="card"><h3>📸 Evidências do serviço</h3>${evidenciasServicoHtml(s)}${s.observacoes ? `<p class="card-sub"><b>Observações:</b> ${escaparTextoDemo(s.observacoes)}</p>` : ""}</div>` : ""}
+
     ${s.status === "concluido" ? `
       <div class="card" style="background:var(--verde-claro);border-color:#bbf7d0">
         <div class="flex-between">

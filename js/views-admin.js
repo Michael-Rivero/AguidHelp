@@ -391,8 +391,12 @@ function viewAdminMonitoramento() {
           <div>${chipStatus(s.status)}</div>
         </div>`).join("") : `<div class="card vazio">Nenhum serviço ativo no momento.</div>`}
     </div>
-    ${aguardandoConfirmacao.length ? `<section class="card" style="margin-top:14px"><h3>Finalizações aguardando confirmação</h3><p class="card-sub">O chat do serviço permanece disponível até Operações confirmar que não há pendências.</p><div class="lista">${aguardandoConfirmacao.map((s) => `<div class="item"><span class="item-icone">✅</span><div class="item-corpo"><b>${s.tipo} — ${s.nomeCliente}</b><span class="item-sub">${formatarEndereco(s.endereco)} · ${s.id}</span></div><button class="btn btn-pri btn-sm" data-confirmar-operacao="${s.id}">Confirmar finalização</button></div>`).join("")}</div></section>` : ""}`;
+    ${aguardandoConfirmacao.length ? `<section class="card" style="margin-top:14px"><h3>Finalizações aguardando confirmação</h3><p class="card-sub">Confira as evidências antes de encerrar o atendimento e o chat do serviço.</p><div class="lista">${aguardandoConfirmacao.map((s) => `<div class="card"><h3>${escaparTextoDemo(s.tipo)} — ${escaparTextoDemo(s.nomeCliente)}</h3><p class="card-sub">${formatarEndereco(s.endereco)} · ${s.id}</p><h4 style="margin-top:12px">Fotos e evidências</h4>${evidenciasServicoHtml(s)}${s.observacoes ? `<p class="card-sub"><b>Observações:</b> ${escaparTextoDemo(s.observacoes)}</p>` : ""}<label class="flex" style="margin:14px 0"><input type="checkbox" data-revisao-operacao="${s.id}" /> Conferi o serviço e as evidências</label><button class="btn btn-pri btn-sm" data-confirmar-operacao="${s.id}" disabled>Confirmar finalização</button></div>`).join("")}</div></section>` : ""}`;
   $("#bRecarregar").onclick = () => { toast("Mapa atualizado (integração simulada).", "ok"); viewAdminMonitoramento(); };
+  $$('[data-revisao-operacao]').forEach((campo) => campo.onchange = () => {
+    const botao = $$('[data-confirmar-operacao]').find((item) => item.dataset.confirmarOperacao === campo.dataset.revisaoOperacao);
+    if (botao) botao.disabled = !campo.checked;
+  });
   $$('[data-confirmar-operacao]').forEach((botao) => botao.onclick = () => {
     const servico = dados.servicos.find((s) => s.id === botao.dataset.confirmarOperacao);
     if (!servico) return;

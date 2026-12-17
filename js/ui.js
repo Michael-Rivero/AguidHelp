@@ -182,6 +182,17 @@ function confirmar(html, onOk) {
   $("#confSim").onclick = () => { fechar(); onOk && onOk(); };
 }
 
+function evidenciasServicoHtml(servico, removiveis = false) {
+  const itens = servico.evidencias || [];
+  if (!itens.length) return '<p class="card-sub">Nenhuma foto anexada.</p>';
+  return `<div class="evidencias-lista">${itens.map((item, indice) => {
+    if (typeof item === "string") return `<span class="tag">🖼 ${escaparTextoDemo(item)}</span>`;
+    const imagem = /^data:image\/(?:jpeg|png|webp);base64,/.test(item.imagem || "") ? item.imagem : "";
+    if (!imagem) return "";
+    return `<figure class="evidencia-foto"><img src="${imagem}" alt="Foto de evidência do serviço" /><figcaption>${escaparTextoDemo(item.nome || "Foto")}</figcaption>${removiveis ? `<button type="button" class="evidencia-remover" data-remover-evidencia="${indice}" aria-label="Remover foto ${indice + 1}">×</button>` : ""}</figure>`;
+  }).join("")}</div>`;
+}
+
 function chipStatus(status) {
   const mapa = {
     "oportunidade": ["chip-ambar", "Oportunidade"],
