@@ -333,7 +333,7 @@ function montarMenus() {
   if (sessao.perfil === "cliente") {
     MENU_ITENS_SESSAO = [
       { icone: ICONES.perfil, label: "Meu perfil", hash: "/cliente/conta" },
-      { icone: ICONES.agendar, label: "Agendamentos", hash: "/cliente/agendar" },
+      { icone: ICONES.agenda, label: "Agendamentos", hash: "/cliente/agendar" },
       { icone: ICONES.servico, label: "Meus serviços", hash: "/cliente/pedidos" },
       { icone: ICONES.financeiro, label: "Financeiro", hash: "/cliente/pagamentos" },
       { icone: ICONES.enderecos, label: "Endereços", hash: "/cliente/enderecos" },
@@ -537,7 +537,7 @@ function abrirChat(s) {
     return;
   }
   abrirModal(`
-    <h3>💬 Chat do serviço — ${s.tipo}</h3>
+    <h3>💬 ${euEhCliente ? "Falar com o Profissional" : "Falar com o Cliente"} — ${s.tipo}</h3>
     <p class="card-sub">${formatarEndereco(s.endereco)}</p>
     <div class="chat-box" id="chatMsgs"></div>
     <div class="flex" style="margin-top:10px">

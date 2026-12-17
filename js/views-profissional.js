@@ -391,7 +391,7 @@ function viewProfServico(id) {
       </div>` : ""}
 
       <div class="flex servico-acoes" style="margin-top:6px">
-        ${chatServicoAberto(s) ? `<button class="btn btn-contorno" id="bChat">💬 Chat do serviço</button>` : `<span class="card-sub">Chat encerrado ou ainda não liberado.</span>`}
+        ${chatServicoAberto(s) ? `<button class="btn btn-contorno" id="bChat">💬 Falar com o Cliente</button>` : `<span class="card-sub">Chat encerrado ou ainda não liberado.</span>`}
       </div>`;
 
     if ($("#bCheckin")) $("#bCheckin").onclick = () => fazerCheckin(s, render);

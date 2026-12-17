@@ -3,7 +3,7 @@
 const ATALHO_EQUIPE = { icone: "👥", label: "Equipe", hash: "/admin/equipe" };
 const ATALHO_VOLTAR_EQUIPE = { icone: "↩", label: "Voltar à equipe", hash: "/admin/equipe/voltar" };
 const ATALHO_CHAMADOS = { icone: "📋", label: "Chamados", hash: "/admin/chamados" };
-const ATALHO_SUPORTE = { icone: ICONES.mensagens, label: "Suporte", hash: "/admin/suporte" };
+const ATALHO_SUPORTE = { icone: ICONES.suporte, label: "Suporte", hash: "/admin/suporte" };
 const AREAS_EQUIPE = {
   administracao: {
     nome: "Administração", pessoa: "Helena Duarte", icone: ICONES.admin,
