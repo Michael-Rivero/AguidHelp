@@ -369,16 +369,16 @@ function viewClienteEnderecos() {
   const render = () => {
     app.innerHTML = `
       <div class="flex-between" style="margin-bottom:12px">
-        <div><h2>📍 Meus endereços</h2><p class="card-sub">Cadastre casa, escritório e outros locais.</p></div>
+        <div><h2>🗺️ Meus endereços</h2><p class="card-sub">Gerencie os locais usados nos agendamentos.</p></div>
         <button class="btn btn-pri btn-sm" id="addEnd">+ Novo</button>
       </div>
       <div class="lista">
         ${u.enderecos.length ? u.enderecos.map((e, i) => `
           <div class="item">
-            <span class="item-icone">${e.principal ? "🏠" : "🏢"}</span>
+            <span class="item-icone">🗺️</span>
             <div class="item-corpo">
               <div class="item-titulo">${e.apelido} ${e.principal ? `<span class="chip chip-pri">principal</span>` : ""}</div>
-              <div class="item-sub">${e.rua} · ${e.cidade}</div>
+              <div class="item-sub">${escaparTextoDemo(formatarEndereco({ ...e, apelido: "" }))}</div>
             </div>
             <div class="item-acoes">
               <button class="btn btn-ghost btn-sm" data-edit="${i}">Editar</button>
@@ -401,12 +401,12 @@ function viewClienteEnderecos() {
     const e = edit || { apelido: "", rua: "", bairro: "", cidade: "São Paulo - SP", cep: "", principal: false };
     abrirModal(`
       <h3>${edit ? "Editar" : "Novo"} endereço</h3>
-      <div class="field"><label>Apelido</label><input id="eAp" value="${e.apelido}" placeholder="Ex.: Minha casa" /></div>
-      <div class="field"><label>Logradouro</label><input id="eRua" value="${e.rua}" placeholder="Rua, número — complemento" /></div>
-      <div class="field"><label>Bairro</label><input id="eBairro" value="${e.bairro || ""}" placeholder="Ex.: Bela Vista" /></div>
+      <div class="field"><label>Apelido</label><input id="eAp" value="${escaparTextoDemo(e.apelido)}" placeholder="Ex.: Minha casa" /></div>
+      <div class="field"><label>Logradouro, número e complemento</label><input id="eRua" value="${escaparTextoDemo(e.rua)}" placeholder="Rua das Flores, 123 — Apto 42" /></div>
+      <div class="field"><label>Bairro</label><input id="eBairro" value="${escaparTextoDemo(e.bairro || "")}" placeholder="Ex.: Bela Vista" /></div>
       <div class="grid-2">
-        <div class="field"><label>Cidade</label><input id="eCid" value="${e.cidade}" /></div>
-        <div class="field"><label>CEP</label><input id="eCep" value="${e.cep}" placeholder="00000-000" /></div>
+        <div class="field"><label>Cidade e UF</label><input id="eCid" value="${escaparTextoDemo(e.cidade)}" placeholder="São Paulo - SP" /></div>
+        <div class="field"><label>CEP</label><input id="eCep" inputmode="numeric" value="${escaparTextoDemo(e.cep)}" placeholder="00000-000" /></div>
       </div>
       <label class="flex" style="margin-bottom:6px"><input type="checkbox" id="ePrin" ${e.principal ? "checked" : ""} /> Tornar endereço principal</label>
       <div class="modal-acoes">
@@ -416,8 +416,10 @@ function viewClienteEnderecos() {
     $("#eCancela").onclick = fecharModal;
     $("#eSalva").onclick = () => {
       const ap = $("#eAp").value.trim(); const rua = $("#eRua").value.trim();
-      if (!ap || !rua) { toast("Preencha apelido e logradouro.", "erro"); return; }
-      const obj = { apelido: ap, rua, bairro: $("#eBairro").value.trim(), cidade: $("#eCid").value.trim() || "São Paulo - SP", cep: $("#eCep").value.trim(), lat: e.lat || -23.55, lng: e.lng || -46.63, principal: $("#ePrin").checked };
+      const bairro = $("#eBairro").value.trim(); const cidade = $("#eCid").value.trim();
+      const cep = $("#eCep").value.replace(/\D/g, "");
+      if (!ap || !rua || !bairro || !cidade || cep.length !== 8) { toast("Preencha apelido, rua com número, bairro, cidade/UF e CEP de 8 dígitos.", "erro"); return; }
+      const obj = { apelido: ap, rua, bairro, cidade, cep: `${cep.slice(0, 5)}-${cep.slice(5)}`, lat: e.lat || -23.55, lng: e.lng || -46.63, principal: $("#ePrin").checked };
       if (edit) Object.assign(edit, obj);
       else u.enderecos.push(Object.assign({ id: uid("end") }, obj));
       if (obj.principal) u.enderecos.forEach((x, i) => { if (x !== (edit || u.enderecos[u.enderecos.length - 1])) x.principal = false; });

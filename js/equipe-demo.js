@@ -1,6 +1,6 @@
 "use strict";
 
-const ATALHO_EQUIPE = { icone: "👥", label: "Equipe", hash: "/admin/equipe" };
+const ATALHO_EQUIPE = { icone: ICONES.equipe, label: "Equipe", hash: "/admin/equipe" };
 const ATALHO_VOLTAR_EQUIPE = { icone: "↩", label: "Voltar à equipe", hash: "/admin/equipe/voltar" };
 const ATALHO_CHAMADOS = { icone: "📋", label: "Chamados", hash: "/admin/chamados" };
 const ATALHO_SUPORTE = { icone: ICONES.suporte, label: "Suporte", hash: "/admin/suporte" };
@@ -19,7 +19,7 @@ const AREAS_EQUIPE = {
     nome: "Cadastros", pessoa: "Beatriz Nunes", icone: ICONES.moderacao,
     resumo: "Aprova, reprova e solicita correções nos cadastros de clientes e profissionais.",
     atalhos: [
-      { icone: ICONES.perfil, label: "Usuários", hash: "/admin/usuarios" },
+      { icone: ICONES.usuarios, label: "Usuários", hash: "/admin/usuarios" },
       { icone: ICONES.moderacao, label: "Aprovações", hash: "/admin/moderacao" },
       ATALHO_SUPORTE,
       ATALHO_CHAMADOS,
@@ -100,7 +100,7 @@ function viewAdminEquipe() {
         <section class="card equipe-demo-card">
           <div class="flex"><span class="item-icone" aria-hidden="true">${area.icone}</span><div><h3>${area.nome}</h3><p class="card-sub">${area.pessoa}</p></div></div>
           <p>${area.resumo}</p>
-          <button type="button" class="btn btn-contorno btn-sm" data-area-demo="${id}" aria-label="Testar como ${area.pessoa}, ${area.nome}">Testar acesso</button>
+          <button type="button" class="btn btn-contorno btn-sm" data-area-demo="${id}" aria-label="Iniciar como ${area.pessoa}, ${area.nome}">Iniciar</button>
         </section>`).join("")}
     </div>`;
   $$("[data-area-demo]").forEach((botao) => {

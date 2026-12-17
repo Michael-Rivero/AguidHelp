@@ -328,6 +328,25 @@ function viewProfServicos() {
 }
 
 /* ---------- Serviço ativo: check-in/out + checklist + evidências (RF05/RF21) ---------- */
+async function reduzirEvidencia(arquivo) {
+  const url = URL.createObjectURL(arquivo);
+  try {
+    const imagem = new Image();
+    await new Promise((resolver, rejeitar) => {
+      imagem.onload = resolver;
+      imagem.onerror = rejeitar;
+      imagem.src = url;
+    });
+    const limite = 900;
+    const escala = Math.min(1, limite / Math.max(imagem.naturalWidth, imagem.naturalHeight));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(imagem.naturalWidth * escala));
+    canvas.height = Math.max(1, Math.round(imagem.naturalHeight * escala));
+    canvas.getContext("2d").drawImage(imagem, 0, 0, canvas.width, canvas.height);
+    return canvas.toDataURL("image/jpeg", 0.68);
+  } finally { URL.revokeObjectURL(url); }
+}
+
 function viewProfServico(id) {
   const app = $("#app");
   const dados = DB.dados();
@@ -383,10 +402,12 @@ function viewProfServico(id) {
       <div class="card">
         <h3 style="margin-bottom:10px">📸 Evidências e observações</h3>
         <div class="flex" style="flex-wrap:wrap;gap:8px;margin-bottom:10px">
-          ${(s.evidencias || []).map((e) => `<span class="tag">🖼 ${e}</span>`).join("") || '<span class="card-sub">Sem evidências anexadas.</span>'}
+          ${(s.evidencias || []).map((e) => typeof e === "string" ? `<span class="tag">🖼 ${escaparTextoDemo(e)}</span>` : `<figure class="evidencia-foto"><img src="${e.imagem}" alt="Evidência do serviço" /><figcaption>${escaparTextoDemo(e.nome)}</figcaption></figure>`).join("") || '<span class="card-sub">Sem evidências anexadas.</span>'}
         </div>
         ${(s.status === "em_andamento") ? `
-          <button class="btn btn-ghost btn-sm" id="bFoto">➕ Anexar foto/evidência</button>
+          <div class="flex evidencia-acoes"><button type="button" class="btn btn-contorno btn-sm" id="bGaleria">🖼️ Galeria</button><button type="button" class="btn btn-contorno btn-sm" id="bCamera">📷 Câmera</button></div>
+          <input id="fotoGaleria" type="file" accept="image/*" hidden />
+          <input id="fotoCamera" type="file" accept="image/*" capture="environment" hidden />
           <div class="field" style="margin-top:10px"><label>Observações</label><textarea id="bObs">${s.observacoes || ""}</textarea></div>` : ""}
       </div>` : ""}
 
@@ -397,11 +418,23 @@ function viewProfServico(id) {
     if ($("#bCheckin")) $("#bCheckin").onclick = () => fazerCheckin(s, render);
     if ($("#bCheckout")) $("#bCheckout").onclick = () => fazerCheckout(s, cheque, feitas, render);
     if ($("#bChat")) $("#bChat").onclick = () => abrirChat(s);
-    if ($("#bFoto")) $("#bFoto").onclick = () => {
-      s.evidencias = s.evidencias || [];
-      s.evidencias.push("evidencia-" + (s.evidencias.length + 1) + ".jpg");
-      DB.salvar(); render(); toast("Evidência anexada.");
-    };
+    if ($("#bGaleria")) $("#bGaleria").onclick = () => $("#fotoGaleria").click();
+    if ($("#bCamera")) $("#bCamera").onclick = () => $("#fotoCamera").click();
+    ["#fotoGaleria", "#fotoCamera"].forEach((seletor) => {
+      const campo = $(seletor);
+      if (campo) campo.onchange = async () => {
+        const arquivo = campo.files?.[0];
+        if (!arquivo) return;
+        if (!arquivo.type.startsWith("image/")) { toast("Selecione uma imagem.", "erro"); return; }
+        if ((s.evidencias || []).filter((item) => typeof item === "object").length >= 5) { toast("Limite de 5 fotos por serviço.", "erro"); return; }
+        try {
+          const imagem = await reduzirEvidencia(arquivo);
+          s.evidencias = s.evidencias || [];
+          s.evidencias.push({ nome: arquivo.name || "Foto do serviço", imagem, data: new Date().toISOString() });
+          DB.salvar(); render(); toast("Foto anexada ao serviço.", "ok");
+        } catch (erro) { toast("Não foi possível ler a foto. Tente outra imagem.", "erro"); }
+      };
+    });
     if ($("#bObs")) $("#bObs").onchange = (e) => { s.observacoes = e.target.value; DB.salvar(); };
     $$("#app input[data-i]").forEach((cb) => cb.onchange = (e) => {
       cheque[Number(e.target.dataset.i)].feita = e.target.checked;

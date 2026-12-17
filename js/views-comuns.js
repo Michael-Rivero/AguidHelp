@@ -41,9 +41,9 @@ function barraPublica() {
 
 const ICONES = {
   home: "🏠", agenda: "📅", agendar: "➕", mural: "🗂️", servico: "🧽",
-  financeiro: "💰", educacao: "🎓", perfil: "👤", enderecos: "📍",
+  financeiro: "💰", educacao: "🎓", perfil: "👤", enderecos: "🗺️",
   pagamentos: "💳", mensagens: "💬", admin: "🛡️", moderacao: "🔎",
-  monitor: "🛰️", config: "⚙️", repasses: "🔄", suporte: '<span class="icone-suporte"><img src="icons/suporte-operador-original.png" alt="" /></span>', sair: "🚪",
+  monitor: "🛰️", config: "⚙️", repasses: "🔄", suporte: '<span class="icone-suporte"><img src="icons/suporte-operador.png" alt="" /></span>', usuarios: "🪪", equipe: "👥", sair: "🚪",
 };
 
 /* ---------- Login ---------- */
@@ -360,7 +360,7 @@ function montarMenus() {
       ATALHO_EQUIPE,
       ATALHO_CHAMADOS,
       ATALHO_SUPORTE,
-      { icone: ICONES.perfil, label: "Usuários", hash: "/admin/usuarios" },
+      { icone: ICONES.usuarios, label: "Usuários", hash: "/admin/usuarios" },
       { icone: ICONES.moderacao, label: "Aprovações", hash: "/admin/moderacao" },
       { icone: ICONES.monitor, label: "Monitoramento", hash: "/admin/monitoramento" },
       { icone: ICONES.repasses, label: "Financeiro e repasses", hash: "/admin/repasses" },
@@ -426,16 +426,24 @@ function viewContaLGPD(perfilBase) {
   const u = usuarioAtual();
   app.innerHTML = `
     <h2>👤 Meu perfil</h2>
-    <p class="card-sub" style="margin-bottom:14px">Dados pessoais, configurações e privacidade conforme a LGPD.</p>
+    <p class="card-sub" style="margin-bottom:14px">Atualize seus dados e consulte sua privacidade.</p>
 
-    <div class="card">
+    ${perfilBase === "cliente" ? `<form class="card" id="formPerfilCliente">
+      <h3 style="margin-bottom:12px">Dados da conta</h3>
+      <div class="field"><label for="clienteNome">Nome completo</label><input id="clienteNome" required value="${escaparTextoDemo(u.nome)}" /></div>
+      <div class="field"><label for="clienteEmail">E-mail</label><input id="clienteEmail" type="email" required value="${escaparTextoDemo(u.email)}" /></div>
+      <div class="field"><label for="clienteTelefone">Telefone (WhatsApp)</label><input id="clienteTelefone" inputmode="tel" required value="${escaparTextoDemo(u.telefone || "")}" /></div>
+      <div class="linha"><span>CPF</span><b>${escaparTextoDemo(u.cpf || "—")}</b></div>
+      <div class="linha"><span>Perfil</span><b>Cliente</b></div>
+      <div class="flex" style="flex-wrap:wrap;gap:8px;margin-top:14px"><button class="btn btn-pri btn-sm" type="submit">Salvar alterações</button><a class="btn btn-contorno btn-sm" href="#/cliente/enderecos">🗺️ Meus endereços</a></div>
+    </form>` : `<div class="card">
       <h3 style="margin-bottom:12px">Dados da conta</h3>
       <div class="linha"><span>Nome</span><b>${u.nome}</b></div>
       <div class="linha"><span>E-mail</span><b>${u.email}</b></div>
       <div class="linha"><span>Telefone</span><b>${u.telefone || "—"}</b></div>
       <div class="linha"><span>CPF</span><b>${u.cpf || "—"}</b></div>
       <div class="linha"><span>Perfil</span><b>${perfilBase === "cliente" ? "Cliente" : "Profissional"}</b></div>
-    </div>
+    </div>`}
 
     <div class="card">
       <h3 style="margin-bottom:12px">🛡️ Privacidade e LGPD</h3>
@@ -452,6 +460,25 @@ function viewContaLGPD(perfilBase) {
       <button class="btn btn-vermelho btn-sm" id="bExcluir">Excluir minha conta</button>
     </div>`;
 
+  if (perfilBase === "cliente") $("#formPerfilCliente").onsubmit = (evento) => {
+    evento.preventDefault();
+    const nome = $("#clienteNome").value.trim();
+    const email = $("#clienteEmail").value.trim().toLowerCase();
+    const telefone = formatarTelefone($("#clienteTelefone").value);
+    if (nome.split(/\s+/).length < 2) { toast("Informe nome e sobrenome.", "erro"); return; }
+    if (!validarEmail(email)) { toast("Confira o e-mail.", "erro"); return; }
+    if (!validarTelefoneWhatsApp(telefone)) { toast("Confira o WhatsApp com DDD.", "erro"); return; }
+    const dados = DB.dados();
+    if ([...dados.usuarios.clientes, ...dados.usuarios.profissionais, ...dados.admin].some((outro) => outro.id !== u.id && !outro.excluido && outro.email?.toLowerCase() === email)) { toast("E-mail já cadastrado.", "erro"); return; }
+    const salvar = () => {
+      u.nome = nome; u.email = email; u.telefone = telefone;
+      u.emailVerificado = true; u.telefoneVerificado = true;
+      DB.salvar(); montarMenus();
+      viewContaLGPD("cliente"); toast("Perfil atualizado.", "ok");
+    };
+    if (email !== u.email || telefone !== u.telefone) confirmarContatosCadastro(email, telefone, salvar);
+    else salvar();
+  };
   $("#bExportar").onclick = () => {
     const blob = new Blob([JSON.stringify({ usuario: u, dadosGerais: "Exportação LGPD — Aguid@Help" }, null, 2)], { type: "application/json" });
     const a = document.createElement("a");
@@ -493,6 +520,7 @@ function viewConfiguracoesApp() {
     <div class="card config-card">
       <div class="config-titulo"><span class="config-titulo-icone">🔔</span><div><h3>Notificações</h3><p class="card-sub">Escolha como deseja receber avisos da plataforma.</p></div></div>
       <label class="config-opcao"><span><b>Notificações no aplicativo</b><small>Alertas sobre agendamentos, oportunidades e mensagens.</small></span><input type="checkbox" data-pref="notificacoes" ${p.notificacoes ? "checked" : ""} /><span class="config-switch"></span></label>
+      <button type="button" class="btn btn-contorno btn-sm" id="pedirNotificacoes">Permitir notificações do dispositivo</button>
       <label class="config-opcao"><span><b>Comunicados importantes</b><small>Atualizações, manutenção e informações de segurança.</small></span><input type="checkbox" data-pref="comunicados" ${p.comunicados ? "checked" : ""} /><span class="config-switch"></span></label>
       <label class="config-opcao"><span><b>Sons e vibração</b><small>Feedback sonoro ao concluir ações no aplicativo.</small></span><input type="checkbox" data-pref="sons" ${p.sons ? "checked" : ""} /><span class="config-switch"></span></label>
     </div>
@@ -508,6 +536,12 @@ function viewConfiguracoesApp() {
       <div class="config-informacao"><b>Dados pessoais</b><span>Para consultar ou alterar seus dados, acesse <b>Meu perfil</b>. Eles não ficam nesta tela de configurações.</span></div>
       <button class="btn btn-contorno btn-sm" id="cfgPadroes">Restaurar configurações padrão</button>
     </div>`;
+
+  $("#pedirNotificacoes").onclick = async () => {
+    if (!("Notification" in window) || !window.isSecureContext) { toast("Notificações do dispositivo indisponíveis neste navegador.", "erro"); return; }
+    const permissao = await Notification.requestPermission();
+    toast(permissao === "granted" ? "Notificações permitidas." : "Permissão de notificações não concedida.", permissao === "granted" ? "ok" : "erro");
+  };
 
   $$('[data-pref]').forEach((campo) => {
     campo.onchange = () => {
