@@ -345,7 +345,7 @@ function viewProfServico(id) {
       <h2 style="margin:8px 0 4px">${s.tipo} — ${fmtDataCurta(s.data)} às ${formatarHorario(s.hora)}</h2>
       <div style="margin-bottom:12px">${chipStatus(s.status)} ${s.recorrencia !== "unica" ? `<span class="chip chip-pri">🔁 ${s.recorrencia}</span>` : ""}</div>
 
-      <div class="grid-2">
+      <div class="grid-2 servico-detalhes">
         <div class="card">
           <h3 style="margin-bottom:10px">📍 Dados do atendimento</h3>
           <div class="linha"><span>Cliente</span><b>${s.nomeCliente}</b></div>
@@ -390,15 +390,13 @@ function viewProfServico(id) {
           <div class="field" style="margin-top:10px"><label>Observações</label><textarea id="bObs">${s.observacoes || ""}</textarea></div>` : ""}
       </div>` : ""}
 
-      <div class="flex" style="margin-top:6px">
+      <div class="flex servico-acoes" style="margin-top:6px">
         ${chatServicoAberto(s) ? `<button class="btn btn-contorno" id="bChat">💬 Chat do serviço</button>` : `<span class="card-sub">Chat encerrado ou ainda não liberado.</span>`}
-        <button class="btn btn-contorno" id="bSuporte">🛟 Suporte</button>
       </div>`;
 
     if ($("#bCheckin")) $("#bCheckin").onclick = () => fazerCheckin(s, render);
     if ($("#bCheckout")) $("#bCheckout").onclick = () => fazerCheckout(s, cheque, feitas, render);
     if ($("#bChat")) $("#bChat").onclick = () => abrirChat(s);
-    $("#bSuporte").onclick = () => abrirConversaSuporte(u);
     if ($("#bFoto")) $("#bFoto").onclick = () => {
       s.evidencias = s.evidencias || [];
       s.evidencias.push("evidencia-" + (s.evidencias.length + 1) + ".jpg");

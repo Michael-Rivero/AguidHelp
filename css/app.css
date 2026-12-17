@@ -181,6 +181,10 @@ h1, h2, h3, p { margin: 0; }
 .card-sub { font-size: 0.76rem; color: var(--texto-suave); margin-top: 2px; }
 
 .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.grid-2.servico-detalhes { grid-template-columns: minmax(0, 1fr); }
+.servico-detalhes > .card { min-width:0; overflow-wrap:anywhere; }
+.servico-acoes { padding-bottom:62px; }
+.icone-suporte { width:1.25em; height:1.25em; vertical-align:middle; filter:invert(20%) sepia(13%) saturate(677%) hue-rotate(168deg); }
 .grid-3 { display: flex; gap: 10px; overflow-x: auto; padding: 2px 2px 8px; scroll-snap-type: x proximity; overscroll-behavior-x: contain; scrollbar-width: thin; }
 .grid-3 > .card { flex: 0 0 calc((100% - 20px) / 3); min-width: 0; scroll-snap-align: start; margin-bottom: 0; }
 
@@ -636,6 +640,7 @@ body.splash-ativo.rota-publica .public-brandbar .brand-logo { opacity:0; transfo
 .faixa-equipe-demo:not([hidden]) + .app { padding-bottom:calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 102px); }
 .suporte-flutuante { position:fixed; right:16px; bottom:calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 14px); z-index:1040; display:flex; align-items:center; gap:6px; border:0; border-radius:999px; padding:11px 15px; background:var(--pri); color:#fff; font-weight:800; box-shadow:0 8px 22px rgba(15,23,42,.24); cursor:pointer; }
 .suporte-flutuante:hover { background:var(--pri-forte); }
+.suporte-flutuante img { width:22px; height:22px; filter:brightness(0) invert(1); }
 body.menu-fixo .suporte-flutuante { right:24px; }
 .admin-dashboard { display:grid; gap:16px; }
 .admin-dashboard-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; }

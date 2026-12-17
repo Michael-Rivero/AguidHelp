@@ -278,7 +278,7 @@ function viewClienteServico(id) {
     <h2 style="margin:8px 0 4px">${s.tipo} — ${fmtDataCurta(s.data)} às ${formatarHorario(s.hora)}</h2>
     <div style="margin-bottom:12px">${chipStatus(s.status)} ${s.recorrencia !== "unica" ? `<span class="chip chip-pri">🔁 ${s.recorrencia}</span>` : ""}</div>
 
-    <div class="grid-2">
+    <div class="grid-2 servico-detalhes">
       <div class="card">
         <h3 style="margin-bottom:12px">📍 Informações do serviço</h3>
         <div class="linha"><span>Local</span><b>${formatarEndereco(s.endereco)}</b></div>
@@ -307,15 +307,13 @@ function viewClienteServico(id) {
         <p class="card-sub" style="margin-top:6px">${s.avaliacao.comentario}</p>
       </div>` : ""}
 
-    <div class="flex" style="margin-top:6px">
+    <div class="flex servico-acoes" style="margin-top:6px">
       ${chatServicoAberto(s) ? `<button class="btn btn-contorno" id="bChat">💬 Chat do serviço</button>` : ""}
       ${s.operacaoConfirmadaEm ? `<span class="card-sub">Chat encerrado por Operações após a finalização.</span>` : ""}
-      <button class="btn btn-contorno" id="bSuporte">🛟 Suporte</button>
     </div>`;
 
   if ($("#bAvaliar")) $("#bAvaliar").onclick = () => abrirAvaliacao(s);
   if ($("#bChat")) $("#bChat").onclick = () => abrirChat(s);
-  $("#bSuporte").onclick = () => abrirConversaSuporte(u);
 }
 
 function abrirAvaliacao(s) {

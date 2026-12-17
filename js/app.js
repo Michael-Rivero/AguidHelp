@@ -57,7 +57,7 @@ const TABS = {
     { icone: ICONES.agendar, label: "Agendamentos", hash: "/cliente/agendar" },
     { icone: ICONES.home, label: "Início", hash: "/cliente/home" },
     { icone: ICONES.financeiro, label: "Financeiro", hash: "/cliente/pagamentos" },
-    { icone: ICONES.mensagens, label: "Mensagens", hash: "/cliente/mensagens" },
+    { icone: ICONES.servico, label: "Serviços", hash: "/cliente/pedidos" },
   ],
   profissional: [
     { icone: ICONES.perfil, label: "Perfil", hash: "/profissional/perfil" },
@@ -151,7 +151,7 @@ function rotear() {
 
 /* ---------- Atualização automática do PWA ---------- */
 let atualizacaoPwaEmCurso = false;
-const VERSAO_APP = "68";
+const VERSAO_APP = "69";
 async function conferirVersaoPublicada() {
   if (atualizacaoPwaEmCurso || !navigator.onLine) return;
   try {
@@ -183,7 +183,7 @@ if ("serviceWorker" in navigator) {
     window.location.reload();
   });
   window.addEventListener("load", () => {
-  navigator.serviceWorker.register("sw.js?v=68", { updateViaCache: "none" }).then((registro) => {
+  navigator.serviceWorker.register("sw.js?v=69", { updateViaCache: "none" }).then((registro) => {
       registro.update();
       conferirVersaoPublicada();
     }).catch(() => {});

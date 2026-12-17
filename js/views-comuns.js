@@ -43,7 +43,7 @@ const ICONES = {
   home: "🏠", agenda: "📅", agendar: "➕", mural: "🗂️", servico: "🧽",
   financeiro: "💰", educacao: "🎓", perfil: "👤", enderecos: "📍",
   pagamentos: "💳", mensagens: "💬", admin: "🛡️", moderacao: "🔎",
-  monitor: "🛰️", config: "⚙️", repasses: "🔄", suporte: "🛟", sair: "🚪",
+  monitor: "🛰️", config: "⚙️", repasses: "🔄", suporte: '<img class="icone-suporte" src="icons/suporte-operador.svg" alt="" />', sair: "🚪",
 };
 
 /* ---------- Login ---------- */
