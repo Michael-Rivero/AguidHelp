@@ -43,7 +43,7 @@ const ICONES = {
   home: "🏠", agenda: "📅", agendar: "➕", mural: "🗂️", servico: "🧽",
   financeiro: "💰", educacao: "🎓", perfil: "👤", enderecos: "📍",
   pagamentos: "💳", mensagens: "💬", admin: "🛡️", moderacao: "🔎",
-  monitor: "🛰️", config: "⚙️", repasses: "🔄", suporte: '<img class="icone-suporte" src="icons/suporte-operador.svg" alt="" />', sair: "🚪",
+  monitor: "🛰️", config: "⚙️", repasses: "🔄", suporte: '<span class="icone-suporte"><img src="icons/suporte-operador-original.png" alt="" /></span>', sair: "🚪",
 };
 
 /* ---------- Login ---------- */
@@ -337,7 +337,6 @@ function montarMenus() {
       { icone: ICONES.servico, label: "Meus serviços", hash: "/cliente/pedidos" },
       { icone: ICONES.financeiro, label: "Financeiro", hash: "/cliente/pagamentos" },
       { icone: ICONES.enderecos, label: "Endereços", hash: "/cliente/enderecos" },
-      { icone: ICONES.home, label: "Início", hash: "/cliente/home" },
       { icone: ICONES.suporte, label: "Suporte", hash: "/cliente/suporte" },
       { icone: ICONES.config, label: "Configurações", hash: "/cliente/config" },
       { icone: ICONES.sair, label: "Sair", hash: "/sair" },
