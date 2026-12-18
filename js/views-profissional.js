@@ -359,6 +359,7 @@ function viewProfServico(id) {
   const pctCheck = cheque.length ? Math.round((feitas / cheque.length) * 100) : 0;
 
   const render = () => {
+    const podeEditarEvidencias = ["em_andamento", "concluido", "avaliado"].includes(s.status) && !s.operacaoConfirmadaEm;
     app.innerHTML = `
       <button class="btn btn-ghost btn-sm" onclick="navegar('/profissional/servicos')">← Meus serviços</button>
       <h2 style="margin:8px 0 4px">${s.tipo} — ${fmtDataCurta(s.data)} às ${formatarHorario(s.hora)}</h2>
@@ -401,8 +402,8 @@ function viewProfServico(id) {
 
       <div class="card">
         <h3 style="margin-bottom:10px">📸 Evidências e observações</h3>
-        ${evidenciasServicoHtml(s, s.status === "em_andamento")}
-        ${(s.status === "em_andamento") ? `
+        ${evidenciasServicoHtml(s, podeEditarEvidencias)}
+        ${podeEditarEvidencias ? `
           <button type="button" class="btn btn-ghost btn-sm" id="bFoto" aria-expanded="false">＋ Anexar foto/evidência</button>
           <div class="flex evidencia-acoes" id="opcoesFoto" hidden><button type="button" class="btn btn-contorno btn-sm" id="bGaleria">🖼️ Galeria</button><button type="button" class="btn btn-contorno btn-sm" id="bCamera">📷 Câmera</button></div>
           <input id="fotoGaleria" type="file" accept="image/*" hidden />

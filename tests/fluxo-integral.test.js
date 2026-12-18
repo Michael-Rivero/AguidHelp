@@ -88,3 +88,8 @@ let gravouEquipe = false;
 contextoDB.DB.salvarBase = () => { gravouEquipe = true; };
 contextoDB.DB.salvar();
 assert.equal(gravouEquipe, true, "Decisões da equipe precisam ser persistidas");
+
+const antigo = { servicos: [{ id: "svc-avaliado", status: "avaliado" }, { id: "svc-op1", status: "oportunidade" }] };
+assert.equal(contextoDB.migrarPagamentosDemo(antigo), true);
+assert.equal(antigo.servicos[0].repasseEm, "histórico demonstrativo", "Histórico já liquidado não deve voltar ao Financeiro");
+assert.equal(antigo.servicos[1].pagamentoStatus, "confirmado", "Oportunidades antigas já passaram pelo pagamento simulado");

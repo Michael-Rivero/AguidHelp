@@ -125,6 +125,8 @@ function migrarPagamentosDemo(dados) {
   for (const servico of dados.servicos || []) {
     // Serviços de versões anteriores só eram criados após "Confirmar e pagar".
     if (!servico.pagamentoStatus) { servico.pagamentoStatus = "confirmado"; alterado = true; }
+    // Este item do seed representa um serviço histórico já liquidado, sem fotos antigas.
+    if (servico.id === "svc-avaliado" && !servico.repasseEm) { servico.repasseEm = "histórico demonstrativo"; alterado = true; }
   }
   return alterado;
 }
