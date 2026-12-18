@@ -73,7 +73,7 @@ O funcionamento principal usa dados de demonstração guardados no navegador ou 
 
 ## 8. Antes de apresentar
 
-- Abra o link no celular e confira a conexão de internet e o carregamento da versão 74.
+- Abra o link no celular e confira a conexão de internet e o carregamento da versão 77.
 - Deixe escolhidos um serviço de exemplo, um perfil profissional e a tela administrativa que serão mostrados.
 - Se uma função recente não carregar, siga o roteiro por dados já existentes e explique que a sincronização entre aparelhos está em validação.
 - Não use dados pessoais reais na demonstração.
