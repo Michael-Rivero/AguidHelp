@@ -15,6 +15,7 @@ function viewAdminDashboard() {
   const concluidos = serv.filter((s) => ["concluido", "avaliado"].includes(s.status));
   const faturamento = concluidos.reduce((t, s) => t + brutoDe(s), 0);
   const comissoes = concluidos.reduce((t, s) => t + comissaoDe(s), 0);
+  const aptoRepasse = concluidos.filter(prontoParaRepasse).reduce((t, s) => t + liquidoDe(s), 0);
   const ativos = serv.filter((s) => ["oportunidade", "aceito", "em_andamento"].includes(s.status));
   const emAndamento = serv.filter((s) => s.status === "em_andamento");
   const aprovados = profs.filter((p) => p.status === "aprovado");
@@ -49,9 +50,9 @@ function viewAdminDashboard() {
       </section>
 
       <section class="admin-finance-strip${contaEquipeDemo ? " admin-finance-resumo" : ""}">
-        <div><small>Faturamento realizado</small><strong class="montante">${fmtBrl(faturamento)}</strong></div>
-        <div><small>Comissões da plataforma</small><strong class="montante pos">${fmtBrl(comissoes)}</strong></div>
-        <div><small>Valor líquido a repassar</small><strong class="montante">${fmtBrl(faturamento - comissoes)}</strong></div>
+        <div><small>Serviços concluídos (bruto)</small><strong class="montante">${fmtBrl(faturamento)}</strong></div>
+        <div><small>Comissões previstas</small><strong class="montante pos">${fmtBrl(comissoes)}</strong></div>
+        <div><small>Apto para repasse</small><strong class="montante">${fmtBrl(aptoRepasse)}</strong></div>
         ${contaEquipeDemo ? "" : '<a class="btn btn-contorno btn-sm" href="#/admin/repasses">Ver repasses →</a>'}
       </section>
 

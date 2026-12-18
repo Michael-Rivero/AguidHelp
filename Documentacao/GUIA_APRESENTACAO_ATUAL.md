@@ -1,8 +1,8 @@
 # Aguid@Help — guia para a apresentação
 
 **Projeto Integrador · Análise e Desenvolvimento de Sistemas · 2026**  
-**Versão apresentada:** protótipo acadêmico responsivo (PWA), versão 75.  
-**Acesso:** https://michael-rivero.github.io/AguidHelp/?v=75#/login
+**Versão apresentada:** protótipo acadêmico responsivo (PWA), versão 76.
+**Acesso:** https://michael-rivero.github.io/AguidHelp/?v=76#/login
 
 ## 1. Resumo do projeto
 
