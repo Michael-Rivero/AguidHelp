@@ -31,7 +31,7 @@ const DB = {
         if (dados && dados.usuarios && dados.config && Array.isArray(dados.servicos)) {
           this._modo = "api";
           this._dados = dados;
-          if (migrarCPFsDemo(this._dados) || migrarPrecosDemo(this._dados) || migrarNomeAdminDemo(this._dados) || migrarEnderecosDemo(this._dados)) await this._salvarAgora();
+          if (aplicarMigracoesDemo(this._dados)) await this._salvarAgora();
           console.info("[AguidHelp] Dados carregados da API do notebook.");
           return;
         }
@@ -39,6 +39,7 @@ const DB = {
         // (migra dados antigos do localStorage, se existirem)
         this._modo = "api";
         this._dados = carregarLocal() || GROW_SEED();
+        aplicarMigracoesDemo(this._dados);
         await this._salvarAgora();
         console.info("[AguidHelp] Banco inicial criado no notebook via API.");
         return;
@@ -46,27 +47,25 @@ const DB = {
     } catch (e) { /* servidor indisponível → localStorage */ }
     this._modo = "local";
     this._dados = carregarLocal();
-    if (this._dados && (migrarCPFsDemo(this._dados) || migrarPrecosDemo(this._dados) || migrarNomeAdminDemo(this._dados) || migrarEnderecosDemo(this._dados))) salvarLocal(this._dados);
+    if (this._dados && aplicarMigracoesDemo(this._dados)) salvarLocal(this._dados);
     console.info("[AguidHelp] Dados carregados do localStorage (offline).");
   },
 
   /* Retorna os dados (inicia com seed se vazio) */
   dados() {
-    if (this._demonstracaoAtiva) return this._dadosDemonstracao;
     return this.dadosBase();
   },
 
   dadosBase() {
     if (!this._dados) {
       this._dados = carregarLocal() || GROW_SEED();
-      if (migrarCPFsDemo(this._dados) || migrarPrecosDemo(this._dados) || migrarNomeAdminDemo(this._dados) || migrarEnderecosDemo(this._dados)) salvarLocal(this._dados);
+      if (aplicarMigracoesDemo(this._dados)) salvarLocal(this._dados);
     }
     return this._dados;
   },
 
   /* Salva com debounce; se API, envia; senão grava no localStorage */
   salvar() {
-    if (this._demonstracaoAtiva) return;
     this.salvarBase();
   },
 
@@ -94,17 +93,14 @@ const DB = {
 
   resetar() {
     this._dados = GROW_SEED();
+    aplicarMigracoesDemo(this._dados);
     this.salvar();
     return this._dados;
   },
 
   iniciarDemonstracao() {
-    if (!this._dadosDemonstracao) {
-      const dados = GROW_SEED();
-      migrarPrecosDemo(dados);
-      dados.usuarios.clientes.find((cliente) => cliente.id === "cli-pedro").status = "em_analise";
-      this._dadosDemonstracao = dados;
-    }
+    // As áreas da equipe trabalham no mesmo cenário dos clientes e profissionais.
+    // A simulação troca permissões e identidade, sem criar um banco descartável.
     this._demonstracaoAtiva = true;
   },
 
@@ -120,6 +116,18 @@ const DB = {
 
 /* ---------- localStorage ---------- */
 const CHAVE_DB = "aguidhelp:db:v1";
+function aplicarMigracoesDemo(dados) {
+  return [migrarCPFsDemo, migrarPrecosDemo, migrarNomeAdminDemo, migrarEnderecosDemo, migrarPagamentosDemo]
+    .map((migrar) => migrar(dados)).some(Boolean);
+}
+function migrarPagamentosDemo(dados) {
+  let alterado = false;
+  for (const servico of dados.servicos || []) {
+    // Serviços de versões anteriores só eram criados após "Confirmar e pagar".
+    if (!servico.pagamentoStatus) { servico.pagamentoStatus = "confirmado"; alterado = true; }
+  }
+  return alterado;
+}
 function carregarLocal() {
   try {
     const raw = localStorage.getItem(CHAVE_DB);

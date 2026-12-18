@@ -268,7 +268,7 @@ function viewProfMural() {
     app.innerHTML = `<div class="card vazio">🔒 O mural de oportunidades fica disponível após a aprovação do cadastro.</div>`;
     return;
   }
-  const ops = dados.servicos.filter((s) => s.status === "oportunidade");
+  const ops = dados.servicos.filter((s) => s.status === "oportunidade" && s.pagamentoStatus === "confirmado");
   const render = () => {
     app.innerHTML = `
       <h2>🗂️ Oportunidades disponíveis</h2>
@@ -410,6 +410,11 @@ function viewProfServico(id) {
           <div class="field" style="margin-top:10px"><label>Observações</label><textarea id="bObs">${s.observacoes || ""}</textarea></div>` : ""}
       </div>` : ""}
 
+      ${["concluido", "avaliado"].includes(s.status) ? `<div class="card">
+        <h3>⭐ Avaliação do cliente pelo profissional</h3>
+        ${s.avaliacaoProfissional ? `<p class="card-sub">${listarEstrelas(s.avaliacaoProfissional.nota)} · ${escaparTextoDemo(s.avaliacaoProfissional.comentario)}</p>` : '<p class="card-sub">Registre sua avaliação para que Operações possa concluir a validação.</p><button class="btn btn-pri btn-sm" id="bAvaliarCliente">Avaliar cliente</button>'}
+      </div>` : ""}
+
       <div class="flex servico-acoes" style="margin-top:6px">
         ${chatServicoAberto(s) ? `<button class="btn btn-contorno" id="bChat">💬 Falar com o Cliente</button>` : `<span class="card-sub">Chat encerrado ou ainda não liberado.</span>`}
       </div>`;
@@ -417,6 +422,7 @@ function viewProfServico(id) {
     if ($("#bCheckin")) $("#bCheckin").onclick = () => fazerCheckin(s, render);
     if ($("#bCheckout")) $("#bCheckout").onclick = () => fazerCheckout(s, cheque, feitas, render);
     if ($("#bChat")) $("#bChat").onclick = () => abrirChat(s);
+    if ($("#bAvaliarCliente")) $("#bAvaliarCliente").onclick = () => abrirAvaliacaoCliente(s, render);
     if ($("#bFoto")) $("#bFoto").onclick = () => {
       const opcoes = $("#opcoesFoto");
       opcoes.hidden = !opcoes.hidden;
@@ -463,6 +469,22 @@ function viewProfServico(id) {
   render();
 }
 
+function abrirAvaliacaoCliente(s, render) {
+  if (!s.checkoutAt || s.avaliacaoProfissional) return;
+  abrirModal(`<h3>⭐ Avaliar ${escaparTextoDemo(s.nomeCliente)}</h3>
+    <p class="card-sub">Avalie a comunicação e as condições encontradas no atendimento.</p>
+    <div class="field"><label for="notaCliente">Nota</label><select id="notaCliente">${[5,4,3,2,1].map((n) => `<option value="${n}">${n} estrela${n > 1 ? "s" : ""}</option>`).join("")}</select></div>
+    <div class="field"><label for="comentarioCliente">Comentário</label><textarea id="comentarioCliente" maxlength="500" placeholder="Como foi a experiência?"></textarea></div>
+    <div class="modal-acoes"><button class="btn btn-contorno btn-sm" id="cancelarAvaliacaoCliente">Cancelar</button><button class="btn btn-verde btn-sm" id="salvarAvaliacaoCliente">Enviar avaliação</button></div>`);
+  $("#cancelarAvaliacaoCliente").onclick = fecharModal;
+  $("#salvarAvaliacaoCliente").onclick = () => {
+    s.avaliacaoProfissional = { nota: Number($("#notaCliente").value), comentario: $("#comentarioCliente").value.trim() || "Sem comentário.", data: new Date().toISOString() };
+    s.timeline = s.timeline || [];
+    s.timeline.push({ status: "avaliacao_profissional", data: hojeISO(0), hora: agoraHora() });
+    DB.salvar(); fecharModal(); render(); toast("Avaliação registrada.", "ok");
+  };
+}
+
 function fazerCheckin(s, render) {
   const concluir = (info) => {
     s.status = "em_andamento";
@@ -490,16 +512,15 @@ function fazerCheckin(s, render) {
 function fazerCheckout(s, cheque, feitas, render) {
   const pct = cheque.length ? Math.round((feitas / cheque.length) * 100) : 100;
   if (pct < 100) { toast("Complete o checklist de qualidade para finalizar.", "erro"); return; }
-  confirmar(`<h3>Finalizar o serviço?</h3><p class="card-sub">O check-out dispara o fechamento financeiro: ${fmtBrl(liquidoDe(s))} ficarão pendentes de repasse.</p>`, () => {
+  confirmar(`<h3>Finalizar o serviço?</h3><p class="card-sub">Depois do check-out, cliente e profissional avaliam o atendimento. Operações confere as evidências antes de liberar o repasse de ${fmtBrl(liquidoDe(s))}.</p>`, () => {
     s.status = "concluido";
     s.checkoutAt = `${hojeISO(0)} ${agoraHora()}`;
     s.timeline = s.timeline || [];
     s.timeline.push({ status: "concluido", data: hojeISO(0), hora: agoraHora() });
     const u = usuarioAtual();
-    u.saldoPendente = Math.round((Number(u.saldoPendente) + liquidoDe(s)) * 100) / 100;
-    DB.dados().logs.unshift({ id: uid("log"), data: `${hojeISO(0)} ${agoraHora()}`, msg: `Serviço (${s.tipo}) concluído por ${u.nome} — ${fmtBrl(liquidoDe(s))} pendente de repasse.` });
+    DB.dados().logs.unshift({ id: uid("log"), data: `${hojeISO(0)} ${agoraHora()}`, msg: `Serviço (${s.tipo}) concluído por ${u.nome} — aguardando avaliações e conferência de Operações.` });
     DB.salvar();
-    toast("Serviço concluído! Aguardando avaliação do cliente. 💚", "ok");
+    toast("Check-out registrado. Faça sua avaliação do cliente. 💚", "ok");
     render();
   });
 }
@@ -512,6 +533,7 @@ function viewProfFinanceiro() {
   const meus = dados.servicos.filter((s) => s.idProfissional === u.id);
   const totalBruto = meus.filter((s) => ["concluido", "avaliado"].includes(s.status)).reduce((t, s) => t + brutoDe(s), 0);
   const totalLiquido = meus.filter((s) => ["concluido", "avaliado"].includes(s.status)).reduce((t, s) => t + liquidoDe(s), 0);
+  const totalPendente = meus.filter((s) => ["concluido", "avaliado"].includes(s.status) && !s.repasseEm).reduce((t, s) => t + liquidoDe(s), 0);
 
   const render = () => {
     app.innerHTML = `
@@ -520,7 +542,7 @@ function viewProfFinanceiro() {
 
       <div class="grid-3">
         <div class="card kpi-card" style="border-color:#bbf7d0"><div class="kpi-valor pos montante">${fmtBrl(u.saldoDisponivel)}</div><div class="kpi-rotulo">Disponível p/ saque</div></div>
-        <div class="card kpi-card"><div class="kpi-valor montante">${fmtBrl(u.saldoPendente)}</div><div class="kpi-rotulo">Pendente (repasse)</div></div>
+        <div class="card kpi-card"><div class="kpi-valor montante">${fmtBrl(totalPendente)}</div><div class="kpi-rotulo">Em validação / repasse</div></div>
         <div class="card kpi-card"><div class="kpi-valor montante">${fmtBrl(totalLiquido)}</div><div class="kpi-rotulo">Total recebido</div></div>
       </div>
 

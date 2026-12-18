@@ -279,7 +279,7 @@ function viewCadastro() {
       } else {
         dados.usuarios.clientes.push({
           id: uid("cli"), nome, email, senha, perfil: "cliente",
-          telefone: tel, cpf, nascimento: nasc, emailVerificado: true, telefoneVerificado: true,
+          telefone: tel, cpf, nascimento: nasc, emailVerificado: true, telefoneVerificado: true, status: "pendente",
           enderecos: [], formasPagamento: [], assinaturas: [],
         });
         // Cliente novo já ganha o endereço principal padrão do demo para facilitar agendamentos
@@ -565,6 +565,26 @@ function viewConfiguracoesApp() {
 /* ---------- Chat (modal) ---------- */
 function chatServicoAberto(s) {
   return !!s && ["aceito", "em_andamento", "concluido", "avaliado"].includes(s.status) && !s.operacaoConfirmadaEm;
+}
+
+function documentosProfissionalAprovados(p) {
+  const obrigatorios = ["RG", "CPF", "Comprovante de residência", "Antecedentes criminais"];
+  return obrigatorios.every((tipo) => (p.documentos || []).some((doc) => doc.tipo === tipo && doc.status === "aprovado"));
+}
+
+function pendenciasFinalizacao(s) {
+  const pendencias = [];
+  if (s.pagamentoStatus !== "confirmado") pendencias.push("pagamento do cliente");
+  if (!s.checkinAt || !s.checkoutAt || !["concluido", "avaliado"].includes(s.status)) pendencias.push("check-in e check-out");
+  if (!s.checklist?.length || s.checklist.some((item) => !item.feita)) pendencias.push("checklist completo");
+  if (!(s.evidencias || []).some((item) => typeof item === "object" && item.imagem)) pendencias.push("foto de evidência");
+  if (!s.avaliacao) pendencias.push("avaliação do cliente");
+  if (!s.avaliacaoProfissional) pendencias.push("avaliação do profissional");
+  return pendencias;
+}
+
+function prontoParaRepasse(s) {
+  return !!s.operacaoConfirmadaEm && !s.repasseEm && pendenciasFinalizacao(s).length === 0;
 }
 
 function abrirChat(s) {

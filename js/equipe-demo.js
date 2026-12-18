@@ -94,7 +94,7 @@ function viewAdminEquipe() {
   const app = $("#app");
   app.innerHTML = `
     <h2>Equipe</h2>
-    <p class="card-sub">Entre como uma das cinco contas para testar as telas e ações da área. Mensagens de suporte e chamados ficam salvos neste ambiente para acompanhamento.</p>
+    <p class="card-sub">Entre como uma das cinco áreas para acompanhar o mesmo cenário usado por clientes e profissionais.</p>
     <div class="equipe-demo-grid">
       ${Object.entries(AREAS_EQUIPE).map(([id, area]) => `
         <section class="card equipe-demo-card">
@@ -167,12 +167,17 @@ function ligarDecisoesCadastroDemo(dados, render) {
       evento.preventDefault();
       const motivo = exigeMotivo ? $("#motivoDecisaoCadastro").value.trim() : "";
       if (exigeMotivo && !motivo) { toast("Informe o motivo.", "erro"); return; }
+      if (tipo === "Profissional" && destino === "aprovado" && !documentosProfissionalAprovados(pessoa)) {
+        toast("Aprove os quatro documentos obrigatórios antes de liberar o profissional.", "erro");
+        return;
+      }
       pessoa.status = destino;
       pessoa.motivoRecusa = motivo;
       if (tipo === "Profissional" && destino === "aprovado") {
         pessoa.selos = [...new Set([...(pessoa.selos || []), "Perfil verificado"])];
       }
       registrarAcaoEquipe(dados, `${mensagem} ${escaparTextoDemo(pessoa.nome)}${motivo ? " · " + escaparTextoDemo(motivo) : ""}`);
+      DB.salvarBase();
       fecharModal();
       render();
       toast(mensagem, "ok");

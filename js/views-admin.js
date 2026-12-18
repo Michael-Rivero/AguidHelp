@@ -173,6 +173,7 @@ function viewAdminUsuarios() {
       const p = dados.usuarios.profissionais.find((x) => x.id === botao.dataset.usuarioAprovar);
       if (!p) return;
       confirmar(`<h3>Aprovar ${p.nome}?</h3><p class="card-sub">O CPF <b>${p.cpf || "não informado"}</b> foi validado no cadastro. O profissional será liberado para receber oportunidades.</p>`, () => {
+        if (!documentosProfissionalAprovados(p)) { toast("Aprove os quatro documentos obrigatórios primeiro.", "erro"); return; }
         p.status = "aprovado";
         p.selos = ["Perfil verificado"];
         dados.logs.unshift({ id: uid("log"), data: `${hojeISO(0)} ${agoraHora()}`, msg: `${p.nome} aprovado(a) pela administração na gestão de usuários.` });
@@ -309,6 +310,7 @@ function viewAdminModeracao() {
     $$("[data-aprov]").forEach((b) => b.onclick = () => {
       const p = lista.find((x) => x.id === b.dataset.aprov);
       confirmar(`<h3>Aprovar ${p.nome}?</h3><p class="card-sub">O profissional será liberado para receber oportunidades no mural.</p>`, () => {
+        if (!documentosProfissionalAprovados(p)) { toast("Aprove os quatro documentos obrigatórios primeiro.", "erro"); return; }
         p.status = "aprovado";
         p.selos = ["Perfil verificado"];
         dados.logs.unshift({ id: uid("log"), data: `${hojeISO(0)} ${agoraHora()}`, msg: `${p.nome} aprovado(a) pela curadoria.` });
@@ -391,7 +393,10 @@ function viewAdminMonitoramento() {
           <div>${chipStatus(s.status)}</div>
         </div>`).join("") : `<div class="card vazio">Nenhum serviço ativo no momento.</div>`}
     </div>
-    ${aguardandoConfirmacao.length ? `<section class="card" style="margin-top:14px"><h3>Finalizações aguardando confirmação</h3><p class="card-sub">Confira as evidências antes de encerrar o atendimento e o chat do serviço.</p><div class="lista">${aguardandoConfirmacao.map((s) => `<div class="card"><h3>${escaparTextoDemo(s.tipo)} — ${escaparTextoDemo(s.nomeCliente)}</h3><p class="card-sub">${formatarEndereco(s.endereco)} · ${s.id}</p><h4 style="margin-top:12px">Fotos e evidências</h4>${evidenciasServicoHtml(s)}${s.observacoes ? `<p class="card-sub"><b>Observações:</b> ${escaparTextoDemo(s.observacoes)}</p>` : ""}<label class="flex" style="margin:14px 0"><input type="checkbox" data-revisao-operacao="${s.id}" /> Conferi o serviço e as evidências</label><button class="btn btn-pri btn-sm" data-confirmar-operacao="${s.id}" disabled>Confirmar finalização</button></div>`).join("")}</div></section>` : ""}`;
+    ${aguardandoConfirmacao.length ? `<section class="card" style="margin-top:14px"><h3>Finalizações aguardando confirmação</h3><p class="card-sub">Confira checklist, foto e avaliações das duas partes antes de encerrar o chat do serviço.</p><div class="lista">${aguardandoConfirmacao.map((s) => {
+      const pendencias = pendenciasFinalizacao(s);
+      return `<div class="card"><h3>${escaparTextoDemo(s.tipo)} — ${escaparTextoDemo(s.nomeCliente)}</h3><p class="card-sub">${formatarEndereco(s.endereco)} · ${s.id}</p><h4 style="margin-top:12px">Fotos e evidências</h4>${evidenciasServicoHtml(s)}${s.observacoes ? `<p class="card-sub"><b>Observações:</b> ${escaparTextoDemo(s.observacoes)}</p>` : ""}<p class="card-sub">Avaliação do cliente: ${s.avaliacao ? `${s.avaliacao.nota}/5` : "pendente"} · Avaliação do profissional: ${s.avaliacaoProfissional ? `${s.avaliacaoProfissional.nota}/5` : "pendente"}</p>${pendencias.length ? `<p class="aviso aviso-info">Falta: ${pendencias.join(", ")}.</p>` : `<label class="flex" style="margin:14px 0"><input type="checkbox" data-revisao-operacao="${s.id}" /> Conferi o serviço e as evidências</label><button class="btn btn-pri btn-sm" data-confirmar-operacao="${s.id}" disabled>Confirmar finalização</button>`}</div>`;
+    }).join("")}</div></section>` : ""}`;
   $("#bRecarregar").onclick = async () => {
     if (CLOUD.connected) await CLOUD.pull();
     viewAdminMonitoramento();
@@ -403,7 +408,7 @@ function viewAdminMonitoramento() {
   });
   $$('[data-confirmar-operacao]').forEach((botao) => botao.onclick = () => {
     const servico = dados.servicos.find((s) => s.id === botao.dataset.confirmarOperacao);
-    if (!servico) return;
+    if (!servico || pendenciasFinalizacao(servico).length || servico.operacaoConfirmadaEm) return;
     const agora = `${hojeISO(0)} ${agoraHora()}`;
     servico.operacaoConfirmadaEm = agora;
     servico.chatEncerradoEm = agora;
@@ -421,56 +426,49 @@ function viewAdminRepasses() {
   const app = $("#app");
   const dados = DB.dados();
   const render = () => {
-    const profs = dados.usuarios.profissionais;
-    const pend = profs.filter((p) => p.saldoPendente > 0);
-    const totalPend = pend.reduce((t, p) => t + p.saldoPendente, 0);
+    const concluidos = dados.servicos.filter((s) => s.idProfissional && ["concluido", "avaliado"].includes(s.status) && !s.repasseEm);
+    const aptos = concluidos.filter(prontoParaRepasse);
+    const totalApto = aptos.reduce((soma, s) => soma + liquidoDe(s), 0);
+    const totalEmValidacao = concluidos.filter((s) => !prontoParaRepasse(s)).reduce((soma, s) => soma + liquidoDe(s), 0);
 
     app.innerHTML = `
       <h2>🔄 Conciliação e repasses</h2>
-      <p class="card-sub" style="margin-bottom:14px">Valores devidos a cada profissional após o fechamento de cada serviço.</p>
-      <div class="card">
-        <div class="flex-between">
-          <div><b>Total pendente de repasse</b><div class="kpi-valor montante" style="color:var(--ambar)">${fmtBrl(totalPend)}</div></div>
-          <button class="btn btn-pri btn-lg" id="bPagar" ${totalPend <= 0 ? "disabled" : ""}>Pagar todos (lote) ✅</button>
-        </div>
+      <p class="card-sub">Cada repasse só é liberado após checklist, evidência, avaliações das duas partes e confirmação de Operações.</p>
+      <div class="grid-2">
+        <div class="card kpi-card"><div class="kpi-valor montante pos">${fmtBrl(totalApto)}</div><div class="kpi-rotulo">Apto para repasse</div></div>
+        <div class="card kpi-card"><div class="kpi-valor montante">${fmtBrl(totalEmValidacao)}</div><div class="kpi-rotulo">Aguardando validação</div></div>
       </div>
-      <div class="card scroll-x">
-        <table class="tabela">
-          <thead><tr><th>Profissional</th><th>Serviços concluídos</th><th>Avaliação</th><th>Pendente</th><th>Disponível</th><th>Repassar</th></tr></thead>
-          <tbody>
-            ${profs.map((p) => {
-              const nConclu = dados.servicos.filter((s) => s.idProfissional === p.id && ["concluido", "avaliado"].includes(s.status)).length;
-              return `
-              <tr>
-                <td><b>${p.nome}</b><div class="card-sub">${p.email}</div></td>
-                <td>${nConclu}</td>
-                <td>${p.avaliacaoMedia ? estrelasHtml(p.avaliacaoMedia) : "—"}</td>
-                <td class="montante">${fmtBrl(p.saldoPendente)}</td>
-                <td class="montante pos">${fmtBrl(p.saldoDisponivel)}</td>
-                <td><button class="btn btn-verde btn-sm" data-repasse="${p.id}" ${p.saldoPendente <= 0 ? "disabled" : ""}>Repassar</button></td>
-              </tr>`;
-            }).join("")}
-          </tbody>
-        </table>
-      </div>`;
+      <div class="card"><button class="btn btn-pri btn-lg" id="bPagar" ${!aptos.length ? "disabled" : ""}>Repassar serviços aprovados (lote)</button></div>
+      <div class="card scroll-x"><table class="tabela">
+        <thead><tr><th>Serviço</th><th>Profissional</th><th>Valor líquido</th><th>Situação</th><th>Ação</th></tr></thead>
+        <tbody>${concluidos.map((s) => {
+          const p = dados.usuarios.profissionais.find((u) => u.id === s.idProfissional);
+          const pendencias = pendenciasFinalizacao(s);
+          const situacao = pendencias.length ? `Falta: ${pendencias.join(", ")}` : !s.operacaoConfirmadaEm ? "Aguardando Operações" : "Apto";
+          return `<tr><td><b>${s.id}</b><div class="card-sub">${s.tipo}</div></td><td>${p ? escaparTextoDemo(p.nome) : "—"}</td><td class="montante">${fmtBrl(liquidoDe(s))}</td><td>${situacao}</td><td><button class="btn btn-verde btn-sm" data-repasse="${s.id}" ${prontoParaRepasse(s) ? "" : "disabled"}>Repassar</button></td></tr>`;
+        }).join("") || '<tr><td colspan="5">Nenhum serviço concluído aguardando repasse.</td></tr>'}</tbody>
+      </table></div>`;
 
-    const repassar = (p) => {
-      p.saldoDisponivel = Math.round((p.saldoDisponivel + p.saldoPendente) * 100) / 100;
-      p.extrato.unshift({ data: hojeISO(0), desc: "Repasse liberado pela plataforma (líquido)", valor: Math.round(p.saldoPendente * 100) / 100 });
-      registrarAcaoEquipe(dados, `Repasse de ${fmtBrl(p.saldoPendente)} liberado para ${escaparTextoDemo(p.nome)}.`);
-      p.saldoPendente = 0;
+    const repassar = (s) => {
+      if (!prontoParaRepasse(s)) { toast("O serviço ainda tem validações pendentes.", "erro"); return; }
+      const p = dados.usuarios.profissionais.find((u) => u.id === s.idProfissional);
+      if (!p) return;
+      const valor = Math.round(liquidoDe(s) * 100) / 100;
+      s.repasseEm = `${hojeISO(0)} ${agoraHora()}`;
+      p.saldoDisponivel = Math.round((Number(p.saldoDisponivel || 0) + valor) * 100) / 100;
+      p.extrato = p.extrato || [];
+      p.extrato.unshift({ data: hojeISO(0), desc: `Repasse do serviço ${s.id} (simulado)`, valor });
+      registrarAcaoEquipe(dados, `Repasse de ${fmtBrl(valor)} do serviço ${s.id} liberado para ${escaparTextoDemo(p.nome)}.`);
       DB.salvar();
-      toast(`Repasse liberado para ${p.nome}! 💚`, "ok");
+      toast(`Repasse do serviço ${s.id} liberado.`, "ok");
       render();
     };
 
-    $("#bPagar").onclick = () => {
-      confirmar(`<h3>Liberar todos os repasses?</h3><p class="card-sub">${fmtBrl(totalPend)} serão movidos para as carteiras dos profissionais (transação via gateway — simulada).</p>`,
-        () => { pend.forEach(repassar); });
-    };
-    $$("[data-repasse]").forEach((b) => b.onclick = () => {
-      const p = profs.find((x) => x.id === b.dataset.repasse);
-      confirmar(`<h3>Repassar ${p.nome}?</h3><p class="card-sub">${fmtBrl(p.saldoPendente)} será liberado para a carteira dele(a).</p>`, () => repassar(p));
+    $("#bPagar").onclick = () => confirmar(`<h3>Repassar serviços aprovados?</h3><p class="card-sub">${fmtBrl(totalApto)} serão movidos para as carteiras de demonstração.</p>`, () => aptos.slice().forEach(repassar));
+    $$("[data-repasse]").forEach((botao) => botao.onclick = () => {
+      const s = dados.servicos.find((item) => item.id === botao.dataset.repasse);
+      if (!s || !prontoParaRepasse(s)) return;
+      confirmar(`<h3>Repassar ${s.id}?</h3><p class="card-sub">Valor: ${fmtBrl(liquidoDe(s))}.</p>`, () => repassar(s));
     });
   };
   render();

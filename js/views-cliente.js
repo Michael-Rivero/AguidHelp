@@ -18,8 +18,9 @@ function viewClienteHome() {
     <div class="hero">
       <h2>Olá, ${u.nome.split(" ")[0]}! 👋</h2>
       <p>Precisa de uma limpeza? Agende em poucos cliques e acompanhe tudo em tempo real.</p>
+      ${u.status && u.status !== "aprovado" ? `<p>Cadastro: ${chipStatus(u.status)}. A área de Cadastros precisa aprovar sua conta antes do agendamento.</p>` : ""}
       <div style="margin-top:14px">
-        <button class="btn btn-lg" style="background:#fff;color:var(--pri);box-shadow:none" id="hAgendar">🧽 Agendar limpeza</button>
+        <button class="btn btn-lg" style="background:#fff;color:var(--pri);box-shadow:none" id="hAgendar" ${u.status && u.status !== "aprovado" ? "disabled" : ""}>🧽 Agendar limpeza</button>
       </div>
     </div>
 
@@ -71,6 +72,10 @@ function calcularOrcamento() {
 function viewClienteAgendar() {
   const app = $("#app");
   const u = usuarioAtual();
+  if (u.status && u.status !== "aprovado") {
+    app.innerHTML = '<div class="card vazio">🔒 Aguarde a aprovação do seu cadastro pela área de Cadastros para solicitar um serviço.</div>';
+    return;
+  }
   const dados = DB.dados();
   AG.passo = 1;
   AG.tipo = null; AG.adicionais = []; AG.frequencia = "unica"; AG.profissionalId = null;
@@ -220,6 +225,7 @@ function viewClienteAgendar() {
 
 function confirmarServico() {
   const u = usuarioAtual();
+  if (u.status && u.status !== "aprovado") { toast("Cadastro ainda não aprovado.", "erro"); return; }
   const dados = DB.dados();
   const end = u.enderecos.find((x) => x.id === AG.enderecoId);
   const pag = u.formasPagamento.find((x) => x.id === AG.pagamentoId);
@@ -232,7 +238,7 @@ function confirmarServico() {
     data: AG.data, hora: AG.hora, duracaoMin: AG.duracao,
     comodos: AG.tipo === "Pós-obra" ? null : AG.comodos, areaM2: AG.tipo === "Pós-obra" ? AG.areaM2 : null,
     adicionais: AG.adicionais.map((id) => dados.config.adicionais.find((a) => a.id === id)?.nome || ""),
-    valor, status: "oportunidade", recorrencia: AG.frequencia,
+    valor, pagamentoStatus: "confirmado", status: "oportunidade", recorrencia: AG.frequencia,
     timeline: [{ status: "oportunidade", data: hojeISO(0), hora: agoraHora() }],
     checkinAt: null, checkoutAt: null, checklist: [], evidencias: [], observacoes: "",
     avaliacao: null, chat: [],

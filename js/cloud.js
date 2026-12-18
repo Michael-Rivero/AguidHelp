@@ -67,6 +67,8 @@ const CLOUD = {
       let mudou = false;
       for (const linha of linhas || []) {
         if (!linha.data || linha.data.id !== linha.service_id) continue;
+        // Nas versões anteriores, criar o serviço já significava confirmar o pagamento simulado.
+        if (!linha.data.pagamentoStatus) linha.data.pagamentoStatus = "confirmado";
         const anterior = locais.get(linha.service_id);
         if (!anterior || JSON.stringify(anterior) !== JSON.stringify(linha.data)) mudou = true;
         locais.set(linha.service_id, linha.data);
