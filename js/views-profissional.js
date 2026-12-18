@@ -425,7 +425,9 @@ function viewProfServico(id) {
     $$('[data-remover-evidencia]').forEach((botao) => botao.onclick = () => {
       const indice = Number(botao.dataset.removerEvidencia);
       confirmar('<h3>Retirar esta foto?</h3><p class="card-sub">Ela deixará de aparecer para o cliente e para Operações.</p>', () => {
-        s.evidencias.splice(indice, 1); DB.salvar(); render(); toast("Foto retirada.", "ok");
+        s.evidencias.splice(indice, 1); DB.salvar();
+        if (CLOUD.connected) CLOUD.push().catch(() => toast("Foto retirada neste aparelho; sincronização pendente.", "erro"));
+        render(); toast("Foto retirada.", "ok");
       });
     });
     if ($("#bGaleria")) $("#bGaleria").onclick = () => $("#fotoGaleria").click();
@@ -441,7 +443,12 @@ function viewProfServico(id) {
           const imagem = await reduzirEvidencia(arquivo);
           s.evidencias = s.evidencias || [];
           s.evidencias.push({ nome: arquivo.name || "Foto do serviço", imagem, data: new Date().toISOString() });
-          DB.salvar(); render(); toast("Foto anexada ao serviço.", "ok");
+          DB.salvar();
+          if (CLOUD.connected) {
+            try { await CLOUD.push(); }
+            catch (_) { toast("Foto salva neste aparelho; sincronização pendente.", "erro"); }
+          }
+          render(); toast("Foto anexada ao serviço.", "ok");
         } catch (erro) { toast("Não foi possível ler a foto. Tente outra imagem.", "erro"); }
       };
     });

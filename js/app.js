@@ -151,7 +151,7 @@ function rotear() {
 
 /* ---------- Atualização automática do PWA ---------- */
 let atualizacaoPwaEmCurso = false;
-const VERSAO_APP = "73";
+const VERSAO_APP = "74";
 async function conferirVersaoPublicada() {
   if (atualizacaoPwaEmCurso || !navigator.onLine) return;
   try {
@@ -183,7 +183,7 @@ if ("serviceWorker" in navigator) {
     window.location.reload();
   });
   window.addEventListener("load", () => {
-  navigator.serviceWorker.register("sw.js?v=73", { updateViaCache: "none" }).then((registro) => {
+  navigator.serviceWorker.register("sw.js?v=74", { updateViaCache: "none" }).then((registro) => {
       registro.update();
       conferirVersaoPublicada();
     }).catch(() => {});
@@ -200,6 +200,9 @@ async function iniciar() {
   document.body.classList.add("splash-ativo");
   const inicioSplash = Date.now();
   await DB.detectar();
+  if (typeof CLOUD !== "undefined") {
+    await Promise.race([CLOUD.init().catch(() => {}), new Promise((resolve) => setTimeout(resolve, 2500))]);
+  }
   window.DB_CARREGADO = true;
 
   // restaura sessão da aba (login via sessionStorage)

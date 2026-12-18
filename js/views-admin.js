@@ -368,7 +368,7 @@ function viewAdminModeracao() {
 /* ---------- Monitoramento (RF18) ---------- */
 function viewAdminMonitoramento() {
   const app = $("#app");
-  const dados = DB.dados();
+  const dados = DB.dadosBase();
   const ativos = dados.servicos.filter((s) => ["aceito", "em_andamento"].includes(s.status));
   const aguardandoConfirmacao = dados.servicos.filter((s) => ["concluido", "avaliado"].includes(s.status) && !s.operacaoConfirmadaEm);
   app.innerHTML = `
@@ -392,7 +392,11 @@ function viewAdminMonitoramento() {
         </div>`).join("") : `<div class="card vazio">Nenhum serviço ativo no momento.</div>`}
     </div>
     ${aguardandoConfirmacao.length ? `<section class="card" style="margin-top:14px"><h3>Finalizações aguardando confirmação</h3><p class="card-sub">Confira as evidências antes de encerrar o atendimento e o chat do serviço.</p><div class="lista">${aguardandoConfirmacao.map((s) => `<div class="card"><h3>${escaparTextoDemo(s.tipo)} — ${escaparTextoDemo(s.nomeCliente)}</h3><p class="card-sub">${formatarEndereco(s.endereco)} · ${s.id}</p><h4 style="margin-top:12px">Fotos e evidências</h4>${evidenciasServicoHtml(s)}${s.observacoes ? `<p class="card-sub"><b>Observações:</b> ${escaparTextoDemo(s.observacoes)}</p>` : ""}<label class="flex" style="margin:14px 0"><input type="checkbox" data-revisao-operacao="${s.id}" /> Conferi o serviço e as evidências</label><button class="btn btn-pri btn-sm" data-confirmar-operacao="${s.id}" disabled>Confirmar finalização</button></div>`).join("")}</div></section>` : ""}`;
-  $("#bRecarregar").onclick = () => { toast("Mapa atualizado (integração simulada).", "ok"); viewAdminMonitoramento(); };
+  $("#bRecarregar").onclick = async () => {
+    if (CLOUD.connected) await CLOUD.pull();
+    viewAdminMonitoramento();
+    toast(CLOUD.lastError || "Dados atualizados.", CLOUD.lastError ? "erro" : "ok");
+  };
   $$('[data-revisao-operacao]').forEach((campo) => campo.onchange = () => {
     const botao = $$('[data-confirmar-operacao]').find((item) => item.dataset.confirmarOperacao === campo.dataset.revisaoOperacao);
     if (botao) botao.disabled = !campo.checked;
@@ -406,7 +410,7 @@ function viewAdminMonitoramento() {
     servico.timeline = servico.timeline || [];
     servico.timeline.push({ status: "operacao_confirmada", data: hojeISO(0), hora: agoraHora() });
     dados.logs.unshift({ id: uid("log"), data: agora, msg: `Operações confirmou a finalização do serviço ${servico.id}. Chat encerrado.` });
-    DB.salvar();
+    DB.salvarBase();
     toast("Finalização confirmada e chat encerrado.", "ok");
     viewAdminMonitoramento();
   });
@@ -512,7 +516,10 @@ function viewAdminConfig() {
               <button class="btn btn-ghost btn-sm" data-addchk="${cat}">+ Adicionar</button>
             </div>
           </div>`).join("")}
-      </div>`;
+      </div>
+      ${CLOUD.cardHtml()}`;
+
+    CLOUD.bindCard(render);
 
     $("#cSalva").onclick = () => {
       cfg.precoResidencial = Number($("#cRes").value) || 40;

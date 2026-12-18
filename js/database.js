@@ -73,6 +73,7 @@ const DB = {
   salvarBase() {
     if (this._syncTimer) clearTimeout(this._syncTimer);
     this._syncTimer = setTimeout(() => this._salvarAgora(), 120);
+    if (typeof CLOUD !== "undefined") CLOUD.schedulePush();
   },
   async _salvarAgora() {
     if (this._modo === "api") {

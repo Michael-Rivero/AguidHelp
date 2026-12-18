@@ -531,6 +531,8 @@ function viewConfiguracoesApp() {
       <div class="config-select"><label for="cfgIdioma"><b>Idioma</b><small>Idioma dos textos e mensagens do aplicativo.</small></label><select id="cfgIdioma"><option value="pt-BR" ${p.idioma === "pt-BR" ? "selected" : ""}>Português (Brasil)</option></select></div>
     </div>
 
+    ${CLOUD.cardHtml()}
+
     <div class="card config-card">
       <div class="config-titulo"><span class="config-titulo-icone">🔒</span><div><h3>Privacidade e segurança</h3><p class="card-sub">Controles técnicos do uso do aplicativo.</p></div></div>
       <div class="config-informacao"><b>Dados pessoais</b><span>Para consultar ou alterar seus dados, acesse <b>Meu perfil</b>. Eles não ficam nesta tela de configurações.</span></div>
@@ -542,6 +544,8 @@ function viewConfiguracoesApp() {
     const permissao = await Notification.requestPermission();
     toast(permissao === "granted" ? "Notificações permitidas." : "Permissão de notificações não concedida.", permissao === "granted" ? "ok" : "erro");
   };
+
+  CLOUD.bindCard(viewConfiguracoesApp);
 
   $$('[data-pref]').forEach((campo) => {
     campo.onchange = () => {

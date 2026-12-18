@@ -293,7 +293,7 @@ function viewClienteServico(id) {
       </div>
     </div>
 
-    ${(s.evidencias || []).length || s.observacoes ? `<div class="card"><h3>📸 Evidências do serviço</h3>${evidenciasServicoHtml(s)}${s.observacoes ? `<p class="card-sub"><b>Observações:</b> ${escaparTextoDemo(s.observacoes)}</p>` : ""}</div>` : ""}
+    ${["aceito", "em_andamento", "concluido", "avaliado"].includes(s.status) ? `<div class="card"><div class="flex-between"><h3>📸 Evidências do serviço</h3><button type="button" class="btn btn-ghost btn-sm" id="bAtualizarEvidencias">Atualizar</button></div>${evidenciasServicoHtml(s)}${s.observacoes ? `<p class="card-sub"><b>Observações:</b> ${escaparTextoDemo(s.observacoes)}</p>` : ""}</div>` : ""}
 
     ${s.status === "concluido" ? `
       <div class="card" style="background:var(--verde-claro);border-color:#bbf7d0">
@@ -316,6 +316,10 @@ function viewClienteServico(id) {
 
   if ($("#bAvaliar")) $("#bAvaliar").onclick = () => abrirAvaliacao(s);
   if ($("#bChat")) $("#bChat").onclick = () => abrirChat(s);
+  if ($("#bAtualizarEvidencias")) $("#bAtualizarEvidencias").onclick = async () => {
+    if (CLOUD.connected) await CLOUD.pull();
+    viewClienteServico(id);
+  };
 }
 
 function abrirAvaliacao(s) {
