@@ -355,10 +355,9 @@ function viewProfServico(id) {
   const u = usuarioAtual();
   const cfg = dados.config;
   const cheque = s.checklist && s.checklist.length ? s.checklist : cfg.checklist[s.tipo] ? cfg.checklist[s.tipo].map((t) => ({ tarefa: t, feita: false })) : [];
-  const feitas = cheque.filter((c) => c.feita).length;
-  const pctCheck = cheque.length ? Math.round((feitas / cheque.length) * 100) : 0;
-
   const render = () => {
+    const feitas = cheque.filter((c) => c.feita).length;
+    const pctCheck = cheque.length ? Math.round((feitas / cheque.length) * 100) : 0;
     const podeEditarEvidencias = ["em_andamento", "concluido", "avaliado"].includes(s.status) && !s.operacaoConfirmadaEm;
     app.innerHTML = `
       <button class="btn btn-ghost btn-sm" onclick="navegar('/profissional/servicos')">← Meus serviços</button>
