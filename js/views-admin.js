@@ -135,7 +135,8 @@ function viewAdminUsuarios() {
                 <td>${u.excluido ? (u.servicosAnonimizados || 0) : servicosDoUsuario(u).length}</td>
                 <td><div class="acoes">
                   <button class="btn btn-ghost btn-sm" data-usuario-ver="${u.tipo}:${u.id}">Ver</button>
-                  ${contaEquipeDemo ? botoesDecisaoCadastroDemo(u, u.tipo) : `
+                  ${podeRedefinirAcessoAdministrativo() && !u.excluido ? `<button class="btn btn-contorno btn-sm" data-usuario-acesso="${u.tipo}:${u.id}">Redefinir acesso</button>` : ""}
+                  ${contaEquipeDemo ? (contaEquipeDemo.area === "cadastros" ? botoesDecisaoCadastroDemo(u, u.tipo) : "") : `
                     ${u.tipo === "Profissional" && !u.excluido ? `
                       ${u.status !== "aprovado" ? `<button class="btn btn-verde btn-sm" data-usuario-aprovar="${u.id}">Aprovar</button>` : ""}
                       ${u.status !== "reprovado" ? `<button class="btn btn-contorno btn-sm" data-usuario-reprovar="${u.id}">Reprovar</button>` : ""}` : ""}
@@ -149,6 +150,12 @@ function viewAdminUsuarios() {
     $("#uBusca").oninput = (e) => { busca = e.target.value; render(); const campo = $("#uBusca"); campo.focus(); campo.setSelectionRange(campo.value.length, campo.value.length); };
     $("#uPerfil").onchange = (e) => { filtroPerfil = e.target.value; render(); };
     if (contaEquipeDemo) ligarDecisoesCadastroDemo(dados, render);
+    $$('[data-usuario-acesso]').forEach((botao) => botao.onclick = () => {
+      if (!podeRedefinirAcessoAdministrativo()) return;
+      const [tipo, id] = botao.dataset.usuarioAcesso.split(":");
+      const lista = tipo === "Cliente" ? dados.usuarios.clientes : dados.usuarios.profissionais;
+      abrirRedefinicaoAdministrativa(lista.find((u) => u.id === id));
+    });
 
     $$('[data-usuario-ver]').forEach((botao) => botao.onclick = () => {
       const [tipo, id] = botao.dataset.usuarioVer.split(":");
@@ -516,9 +523,11 @@ function viewAdminConfig() {
             </div>
           </div>`).join("")}
       </div>
-      ${CLOUD.cardHtml()}`;
+      ${CLOUD.cardHtml()}
+      ${!contaEquipeDemo ? cardPerguntasRecuperacao() : ""}`;
 
     CLOUD.bindCard(render);
+    if (!contaEquipeDemo) ligarCardPerguntasRecuperacao();
 
     $("#cSalva").onclick = () => {
       cfg.precoResidencial = Number($("#cRes").value) || 40;

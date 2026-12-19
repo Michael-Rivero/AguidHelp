@@ -67,6 +67,7 @@ function viewLogin() {
           <input id="lSenha" type="password" placeholder="••••" autocomplete="current-password" />
         </div>
         <button class="btn btn-pri btn-lg" id="btnLogin">Entrar</button>
+        <p style="text-align:center;font-size:.8rem;margin-top:10px"><a href="#/recuperar" style="color:var(--pri);font-weight:700">Esqueci minha senha</a></p>
         <p style="text-align:center;font-size:0.8rem;margin-top:10px">
           Não tem conta? <a href="#/cadastro" style="color:var(--pri);font-weight:700">Criar cadastro</a>
         </p>
@@ -195,6 +196,9 @@ function viewCadastro() {
           <div class="field"><label for="cCpf">CPF <span class="obrigatorio">*</span></label><input id="cCpf" inputmode="numeric" maxlength="14" autocomplete="off" required placeholder="000.000.000-00" aria-describedby="cCpfAviso" /><small id="cCpfAviso" hidden style="display:block;color:var(--vermelho);font-size:.72rem;margin-top:4px">CPF inválido. Confira os dígitos informados.</small></div>
         </div>
         <div class="field"><label for="cNasc">Data de nascimento <span class="obrigatorio">*</span></label><input id="cNasc" type="date" max="${dataLimiteMaioridade()}" required /><small class="card-sub">Para este marketplace, o cadastro exige idade mínima de 18 anos.</small></div>
+        <h3 style="margin:18px 0 8px">Perguntas para recuperar a senha</h3>
+        <p class="card-sub" style="margin-bottom:12px">Escolha uma palavra e uma frase que você consiga lembrar.</p>
+        ${camposRecuperacao("cR")}
         <div id="areaProf" hidden>
           <div class="field"><label>Área de atuação <span class="obrigatorio">*</span> <small>(selecione uma ou mais)</small></label>
             <div class="cadastro-multiselect" role="group" aria-label="Áreas de atuação">
@@ -243,6 +247,8 @@ function viewCadastro() {
     const tel = formatarTelefone($("#cTel").value.trim());
     const cpf = formatarCPF($("#cCpf").value.trim());
     const nasc = $("#cNasc").value;
+    const escolhaRecuperacao = $("#cREscolha").value;
+    const fraseRecuperacao = $("#cRResposta").value;
     const areas = $$('[data-cadastro-area]:checked').map((campo) => campo.dataset.cadastroArea);
     const servicosOferecidos = $$('[data-cadastro-servico]:checked').map((campo) => campo.dataset.cadastroServico);
     if (!nome || !email || !senha || !tel || !cpf || !nasc) { toast("Preencha todos os campos.", "erro"); return; }
@@ -251,6 +257,7 @@ function viewCadastro() {
     if (!validarTelefoneWhatsApp(tel)) { toast("Informe um número de WhatsApp celular válido com DDD.", "erro"); $("#cTel").focus(); return; }
     if (!validarCPF(cpf)) { toast("Informe um CPF válido.", "erro"); $("#cCpf").focus(); return; }
     if (!validarMaioridade(nasc, 18)) { toast("O cadastro exige idade mínima de 18 anos.", "erro"); $("#cNasc").focus(); return; }
+    if (!OPCOES_RECUPERACAO.includes(escolhaRecuperacao) || normalizarResposta(fraseRecuperacao).length < 8) { toast("Cadastre as duas respostas de recuperação.", "erro"); return; }
     if (tp === "profissional" && !areas.length) { toast("Selecione pelo menos uma área de atuação.", "erro"); return; }
     if (tp === "profissional" && !servicosOferecidos.length) { toast("Selecione pelo menos um serviço.", "erro"); return; }
 
@@ -264,9 +271,10 @@ function viewCadastro() {
     const cpfExistente = [...dados.usuarios.clientes, ...dados.usuarios.profissionais].some((x) => String(x.cpf || "").replace(/\D/g, "") === cpf.replace(/\D/g, ""));
     if (cpfExistente) { toast("Este CPF já está cadastrado.", "erro"); return; }
 
-    confirmarContatosCadastro(email, tel, () => {
+    confirmarContatosCadastro(email, tel, async () => {
+      let novoUsuario;
       if (tp === "profissional") {
-        dados.usuarios.profissionais.push({
+        novoUsuario = {
           id: uid("prof"), nome, email, senha, perfil: "profissional",
           telefone: tel, cpf, nascimento: nasc, emailVerificado: true, telefoneVerificado: true, status: "pendente",
           areas, servicosOferecidos,
@@ -275,15 +283,18 @@ function viewCadastro() {
           saldoDisponivel: 0, saldoPendente: 0, extrato: [], selos: [],
           localizacao: { lat: -23.5505, lng: -46.6333, cidade: "São Paulo - SP" },
           cursos: [], biografia: "",
-        });
+        };
+        dados.usuarios.profissionais.push(novoUsuario);
       } else {
-        dados.usuarios.clientes.push({
+        novoUsuario = {
           id: uid("cli"), nome, email, senha, perfil: "cliente",
           telefone: tel, cpf, nascimento: nasc, emailVerificado: true, telefoneVerificado: true, status: "pendente",
           enderecos: [], formasPagamento: [], assinaturas: [],
-        });
+        };
+        dados.usuarios.clientes.push(novoUsuario);
         // Cliente novo já ganha o endereço principal padrão do demo para facilitar agendamentos
       }
+      await registrarPerguntas(novoUsuario, escolhaRecuperacao, fraseRecuperacao);
       DB.salvar();
       toast("Cadastro criado com sucesso! Faça login.", "ok");
       navegar("/login");
@@ -532,6 +543,7 @@ function viewConfiguracoesApp() {
     </div>
 
     ${CLOUD.cardHtml()}
+    ${cardPerguntasRecuperacao()}
 
     <div class="card config-card">
       <div class="config-titulo"><span class="config-titulo-icone">🔒</span><div><h3>Privacidade e segurança</h3><p class="card-sub">Controles técnicos do uso do aplicativo.</p></div></div>
@@ -546,6 +558,7 @@ function viewConfiguracoesApp() {
   };
 
   CLOUD.bindCard(viewConfiguracoesApp);
+  ligarCardPerguntasRecuperacao();
 
   $$('[data-pref]').forEach((campo) => {
     campo.onchange = () => {

@@ -7,6 +7,7 @@
 const ROTAS = {
   "/login": { fn: () => viewLogin(), publico: true },
   "/cadastro": { fn: () => viewCadastro(), publico: true },
+  "/recuperar": { fn: () => viewRecuperarSenha(), publico: true },
   "/sair": { fn: () => sair() },
 
   // Cliente
@@ -151,7 +152,7 @@ function rotear() {
 
 /* ---------- Atualização automática do PWA ---------- */
 let atualizacaoPwaEmCurso = false;
-const VERSAO_APP = "74";
+const VERSAO_APP = "79";
 async function conferirVersaoPublicada() {
   if (atualizacaoPwaEmCurso || !navigator.onLine) return;
   try {
@@ -183,7 +184,7 @@ if ("serviceWorker" in navigator) {
     window.location.reload();
   });
   window.addEventListener("load", () => {
-  navigator.serviceWorker.register("sw.js?v=78", { updateViaCache: "none" }).then((registro) => {
+  navigator.serviceWorker.register("sw.js?v=79", { updateViaCache: "none" }).then((registro) => {
       registro.update();
       conferirVersaoPublicada();
     }).catch(() => {});

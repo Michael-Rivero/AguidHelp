@@ -11,6 +11,7 @@ const AREAS_EQUIPE = {
     atalhos: [
       { icone: ICONES.home, label: "Dashboard", hash: "/admin/dashboard" },
       { icone: ICONES.config, label: "Configurações", hash: "/admin/config" },
+      { icone: ICONES.usuarios, label: "Usuários", hash: "/admin/usuarios" },
       ATALHO_SUPORTE,
       ATALHO_CHAMADOS,
     ],
