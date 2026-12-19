@@ -135,6 +135,7 @@ function viewAdminUsuarios() {
                 <td>${u.excluido ? (u.servicosAnonimizados || 0) : servicosDoUsuario(u).length}</td>
                 <td><div class="acoes">
                   <button class="btn btn-ghost btn-sm" data-usuario-ver="${u.tipo}:${u.id}">Ver</button>
+                  ${podeCorrigirDadosCadastrais() && !u.excluido ? `<button class="btn btn-contorno btn-sm" data-usuario-corrigir="${u.tipo}:${u.id}">Corrigir dados</button>` : ""}
                   ${podeRedefinirAcessoAdministrativo() && !u.excluido ? `<button class="btn btn-contorno btn-sm" data-usuario-acesso="${u.tipo}:${u.id}">Redefinir acesso</button>` : ""}
                   ${contaEquipeDemo ? (contaEquipeDemo.area === "cadastros" ? botoesDecisaoCadastroDemo(u, u.tipo) : "") : `
                     ${u.tipo === "Profissional" && !u.excluido ? `
@@ -146,7 +147,7 @@ function viewAdminUsuarios() {
           </tbody>
         </table>
       </div>
-      ${podeRedefinirAcessoAdministrativo() ? `<div class="card scroll-x"><h3 style="margin-bottom:10px">Equipe administrativa</h3><p class="card-sub" style="margin-bottom:10px">Redefina o acesso após a confirmação da identidade pelo Atendimento.</p><table class="tabela"><thead><tr><th>Nome</th><th>Área</th><th>E-mail</th><th>Ação</th></tr></thead><tbody>${dados.admin.filter((u) => u.area && u.id !== sessao.id).map((u) => `<tr><td>${escaparTextoDemo(u.nome)}</td><td>${escaparTextoDemo(AREAS_EQUIPE[u.area]?.nome || u.area)}</td><td>${escaparTextoDemo(u.email)}</td><td><button class="btn btn-contorno btn-sm" data-equipe-acesso="${u.id}">Redefinir acesso</button></td></tr>`).join("")}</tbody></table></div>` : ""}`;
+      ${podeRedefinirAcessoAdministrativo() ? `<div class="card scroll-x"><h3 style="margin-bottom:10px">Equipe administrativa</h3><p class="card-sub" style="margin-bottom:10px">Alterações de acesso e dados exigem confirmação de identidade.</p><table class="tabela"><thead><tr><th>Nome</th><th>Área</th><th>E-mail</th><th>Ações</th></tr></thead><tbody>${dados.admin.filter((u) => u.area && u.id !== sessao.id).map((u) => `<tr><td>${escaparTextoDemo(u.nome)}</td><td>${escaparTextoDemo(AREAS_EQUIPE[u.area]?.nome || u.area)}</td><td>${escaparTextoDemo(u.email)}</td><td><div class="acoes"><button class="btn btn-contorno btn-sm" data-equipe-acesso="${u.id}">Redefinir acesso</button>${!contaEquipeDemo ? `<button class="btn btn-contorno btn-sm" data-equipe-corrigir="${u.id}">Corrigir dados</button>` : ""}</div></td></tr>`).join("")}</tbody></table></div>` : ""}`;
 
     $("#uBusca").oninput = (e) => { busca = e.target.value; render(); const campo = $("#uBusca"); campo.focus(); campo.setSelectionRange(campo.value.length, campo.value.length); };
     $("#uPerfil").onchange = (e) => { filtroPerfil = e.target.value; render(); };
@@ -160,6 +161,16 @@ function viewAdminUsuarios() {
     $$('[data-equipe-acesso]').forEach((botao) => botao.onclick = () => {
       if (!podeRedefinirAcessoAdministrativo()) return;
       abrirRedefinicaoAdministrativa(dados.admin.find((u) => u.id === botao.dataset.equipeAcesso));
+    });
+    $$('[data-usuario-corrigir]').forEach((botao) => botao.onclick = () => {
+      if (!podeCorrigirDadosCadastrais()) return;
+      const [tipo, id] = botao.dataset.usuarioCorrigir.split(":");
+      const lista = tipo === "Cliente" ? dados.usuarios.clientes : dados.usuarios.profissionais;
+      abrirCorrecaoCadastral(lista.find((u) => u.id === id), tipo, render);
+    });
+    $$('[data-equipe-corrigir]').forEach((botao) => botao.onclick = () => {
+      if (!podeCorrigirDadosCadastrais()) return;
+      abrirCorrecaoCadastral(dados.admin.find((u) => u.id === botao.dataset.equipeCorrigir), "Administrativo", render);
     });
 
     $$('[data-usuario-ver]').forEach((botao) => botao.onclick = () => {
@@ -263,6 +274,50 @@ function viewAdminUsuarios() {
     });
   };
   render();
+}
+
+function abrirCorrecaoCadastral(usuario, tipo, atualizar = () => {}, protocoloInicial = "") {
+  if (!podeCorrigirDadosCadastrais() || !usuario || usuario.excluido || (tipo === "Administrativo" && contaEquipeDemo)) return;
+  abrirModal(`<h3>Corrigir dados de ${escaparTextoDemo(usuario.nome)}</h3>
+    <p class="card-sub">Registre o protocolo do atendimento e confirme a identidade antes de alterar dados sensíveis.</p>
+    <div class="field"><label for="corrProtocolo">Protocolo do atendimento</label><input id="corrProtocolo" maxlength="60" placeholder="Ex.: AC123 ou AT123" value="${escaparTextoDemo(protocoloInicial)}" /></div>
+    <div class="field"><label for="corrNome">Nome e sobrenome</label><input id="corrNome" value="${escaparTextoDemo(usuario.nome)}" maxlength="100" /></div>
+    <div class="field"><label for="corrEmail">E-mail</label><input id="corrEmail" type="email" value="${escaparTextoDemo(usuario.email)}" maxlength="120" /></div>
+    <div class="field"><label for="corrTelefone">Telefone (WhatsApp)</label><input id="corrTelefone" inputmode="tel" value="${escaparTextoDemo(usuario.telefone || "")}" /></div>
+    <div class="field"><label for="corrCpf">CPF</label><input id="corrCpf" inputmode="numeric" value="${escaparTextoDemo(usuario.cpf || "")}" /></div>
+    <div class="field"><label for="corrNascimento">Data de nascimento</label><input id="corrNascimento" type="date" value="${escaparTextoDemo(usuario.nascimento || "")}" /></div>
+    <label class="cadastro-opcao"><input id="corrIdentidade" type="checkbox" /><span>Confirmei a identidade e os novos contatos por outros meios</span></label>
+    <div class="modal-acoes"><button class="btn btn-contorno btn-sm" id="corrCancelar">Cancelar</button><button class="btn btn-pri btn-sm" id="corrSalvar">Salvar correção</button></div>`);
+  $("#corrCancelar").onclick = fecharModal;
+  $("#corrSalvar").onclick = () => {
+    if (!podeCorrigirDadosCadastrais()) return;
+    const protocolo = $("#corrProtocolo").value.trim();
+    const nome = $("#corrNome").value.trim();
+    const email = $("#corrEmail").value.trim().toLowerCase();
+    const telefone = formatarTelefone($("#corrTelefone").value.trim());
+    const cpf = formatarCPF($("#corrCpf").value.trim());
+    const nascimento = $("#corrNascimento").value;
+    if (!protocolo || !$("#corrIdentidade").checked) { toast("Informe o protocolo e confirme a identidade.", "erro"); return; }
+    const administrativo = tipo === "Administrativo";
+    if (nome.split(/\s+/).length < 2 || !validarEmail(email) || (!administrativo || telefone ? !validarTelefoneWhatsApp(telefone) : false) || (!administrativo || cpf ? !validarCPF(cpf) : false) || (nascimento && !validarMaioridade(nascimento, 18))) { toast("Confira nome, e-mail, telefone, CPF e data de nascimento.", "erro"); return; }
+    const dados = DB.dados();
+    const outras = [...dados.usuarios.clientes, ...dados.usuarios.profissionais, ...dados.admin].filter((u) => u.id !== usuario.id && !u.excluido);
+    if (outras.some((u) => u.email?.toLowerCase() === email)) { toast("E-mail já cadastrado.", "erro"); return; }
+    if (telefone && outras.some((u) => String(u.telefone || "").replace(/\D/g, "") === telefone.replace(/\D/g, ""))) { toast("Telefone já cadastrado.", "erro"); return; }
+    if (cpf && outras.some((u) => String(u.cpf || "").replace(/\D/g, "") === cpf.replace(/\D/g, ""))) { toast("CPF já cadastrado.", "erro"); return; }
+    const novos = { nome, email, telefone, cpf, nascimento };
+    const campos = Object.keys(novos).filter((campo) => (usuario[campo] || "") !== (novos[campo] || ""));
+    if (!campos.length) { toast("Nenhuma alteração encontrada.", "erro"); return; }
+    Object.assign(usuario, novos);
+    usuario.emailVerificado = true;
+    if (telefone) usuario.telefoneVerificado = true;
+    if (tipo === "Cliente" && campos.includes("nome")) dados.servicos.filter((s) => s.idCliente === usuario.id).forEach((s) => { s.nomeCliente = nome; });
+    dados.logs.unshift({ id: uid("log"), data: `${hojeISO(0)} ${agoraHora()}`, msg: `Dados de ${tipo.toLowerCase()} corrigidos por ${autorAtendimento()}. Protocolo ${protocolo}. Campos: ${campos.join(", ")}.` });
+    DB.salvar();
+    fecharModal();
+    atualizar();
+    toast("Dados corrigidos e vinculados ao protocolo.", "ok");
+  };
 }
 
 /* ---------- Moderação (RF17) ---------- */

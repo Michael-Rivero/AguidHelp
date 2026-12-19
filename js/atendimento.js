@@ -85,7 +85,7 @@ function moduloAtendimento() {
       ["cli-ana", "Alterar o horário da limpeza", "operacoes", "aberto", "Posso alterar o horário da próxima limpeza?"],
       ["prof-carlos", "Consultar o prazo de repasse", "financeiro", "encaminhado", "Gostaria de confirmar o prazo do meu repasse."],
     ];
-    dados.atendimento = { conversas: [], chamados: [] };
+    dados.atendimento = { conversas: [], chamados: [], solicitacoesAcesso: [] };
     for (const [usuarioId, assunto, area, estado, texto] of modelo) {
       const pessoa = pessoasSuporte().find((u) => u.id === usuarioId);
       if (!pessoa) continue;
@@ -98,6 +98,7 @@ function moduloAtendimento() {
     if (!conversa.id) conversa.id = uid("at");
     if (!conversa.area) conversa.area = "atendimento";
   });
+  if (!dados.atendimento.solicitacoesAcesso) dados.atendimento.solicitacoesAcesso = [];
   return dados.atendimento;
 }
 
@@ -186,7 +187,9 @@ function removerDadosAtendimento(dados, usuarioId) {
 
 function viewSuporteAdmin(filtro = "todos") {
   if (!podeVerSuporte()) return;
-  const conversas = moduloAtendimento().conversas;
+  const modulo = moduloAtendimento();
+  const conversas = modulo.conversas;
+  const pedidosAcesso = modulo.solicitacoesAcesso.filter((pedido) => pedido.estado !== "concluido" && (!contaEquipeDemo || pedido.area === contaEquipeDemo.area));
   const pessoas = pessoasSuporte().filter((pessoa) => filtro === "todos" || pessoa.perfil === filtro);
   const paraExibir = conversas
     .filter((c) => pessoas.some((u) => u.id === c.usuarioId) && c.mensagens.length && podeAtenderConversa(c))
@@ -195,6 +198,9 @@ function viewSuporteAdmin(filtro = "todos") {
   $("#app").innerHTML = `
     <h2>Mensagens de suporte</h2>
     <p class="card-sub">Caixa de entrada compartilhada entre Atendimento e Administrador.</p>
+    <div class="card"><h3>Ajuda para acessar a conta</h3><p class="card-sub" style="margin:8px 0">Solicitações sem login registradas neste navegador. O Atendimento confirma a identidade antes de encaminhar à Administração.</p>
+      ${pedidosAcesso.length ? pedidosAcesso.map((pedido) => `<button class="item suporte-conversa" type="button" data-pedido-acesso="${texto(pedido.id)}"><span class="item-corpo"><b>${texto(pedido.id)} · ${texto(pedido.canal === "email" ? "E-mail" : pedido.canal === "sms" ? "SMS" : "WhatsApp")}</b><span class="item-sub">${texto(pedido.contato)} · ${texto(pedido.mensagem)}</span></span><span class="chip chip-ambar">${pedido.validadoEm ? "Identidade conferida" : "Aguardando conferência"}</span></button>`).join("") : '<p class="card-sub">Nenhum pedido de acesso nesta área.</p>'}
+    </div>
     <div class="card suporte-cabecalho">
       <div class="field"><label for="filtroSuporte">Conversas</label>
         <select id="filtroSuporte">
@@ -217,6 +223,7 @@ function viewSuporteAdmin(filtro = "todos") {
   $("#filtroSuporte").value = filtro;
   $("#filtroSuporte").onchange = (evento) => viewSuporteAdmin(evento.target.value);
   const atualizar = () => viewSuporteAdmin(filtro);
+  $$('[data-pedido-acesso]').forEach((botao) => botao.onclick = () => abrirPedidoAcesso(modulo.solicitacoesAcesso.find((item) => item.id === botao.dataset.pedidoAcesso), atualizar));
   $$("[data-conversa-suporte]").forEach((botao) => {
     botao.onclick = () => abrirConversaSuporte(pessoas.find((u) => u.id === botao.dataset.conversaSuporte), atualizar);
   });
@@ -226,6 +233,62 @@ function viewSuporteAdmin(filtro = "todos") {
       <select id="pessoaConversaSuporte">${pessoas.map((u) => `<option value="${texto(u.id)}">${texto(rotuloPessoaSuporte(u))}</option>`).join("")}</select></div>
       <div class="modal-acoes"><button type="button" class="btn btn-pri btn-sm" id="selecionarConversaSuporte">Abrir conversa</button></div>`);
     $("#selecionarConversaSuporte").onclick = () => abrirConversaSuporte(pessoas.find((u) => u.id === $("#pessoaConversaSuporte").value), atualizar);
+  };
+}
+
+function abrirPedidoAcesso(pedido, atualizar = () => {}) {
+  if (!pedido || (contaEquipeDemo && pedido.area !== contaEquipeDemo.area)) return;
+  const dados = DB.dados();
+  const contas = [...dados.usuarios.clientes, ...dados.usuarios.profissionais, ...dados.admin];
+  const contato = String(pedido.contato || "").toLowerCase();
+  const pessoa = contas.find((u) => !u.excluido && (pedido.canal === "email" ? u.email?.toLowerCase() === contato : String(u.telefone || "").replace(/\D/g, "") === contato.replace(/\D/g, "")));
+  const podeRedefinir = podeRedefinirAcessoAdministrativo();
+  const podeCorrigir = podeCorrigirDadosCadastrais() && (pessoa?.perfil !== "admin" || !contaEquipeDemo);
+  const acaoCorrigir = pedido.assunto === "dados" && podeCorrigir;
+  const acaoRedefinir = pedido.assunto !== "dados" && podeRedefinir;
+  const destino = pedido.assunto === "dados" && pessoa?.perfil === "admin" ? "admin" : "administracao";
+  abrirModal(`<h3>Pedido de acesso ${escaparTextoDemo(pedido.id)}</h3>
+    <p class="card-sub">Canal solicitado: <b>${pedido.canal === "email" ? "E-mail" : pedido.canal === "sms" ? "SMS" : "WhatsApp"}</b> · ${escaparTextoDemo(pedido.contato)}</p>
+    <p class="card-sub" style="margin:10px 0"><b>${pedido.assunto === "dados" ? "Correção de dados" : "Recuperação de acesso"}:</b> ${escaparTextoDemo(pedido.mensagem)}</p>
+    <p class="card-sub">${pessoa ? `Conta localizada: <b>${escaparTextoDemo(pessoa.nome)}</b>.` : "Conta não localizada neste aparelho; confira os dados com o solicitante."}</p>
+    ${!pedido.validadoEm ? '<label class="cadastro-opcao"><input id="pedidoIdentidadeConferida" type="checkbox" /><span>Confirmei a identidade da pessoa e o canal de contato por outros meios</span></label>' : '<p class="card-sub">Identidade conferida pelo Atendimento.</p>'}
+    <div class="modal-acoes"><button type="button" class="btn btn-contorno btn-sm" id="pedidoFechar">Fechar</button><button type="button" class="btn btn-pri btn-sm" id="pedidoAvancar" ${pessoa ? "" : "disabled"}>${acaoCorrigir ? "Corrigir dados" : acaoRedefinir ? "Redefinir acesso" : destino === "admin" ? "Encaminhar ao Administrador" : "Encaminhar à Administração"}</button></div>`);
+  $("#pedidoFechar").onclick = fecharModal;
+  $("#pedidoAvancar").onclick = () => {
+    if (!pessoa) return;
+    if (!pedido.validadoEm) {
+      if (!$("#pedidoIdentidadeConferida").checked) { toast("Confirme primeiro a identidade e o canal de contato.", "erro"); return; }
+      pedido.validadoEm = new Date().toISOString();
+      pedido.validadoPor = autorAtendimento();
+    }
+    if (acaoCorrigir) {
+      DB.salvarBase();
+      abrirCorrecaoCadastral(pessoa, pessoa.perfil === "cliente" ? "Cliente" : pessoa.perfil === "admin" ? "Administrativo" : "Profissional", () => {
+        pedido.estado = "concluido";
+        pedido.concluidoEm = new Date().toISOString();
+        pedido.concluidoPor = autorAtendimento();
+        DB.salvarBase();
+        atualizar();
+      }, pedido.id);
+      return;
+    }
+    if (!acaoRedefinir) {
+      pedido.area = destino;
+      pedido.estado = "encaminhado";
+      DB.salvarBase();
+      fecharModal();
+      atualizar();
+      toast(`Pedido encaminhado ${destino === "admin" ? "ao Administrador" : "à Administração"} com o protocolo.`, "ok");
+      return;
+    }
+    DB.salvarBase();
+    abrirRedefinicaoAdministrativa(pessoa, () => {
+      pedido.estado = "concluido";
+      pedido.concluidoEm = new Date().toISOString();
+      pedido.concluidoPor = autorAtendimento();
+      DB.salvarBase();
+      atualizar();
+    });
   };
 }
 

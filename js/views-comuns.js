@@ -76,6 +76,7 @@ function viewLogin() {
         <p style="text-align:center;font-size:0.8rem;margin-top:10px">
           Não tem conta? <a href="#/cadastro" style="color:var(--pri);font-weight:700">Criar cadastro</a>
         </p>
+        <p style="text-align:center;font-size:0.8rem;margin-top:6px"><a href="#/ajuda-acesso" style="color:var(--pri);font-weight:700">Preciso de ajuda para acessar</a></p>
       </div>
 
       <div class="card" style="text-align:left">
@@ -115,7 +116,7 @@ function viewLogin() {
       maria: ["prof-maria", "profissional"], admin: ["adm-1", "admin"],
     };
     const [id, perfil] = mapa[b.dataset.demo];
-    entrar(id, perfil);
+    entrar(id, perfil, true);
   });
 }
 
@@ -128,24 +129,26 @@ function autenticar(email, senha) {
     [dados.admin, "admin"],
   ];
   for (const [base, perfil] of bases) {
-    const u = base.find((x) => x.email.toLowerCase() === email.toLowerCase() && x.senha === senha);
+    const u = base.find((x) => x.email.toLowerCase() === email.toLowerCase() && x.senha === senha && !x.senhaTemporariaUsada);
     if (u) { entrar(u.id, perfil); return; }
   }
   toast("E-mail ou senha inválidos.", "erro");
 }
 
-function entrar(id, perfil) {
+function entrar(id, perfil, acessoDemo = false) {
   const dados = DB.dados();
   let u = null;
   if (perfil === "cliente") u = dados.usuarios.clientes.find((x) => x.id === id);
   else if (perfil === "profissional") u = dados.usuarios.profissionais.find((x) => x.id === id);
   else u = dados.admin.find((x) => x.id === id);
   if (!u) { toast("Usuário não encontrado.", "erro"); return; }
+  if (u.senhaTemporaria && (u.senhaTemporariaUsada || acessoDemo)) { toast("Conclua a redefinição com a senha provisória recebida pelo Suporte.", "erro"); return; }
+  if (u.senhaTemporaria) { u.senhaTemporariaUsada = true; DB.salvar(); }
   sessao = { id: u.id, perfil };
   if (perfil === "admin" && u.area) contaEquipeDemo = u;
   salvarSessao();
   toast(`Bem-vindo(a), ${u.nome.split(" ")[0]}!`, "ok");
-  navegar(homeDoPerfil(perfil));
+  navegar(u.senhaTemporaria ? "/nova-senha" : homeDoPerfil(perfil));
 }
 
 function sair() {

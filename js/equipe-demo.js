@@ -50,7 +50,7 @@ const AREAS_EQUIPE = {
   atendimento: {
     nome: "Atendimento", pessoa: "Diego Santos", icone: ICONES.mensagens,
     resumo: "Recebe solicitações, encaminha casos e encerra chamados.",
-    atalhos: [ATALHO_SUPORTE, ATALHO_CHAMADOS, { icone: ICONES.config, label: "Configurações", hash: "/admin/config" }],
+    atalhos: [ATALHO_SUPORTE, ATALHO_CHAMADOS, { icone: ICONES.usuarios, label: "Usuários", hash: "/admin/usuarios" }, { icone: ICONES.config, label: "Configurações", hash: "/admin/config" }],
   },
 };
 
@@ -63,7 +63,7 @@ function atalhosEquipeDemo() {
 
 function rotaPermitidaEquipeDemo(rota) {
   if (rota === "/admin/encaminhamentos") rota = ATALHO_CHAMADOS.hash;
-  return rota === "/sair" || (rota === ATALHO_VOLTAR_EQUIPE.hash && sessao?.id === "adm-1") || atalhosEquipeDemo().some((item) => item.hash === rota);
+  return rota === "/sair" || rota === "/nova-senha" || (rota === ATALHO_VOLTAR_EQUIPE.hash && sessao?.id === "adm-1") || atalhosEquipeDemo().some((item) => item.hash === rota);
 }
 
 function encerrarDemoAdministrativa() {

@@ -71,7 +71,7 @@ function viewRecuperarSenha() {
     <div class="field"><label for="rSenha">Nova senha</label><input id="rSenha" type="password" autocomplete="new-password" placeholder="Nova senha" /><small class="card-sub">Mínimo de 8 caracteres, com maiúscula, minúscula, número e símbolo.</small></div>
     <div class="field"><label for="rConfirmar">Confirmar nova senha</label><input id="rConfirmar" type="password" autocomplete="new-password" placeholder="Repita a nova senha" /></div>
     <button class="btn btn-pri btn-lg" id="rSalvar">Redefinir senha</button>
-    <p class="card-sub" style="margin-top:14px">Esqueceu as respostas? Fale com o Suporte. A Administração poderá redefinir suas perguntas após conferir sua identidade.</p>
+    <p class="card-sub" style="margin-top:14px">Esqueceu as respostas? <a href="#/ajuda-acesso" style="color:var(--pri);font-weight:700">Fale com o Suporte sem entrar na conta</a>.</p>
     <p class="card-sub" style="margin-top:8px">Demonstração: esta recuperação usa os dados salvos neste navegador.</p></div></div>`;
   $("#voltarRecuperacao").onclick = () => navegar("/login");
   $("#rSalvar").onclick = async () => {
@@ -100,6 +100,36 @@ function viewRecuperarSenha() {
     registrarTentativaRecuperacao(email, true);
     toast("Senha redefinida. Faça login com a nova senha.", "ok");
     navegar("/login");
+  };
+}
+
+function viewAjudaAcesso() {
+  sessao = null;
+  encerrarDemoAdministrativa();
+  limparSessao();
+  $("#app").innerHTML = `${barraPublica()}<div class="login-wrap">
+    <button class="btn btn-ghost btn-back-login" id="ajudaVoltar"><svg class="icone-seta-voltar" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m7 7-7-7 7-7" /></svg><span>Login</span></button>
+    <div class="card"><h3 class="public-titulo">Ajuda para acessar</h3>
+    <p class="card-sub" style="margin:8px 0 14px">Se você não lembra da senha nem das respostas, solicite ajuda ao Atendimento. Não informe sua senha ou CPF na mensagem.</p>
+    <div class="field"><label for="ajudaAssunto">Assunto</label><select id="ajudaAssunto"><option value="acesso">Esqueci senha e respostas</option><option value="dados">Preciso corrigir dados da conta</option><option value="outro">Outro problema de acesso</option></select></div>
+    <div class="field"><label for="ajudaCanal">Como prefere ser contatado?</label><select id="ajudaCanal"><option value="email">E-mail</option><option value="whatsapp">WhatsApp</option><option value="sms">SMS</option></select></div>
+    <div class="field"><label for="ajudaContato">E-mail ou telefone cadastrado</label><input id="ajudaContato" autocomplete="off" placeholder="Informe o contato da sua conta" maxlength="120" /></div>
+    <div class="field"><label for="ajudaMensagem">O que aconteceu?</label><textarea id="ajudaMensagem" maxlength="500" placeholder="Não consigo acessar minha conta."></textarea></div>
+    <button class="btn btn-pri btn-lg" id="ajudaEnviar">Solicitar ajuda</button>
+    <p class="card-sub" style="margin-top:12px">Demonstração: o pedido aparece ao Atendimento neste mesmo navegador. A equipe confirma sua identidade antes de gerar uma senha provisória e entra em contato por conta própria.</p></div></div>`;
+  $("#ajudaVoltar").onclick = () => navegar("/login");
+  $("#ajudaEnviar").onclick = () => {
+    const canal = $("#ajudaCanal").value;
+    const contato = $("#ajudaContato").value.trim().toLowerCase();
+    const mensagem = $("#ajudaMensagem").value.trim();
+    const telefoneValido = validarTelefoneWhatsApp(formatarTelefone(contato));
+    if ((canal === "email" && !validarEmail(contato)) || (canal !== "email" && !telefoneValido)) { toast("Informe um contato válido para o canal escolhido.", "erro"); return; }
+    if (mensagem.length < 10) { toast("Descreva brevemente o problema.", "erro"); return; }
+    const solicitacao = { id: uid("ac"), assunto: $("#ajudaAssunto").value, canal, contato: canal === "email" ? contato : formatarTelefone(contato), mensagem, area: "atendimento", estado: "aberto", criadoEm: new Date().toISOString() };
+    moduloAtendimento().solicitacoesAcesso.push(solicitacao);
+    DB.salvarBase();
+    $("#app").innerHTML = `${barraPublica()}<div class="login-wrap"><div class="card"><h3>Pedido registrado</h3><p class="card-sub">Protocolo <b>${escaparTextoDemo(solicitacao.id)}</b>. Guarde este número para acompanhar o atendimento pelo canal informado.</p><p class="card-sub" style="margin-top:12px">Esta demonstração registra o pedido somente neste navegador; não envia e-mail, WhatsApp ou SMS automaticamente.</p><button class="btn btn-pri btn-lg" id="ajudaFim" style="margin-top:14px">Voltar ao Login</button></div></div>`;
+    $("#ajudaFim").onclick = () => navegar("/login");
   };
 }
 
@@ -162,25 +192,69 @@ function podeRedefinirAcessoAdministrativo() {
   return sessao?.perfil === "admin" && (!contaEquipeDemo || contaEquipeDemo.area === "administracao");
 }
 
-function abrirRedefinicaoAdministrativa(usuario) {
-  if (!podeRedefinirAcessoAdministrativo() || !usuario || usuario.excluido || (contaEquipeDemo && usuario.id === "adm-1")) return;
+function podeCorrigirDadosCadastrais() {
+  return sessao?.perfil === "admin" && (!contaEquipeDemo || contaEquipeDemo.area === "atendimento");
+}
+
+function viewTrocaSenhaObrigatoria() {
+  const conta = usuarioAtual();
+  if (!conta?.senhaTemporaria) { navegar(homeDoPerfil(sessao.perfil)); return; }
+  $("#app").innerHTML = `<h2>🔒 Crie sua nova senha</h2>
+    <div class="card"><p class="card-sub" style="margin-bottom:14px">A senha provisória serviu apenas para acessar esta etapa. Defina uma senha pessoal para continuar.</p>
+    <div class="field"><label for="obNovaSenha">Nova senha</label><input id="obNovaSenha" type="password" autocomplete="new-password" /><small class="card-sub">Mínimo de 8 caracteres, com maiúscula, minúscula, número e símbolo.</small></div>
+    <div class="field"><label for="obConfirmarSenha">Confirmar nova senha</label><input id="obConfirmarSenha" type="password" autocomplete="new-password" /></div>
+    ${conta.recuperacaoPendente ? `<h3 style="margin:16px 0 8px">Novas perguntas de recuperação</h3>${camposRecuperacao("obR")}` : ""}
+    <button class="btn btn-pri btn-lg" id="obSalvarSenha">Salvar e continuar</button></div>`;
+  $("#obSalvarSenha").onclick = async () => {
+    const nova = $("#obNovaSenha").value;
+    if (!senhaAtendePolitica(nova)) { toast("A senha não atende ao padrão de segurança.", "erro"); return; }
+    if (nova === conta.senha) { toast("Escolha uma senha diferente da provisória.", "erro"); return; }
+    if (nova !== $("#obConfirmarSenha").value) { toast("As senhas não coincidem.", "erro"); return; }
+    if (conta.recuperacaoPendente) {
+      const ok = await registrarPerguntas(conta, $("#obREscolha").value, $("#obRResposta").value);
+      if (!ok) { toast("Cadastre as duas novas respostas de recuperação.", "erro"); return; }
+    }
+    conta.senha = nova;
+    conta.senhaTemporaria = false;
+    conta.senhaTemporariaUsada = false;
+    DB.salvar();
+    toast("Senha pessoal criada. Acesso liberado.", "ok");
+    navegar(homeDoPerfil(sessao.perfil));
+  };
+}
+
+function abrirRedefinicaoAdministrativa(usuario, aoRedefinir = null) {
+  if (!podeRedefinirAcessoAdministrativo() || !usuario || usuario.excluido) return;
   abrirModal(`<h3>Redefinir acesso de ${escaparTextoDemo(usuario.nome)}</h3>
-    <p class="card-sub">Use esta opção após confirmar a identidade pelo atendimento. Informe uma senha provisória ao usuário por um canal verificado.</p>
-    <div class="field"><label for="aNovaSenha">Nova senha provisória</label><input id="aNovaSenha" type="password" autocomplete="new-password" placeholder="Crie uma senha provisória forte" /></div>
+    <p class="card-sub">Confirme a identidade pelo Atendimento antes de entregar uma senha provisória por um canal verificado. O usuário terá que criar uma senha pessoal no primeiro acesso.</p>
+    <label class="cadastro-opcao"><input id="aGerarSenha" type="checkbox" checked /><span>Gerar senha provisória de uso único</span></label>
     <label class="cadastro-opcao"><input id="aLimparPerguntas" type="checkbox" checked /><span>Redefinir também as perguntas de recuperação</span></label>
     <div class="modal-acoes"><button class="btn btn-contorno btn-sm" id="aCancelar">Cancelar</button><button class="btn btn-pri btn-sm" id="aConfirmar">Salvar redefinição</button></div>`);
   $("#aCancelar").onclick = fecharModal;
   $("#aConfirmar").onclick = () => {
-    const nova = $("#aNovaSenha").value;
+    const gerar = $("#aGerarSenha").checked;
     const limpar = $("#aLimparPerguntas").checked;
-    if (!nova && !limpar) { toast("Informe uma nova senha ou marque a redefinição das perguntas.", "erro"); return; }
-    if (nova && !senhaAtendePolitica(nova)) { toast("A senha não atende ao padrão de segurança.", "erro"); return; }
-    if (nova) usuario.senha = nova;
+    if (!gerar && !limpar) { toast("Selecione senha ou perguntas para redefinir.", "erro"); return; }
+    let provisoria = "";
+    if (gerar) {
+      provisoria = `Ag@${Array.from(crypto.getRandomValues(new Uint8Array(9)), (n) => n.toString(16).padStart(2, "0")).join("")}`;
+      usuario.senha = provisoria;
+      usuario.senhaTemporaria = true;
+      usuario.senhaTemporariaUsada = false;
+    }
     if (limpar) { delete usuario.recuperacao; usuario.recuperacaoPendente = true; }
     const dados = DB.dados();
     dados.logs.unshift({ id: uid("log"), data: `${hojeISO(0)} ${agoraHora()}`, msg: `Acesso de ${usuario.nome} redefinido por ${contaEquipeDemo ? "Administração" : "Administrador"}.` });
     DB.salvar();
-    fecharModal();
-    toast("Acesso redefinido. Oriente o usuário a cadastrar novas perguntas em Configurações.", "ok");
+    if (aoRedefinir) aoRedefinir({ senha: gerar, perguntas: limpar });
+    if (gerar) {
+      abrirModal(`<h3>Senha provisória gerada</h3><p class="card-sub">Entregue apenas após confirmar a identidade e o canal do usuário. Esta senha será exigida uma vez para criar uma senha pessoal.</p>
+        <div class="field"><label>Senha provisória de ${escaparTextoDemo(usuario.nome)}</label><output class="config-informacao" id="senhaProvisoriaGerada">${provisoria}</output></div>
+        <button class="btn btn-pri btn-sm" id="fecharSenhaProvisoria">Entendi</button>`);
+      $("#fecharSenhaProvisoria").onclick = fecharModal;
+    } else {
+      fecharModal();
+      toast("Perguntas redefinidas. Oriente o usuário a cadastrá-las em Configurações.", "ok");
+    }
   };
 }

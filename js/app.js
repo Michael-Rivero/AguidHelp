@@ -8,7 +8,9 @@ const ROTAS = {
   "/login": { fn: () => viewLogin(), publico: true },
   "/cadastro": { fn: () => viewCadastro(), publico: true },
   "/recuperar": { fn: () => viewRecuperarSenha(), publico: true },
+  "/ajuda-acesso": { fn: () => viewAjudaAcesso(), publico: true },
   "/sair": { fn: () => sair() },
+  "/nova-senha": { fn: () => viewTrocaSenhaObrigatoria() },
 
   // Cliente
   "/cliente/home": { fn: () => viewClienteHome(), perfil: "cliente" },
@@ -121,6 +123,10 @@ function rotear() {
       return;
     }
   }
+  if (sessao && usuarioAtual()?.senhaTemporaria && base !== "/nova-senha" && base !== "/sair") {
+    navegar("/nova-senha");
+    return;
+  }
 
   // Atualiza UI comum
   if (rota.publico || raw === "/sair" || raw === "") {
@@ -152,7 +158,7 @@ function rotear() {
 
 /* ---------- Atualização automática do PWA ---------- */
 let atualizacaoPwaEmCurso = false;
-const VERSAO_APP = "80";
+const VERSAO_APP = "81";
 async function conferirVersaoPublicada() {
   if (atualizacaoPwaEmCurso || !navigator.onLine) return;
   try {
@@ -184,7 +190,7 @@ if ("serviceWorker" in navigator) {
     window.location.reload();
   });
   window.addEventListener("load", () => {
-  navigator.serviceWorker.register("sw.js?v=80", { updateViaCache: "none" }).then((registro) => {
+  navigator.serviceWorker.register("sw.js?v=81", { updateViaCache: "none" }).then((registro) => {
       registro.update();
       conferirVersaoPublicada();
     }).catch(() => {});
