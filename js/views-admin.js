@@ -145,7 +145,8 @@ function viewAdminUsuarios() {
               </tr>`).join("") : `<tr><td colspan="7"><div class="vazio">Nenhum usuário encontrado.</div></td></tr>`}
           </tbody>
         </table>
-      </div>`;
+      </div>
+      ${podeRedefinirAcessoAdministrativo() ? `<div class="card scroll-x"><h3 style="margin-bottom:10px">Equipe administrativa</h3><p class="card-sub" style="margin-bottom:10px">Redefina o acesso após a confirmação da identidade pelo Atendimento.</p><table class="tabela"><thead><tr><th>Nome</th><th>Área</th><th>E-mail</th><th>Ação</th></tr></thead><tbody>${dados.admin.filter((u) => u.area && u.id !== sessao.id).map((u) => `<tr><td>${escaparTextoDemo(u.nome)}</td><td>${escaparTextoDemo(AREAS_EQUIPE[u.area]?.nome || u.area)}</td><td>${escaparTextoDemo(u.email)}</td><td><button class="btn btn-contorno btn-sm" data-equipe-acesso="${u.id}">Redefinir acesso</button></td></tr>`).join("")}</tbody></table></div>` : ""}`;
 
     $("#uBusca").oninput = (e) => { busca = e.target.value; render(); const campo = $("#uBusca"); campo.focus(); campo.setSelectionRange(campo.value.length, campo.value.length); };
     $("#uPerfil").onchange = (e) => { filtroPerfil = e.target.value; render(); };
@@ -155,6 +156,10 @@ function viewAdminUsuarios() {
       const [tipo, id] = botao.dataset.usuarioAcesso.split(":");
       const lista = tipo === "Cliente" ? dados.usuarios.clientes : dados.usuarios.profissionais;
       abrirRedefinicaoAdministrativa(lista.find((u) => u.id === id));
+    });
+    $$('[data-equipe-acesso]').forEach((botao) => botao.onclick = () => {
+      if (!podeRedefinirAcessoAdministrativo()) return;
+      abrirRedefinicaoAdministrativa(dados.admin.find((u) => u.id === botao.dataset.equipeAcesso));
     });
 
     $$('[data-usuario-ver]').forEach((botao) => botao.onclick = () => {
@@ -485,6 +490,12 @@ function viewAdminRepasses() {
 /* ---------- Configuração do negócio (RF19) + checklist (RF21) ---------- */
 function viewAdminConfig() {
   const app = $("#app");
+  if (contaEquipeDemo && contaEquipeDemo.area !== "administracao") {
+    app.innerHTML = `<h2>⚙️ Configurações</h2><p class="card-sub" style="margin-bottom:14px">Acesso da sua conta administrativa.</p>${cardTrocaSenha()}${cardPerguntasRecuperacao()}`;
+    ligarCardTrocaSenha();
+    ligarCardPerguntasRecuperacao();
+    return;
+  }
   const dados = DB.dados();
   const cfg = dados.config;
   const render = () => {
@@ -524,10 +535,12 @@ function viewAdminConfig() {
           </div>`).join("")}
       </div>
       ${CLOUD.cardHtml()}
-      ${!contaEquipeDemo ? cardPerguntasRecuperacao() : ""}`;
+      ${cardTrocaSenha()}
+      ${cardPerguntasRecuperacao()}`;
 
     CLOUD.bindCard(render);
-    if (!contaEquipeDemo) ligarCardPerguntasRecuperacao();
+    ligarCardTrocaSenha();
+    ligarCardPerguntasRecuperacao();
 
     $("#cSalva").onclick = () => {
       cfg.precoResidencial = Number($("#cRes").value) || 40;

@@ -106,6 +106,7 @@ function viewRecuperarSenha() {
 function cardPerguntasRecuperacao() {
   const conta = usuarioAtual();
   return `<div class="card config-card"><div class="config-titulo"><span class="config-titulo-icone">🔑</span><div><h3>Recuperação de senha</h3><p class="card-sub">${conta?.recuperacao && !conta.recuperacaoPendente ? "Perguntas cadastradas. Você pode atualizá-las aqui." : "Cadastre duas respostas para poder recuperar sua senha."}</p></div></div>
+    <div class="field"><label for="cfgSenhaAtualPerguntas">Senha atual</label><input id="cfgSenhaAtualPerguntas" type="password" autocomplete="current-password" placeholder="Confirme sua senha para salvar as perguntas" /></div>
     ${camposRecuperacao("cfgR")}
     <button class="btn btn-contorno btn-sm" id="cfgSalvarPerguntas">Salvar perguntas</button>
     <p class="card-sub" style="margin-top:10px">Demonstração: as respostas são verificadas neste navegador.</p></div>`;
@@ -117,6 +118,7 @@ function ligarCardPerguntasRecuperacao() {
   botao.onclick = async () => {
     const conta = usuarioAtual();
     if (!conta) return;
+    if ($( "#cfgSenhaAtualPerguntas").value !== conta.senha) { toast("Senha atual incorreta.", "erro"); return; }
     const ok = await registrarPerguntas(conta, $("#cfgREscolha").value, $("#cfgRResposta").value);
     if (!ok) { toast("Escolha uma palavra e digite uma frase com pelo menos 8 caracteres.", "erro"); return; }
     DB.salvar();
@@ -125,12 +127,43 @@ function ligarCardPerguntasRecuperacao() {
   };
 }
 
+function cardTrocaSenha() {
+  return `<div class="card config-card"><div class="config-titulo"><span class="config-titulo-icone">🔒</span><div><h3>Trocar senha</h3><p class="card-sub">Confirme sua senha atual antes de escolher outra.</p></div></div>
+    <div class="field"><label for="cfgSenhaAtual">Senha atual</label><input id="cfgSenhaAtual" type="password" autocomplete="current-password" /></div>
+    <div class="field"><label for="cfgSenhaNova">Nova senha</label><input id="cfgSenhaNova" type="password" autocomplete="new-password" /><small class="card-sub">Mínimo de 8 caracteres, com maiúscula, minúscula, número e símbolo.</small></div>
+    <div class="field"><label for="cfgSenhaConfirmar">Confirmar nova senha</label><input id="cfgSenhaConfirmar" type="password" autocomplete="new-password" /></div>
+    <button class="btn btn-pri btn-sm" id="cfgTrocarSenha">Salvar nova senha</button></div>`;
+}
+
+function ligarCardTrocaSenha() {
+  const botao = $("#cfgTrocarSenha");
+  if (!botao) return;
+  botao.onclick = () => {
+    const conta = usuarioAtual();
+    if (!conta) return;
+    const atual = $("#cfgSenhaAtual").value;
+    const nova = $("#cfgSenhaNova").value;
+    const confirmar = $("#cfgSenhaConfirmar").value;
+    if (!atual || !nova || !confirmar) { toast("Preencha os três campos de senha.", "erro"); return; }
+    if (atual !== conta.senha) { toast("Senha atual incorreta.", "erro"); return; }
+    if (nova === atual) { toast("Escolha uma senha diferente da atual.", "erro"); return; }
+    if (!senhaAtendePolitica(nova)) { toast("A nova senha não atende ao padrão de segurança.", "erro"); return; }
+    if (nova !== confirmar) { toast("As novas senhas não coincidem.", "erro"); return; }
+    conta.senha = nova;
+    DB.salvar();
+    $("#cfgSenhaAtual").value = "";
+    $("#cfgSenhaNova").value = "";
+    $("#cfgSenhaConfirmar").value = "";
+    toast("Senha atualizada. Use a nova senha no próximo login.", "ok");
+  };
+}
+
 function podeRedefinirAcessoAdministrativo() {
   return sessao?.perfil === "admin" && (!contaEquipeDemo || contaEquipeDemo.area === "administracao");
 }
 
 function abrirRedefinicaoAdministrativa(usuario) {
-  if (!podeRedefinirAcessoAdministrativo() || !usuario || usuario.excluido) return;
+  if (!podeRedefinirAcessoAdministrativo() || !usuario || usuario.excluido || (contaEquipeDemo && usuario.id === "adm-1")) return;
   abrirModal(`<h3>Redefinir acesso de ${escaparTextoDemo(usuario.nome)}</h3>
     <p class="card-sub">Use esta opção após confirmar a identidade pelo atendimento. Informe uma senha provisória ao usuário por um canal verificado.</p>
     <div class="field"><label for="aNovaSenha">Nova senha provisória</label><input id="aNovaSenha" type="password" autocomplete="new-password" placeholder="Crie uma senha provisória forte" /></div>

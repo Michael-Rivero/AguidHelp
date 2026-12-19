@@ -49,6 +49,11 @@ const ICONES = {
 /* ---------- Login ---------- */
 function viewLogin() {
   const app = $("#app");
+  const dados = DB.dados();
+  const senhaDemo = (id, perfil, inicial) => {
+    const lista = perfil === "cliente" ? dados.usuarios.clientes : perfil === "profissional" ? dados.usuarios.profissionais : dados.admin;
+    return lista.find((u) => u.id === id)?.senha === inicial ? `senha inicial ${inicial}` : "senha alterada";
+  };
   sessao = null;
   encerrarDemoAdministrativa();
   limparSessao();
@@ -75,10 +80,10 @@ function viewLogin() {
 
       <div class="card" style="text-align:left">
         <p class="card-sub" style="margin-bottom:10px"><b>Acesso rápido de demonstração</b> (banca)</p>
-        <button class="demo-btn" data-demo="ana"><b>🧑‍💼 Ana Souza — Cliente</b><span>ana@demo.com · senha 1234</span></button>
-        <button class="demo-btn" data-demo="carlos"><b>🧑‍🔧 Carlos Lima — Profissional aprovado</b><span>carlos@demo.com · senha 1234</span></button>
-        <button class="demo-btn" data-demo="maria"><b>🧑‍🔧 Maria Jesus — Profissional em análise</b><span>maria@demo.com · senha 1234</span></button>
-        <button class="demo-btn" data-demo="admin"><b>🛡️ Marcos Oliveira — Administrador</b><span>admin@aguidhelp.com · senha admin123</span></button>
+        <button class="demo-btn" data-demo="ana"><b>🧑‍💼 Ana Souza — Cliente</b><span>ana@demo.com · ${senhaDemo("cli-ana", "cliente", "1234")}</span></button>
+        <button class="demo-btn" data-demo="carlos"><b>🧑‍🔧 Carlos Lima — Profissional aprovado</b><span>carlos@demo.com · ${senhaDemo("prof-carlos", "profissional", "1234")}</span></button>
+        <button class="demo-btn" data-demo="maria"><b>🧑‍🔧 Maria Jesus — Profissional em análise</b><span>maria@demo.com · ${senhaDemo("prof-maria", "profissional", "1234")}</span></button>
+        <button class="demo-btn" data-demo="admin"><b>🛡️ Marcos Oliveira — Administrador</b><span>admin@aguidhelp.com · ${senhaDemo("adm-1", "admin", "admin123")}</span></button>
       </div>
 
       <p style="font-size:0.72rem;color:var(--texto-fraco);margin-top:14px">
@@ -137,6 +142,7 @@ function entrar(id, perfil) {
   else u = dados.admin.find((x) => x.id === id);
   if (!u) { toast("Usuário não encontrado.", "erro"); return; }
   sessao = { id: u.id, perfil };
+  if (perfil === "admin" && u.area) contaEquipeDemo = u;
   salvarSessao();
   toast(`Bem-vindo(a), ${u.nome.split(" ")[0]}!`, "ok");
   navegar(homeDoPerfil(perfil));
@@ -364,7 +370,7 @@ function montarMenus() {
       { icone: ICONES.sair, label: "Sair", hash: "/sair" },
     ];
   } else if (contaEquipeDemo) {
-    MENU_ITENS_SESSAO = [...atalhosEquipeDemo(), ATALHO_VOLTAR_EQUIPE];
+    MENU_ITENS_SESSAO = [...atalhosEquipeDemo(), sessao.id === "adm-1" ? ATALHO_VOLTAR_EQUIPE : { icone: ICONES.sair, label: "Sair", hash: "/sair" }];
   } else {
     MENU_ITENS_SESSAO = [
       { icone: ICONES.admin, label: "Dashboard", hash: "/admin/dashboard" },
@@ -543,6 +549,7 @@ function viewConfiguracoesApp() {
     </div>
 
     ${CLOUD.cardHtml()}
+    ${cardTrocaSenha()}
     ${cardPerguntasRecuperacao()}
 
     <div class="card config-card">
@@ -558,6 +565,7 @@ function viewConfiguracoesApp() {
   };
 
   CLOUD.bindCard(viewConfiguracoesApp);
+  ligarCardTrocaSenha();
   ligarCardPerguntasRecuperacao();
 
   $$('[data-pref]').forEach((campo) => {

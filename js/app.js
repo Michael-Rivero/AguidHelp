@@ -137,7 +137,7 @@ function rotear() {
     mostrarBarra("#tabbar");
     montarMenus();
     renderTopbar();
-    const tabs = contaEquipeDemo ? [...atalhosEquipeDemo(), ATALHO_VOLTAR_EQUIPE] : TABS[sessao.perfil] || [];
+    const tabs = contaEquipeDemo ? [...atalhosEquipeDemo(), sessao.id === "adm-1" ? ATALHO_VOLTAR_EQUIPE : { icone: ICONES.sair, label: "Sair", hash: "/sair" }] : TABS[sessao.perfil] || [];
     renderTabbar(tabs.map((t) => ({ ...t })), base);
     sincronizarMenuResponsivo();
     renderSuporteFlutuante();
@@ -152,7 +152,7 @@ function rotear() {
 
 /* ---------- Atualização automática do PWA ---------- */
 let atualizacaoPwaEmCurso = false;
-const VERSAO_APP = "79";
+const VERSAO_APP = "80";
 async function conferirVersaoPublicada() {
   if (atualizacaoPwaEmCurso || !navigator.onLine) return;
   try {
@@ -184,7 +184,7 @@ if ("serviceWorker" in navigator) {
     window.location.reload();
   });
   window.addEventListener("load", () => {
-  navigator.serviceWorker.register("sw.js?v=79", { updateViaCache: "none" }).then((registro) => {
+  navigator.serviceWorker.register("sw.js?v=80", { updateViaCache: "none" }).then((registro) => {
       registro.update();
       conferirVersaoPublicada();
     }).catch(() => {});

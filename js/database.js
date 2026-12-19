@@ -117,8 +117,22 @@ const DB = {
 /* ---------- localStorage ---------- */
 const CHAVE_DB = "aguidhelp:db:v1";
 function aplicarMigracoesDemo(dados) {
-  return [migrarCPFsDemo, migrarPrecosDemo, migrarNomeAdminDemo, migrarEnderecosDemo, migrarPagamentosDemo]
+  return [migrarCPFsDemo, migrarPrecosDemo, migrarNomeAdminDemo, migrarEnderecosDemo, migrarPagamentosDemo, migrarContasEquipeDemo]
     .map((migrar) => migrar(dados)).some(Boolean);
+}
+function migrarContasEquipeDemo(dados) {
+  const contas = [
+    ["administracao", "Helena Duarte"], ["cadastros", "Beatriz Nunes"],
+    ["operacoes", "Rafael Costa"], ["financeiro", "Camila Ribeiro"],
+    ["atendimento", "Diego Santos"],
+  ];
+  let alterado = false;
+  for (const [area, nome] of contas) {
+    if (dados.admin.some((usuario) => usuario.id === `adm-${area}`)) continue;
+    dados.admin.push({ id: `adm-${area}`, nome, email: `${area}@aguidhelp.com`, senha: "Equipe@2026", perfil: "admin", area });
+    alterado = true;
+  }
+  return alterado;
 }
 function migrarPagamentosDemo(dados) {
   let alterado = false;

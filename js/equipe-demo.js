@@ -24,6 +24,7 @@ const AREAS_EQUIPE = {
       { icone: ICONES.moderacao, label: "Aprovações", hash: "/admin/moderacao" },
       ATALHO_SUPORTE,
       ATALHO_CHAMADOS,
+      { icone: ICONES.config, label: "Configurações", hash: "/admin/config" },
     ],
   },
   operacoes: {
@@ -33,6 +34,7 @@ const AREAS_EQUIPE = {
       { icone: ICONES.monitor, label: "Monitoramento", hash: "/admin/monitoramento" },
       ATALHO_SUPORTE,
       ATALHO_CHAMADOS,
+      { icone: ICONES.config, label: "Configurações", hash: "/admin/config" },
     ],
   },
   financeiro: {
@@ -42,12 +44,13 @@ const AREAS_EQUIPE = {
       { icone: ICONES.repasses, label: "Repasses", hash: "/admin/repasses" },
       ATALHO_SUPORTE,
       ATALHO_CHAMADOS,
+      { icone: ICONES.config, label: "Configurações", hash: "/admin/config" },
     ],
   },
   atendimento: {
     nome: "Atendimento", pessoa: "Diego Santos", icone: ICONES.mensagens,
     resumo: "Recebe solicitações, encaminha casos e encerra chamados.",
-    atalhos: [ATALHO_SUPORTE, ATALHO_CHAMADOS],
+    atalhos: [ATALHO_SUPORTE, ATALHO_CHAMADOS, { icone: ICONES.config, label: "Configurações", hash: "/admin/config" }],
   },
 };
 
@@ -60,7 +63,7 @@ function atalhosEquipeDemo() {
 
 function rotaPermitidaEquipeDemo(rota) {
   if (rota === "/admin/encaminhamentos") rota = ATALHO_CHAMADOS.hash;
-  return rota === ATALHO_VOLTAR_EQUIPE.hash || atalhosEquipeDemo().some((item) => item.hash === rota);
+  return rota === "/sair" || (rota === ATALHO_VOLTAR_EQUIPE.hash && sessao?.id === "adm-1") || atalhosEquipeDemo().some((item) => item.hash === rota);
 }
 
 function encerrarDemoAdministrativa() {
@@ -70,6 +73,7 @@ function encerrarDemoAdministrativa() {
 }
 
 function voltarParaEquipe() {
+  if (sessao?.id !== "adm-1") { toast("Acesso restrito ao Administrador.", "erro"); return; }
   contaEquipeDemo = null;
   DB.pausarDemonstracao();
   try { sessionStorage.removeItem(CHAVE_DEMO_EQUIPE); } catch (erro) {}
@@ -77,13 +81,17 @@ function voltarParaEquipe() {
 }
 
 function ativarContaEquipeDemo(id) {
-  if (sessao?.perfil !== "admin" || !Object.hasOwn(AREAS_EQUIPE, id)) return false;
+  if (sessao?.perfil !== "admin" || sessao.id !== "adm-1" || !Object.hasOwn(AREAS_EQUIPE, id)) return false;
+  const conta = DB.dados().admin.find((usuario) => usuario.id === `adm-${id}`);
+  if (!conta) return false;
   DB.iniciarDemonstracao();
-  contaEquipeDemo = { id: `demo-${id}`, nome: AREAS_EQUIPE[id].pessoa, perfil: "admin", area: id };
+  contaEquipeDemo = conta;
   return true;
 }
 
 function restaurarContaEquipeDemo() {
+  const usuario = DB.dados().admin.find((item) => item.id === sessao?.id);
+  if (usuario?.area) { contaEquipeDemo = usuario; return; }
   try {
     const id = sessionStorage.getItem(CHAVE_DEMO_EQUIPE);
     if (id) ativarContaEquipeDemo(id);
@@ -100,6 +108,7 @@ function viewAdminEquipe() {
       ${Object.entries(AREAS_EQUIPE).map(([id, area]) => `
         <section class="card equipe-demo-card">
           <div class="flex"><span class="item-icone" aria-hidden="true">${area.icone}</span><div><h3>${area.nome}</h3><p class="card-sub">${area.pessoa}</p></div></div>
+          <p class="card-sub">${id}@aguidhelp.com${DB.dados().admin.find((usuario) => usuario.id === `adm-${id}`)?.senha === "Equipe@2026" ? " · senha inicial Equipe@2026" : ""}</p>
           <p>${area.resumo}</p>
           <button type="button" class="btn btn-contorno btn-sm" data-area-demo="${id}" aria-label="Iniciar como ${area.pessoa}, ${area.nome}">Iniciar</button>
         </section>`).join("")}
