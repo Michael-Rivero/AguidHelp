@@ -157,10 +157,13 @@ function cartaoSuporteUsuario() {
 function renderSuporteFlutuante() {
   const botao = $("#suporteFlutuante");
   if (!botao) return;
-  const visivel = !!sessao && ["cliente", "profissional"].includes(sessao.perfil);
+  const rota = hashAtual();
+  const acessoPublico = rota === "/login" || rota === "/cadastro";
+  const acessoUsuario = !acessoPublico && rota !== "/sair" && !!sessao && ["cliente", "profissional"].includes(sessao.perfil);
+  const visivel = acessoPublico || acessoUsuario;
   botao.hidden = !visivel;
   botao.style.display = visivel ? "flex" : "none";
-  botao.onclick = visivel ? () => abrirConversaSuporte(usuarioAtual()) : null;
+  botao.onclick = acessoPublico ? () => navegar("/ajuda-acesso") : acessoUsuario ? () => abrirConversaSuporte(usuarioAtual()) : null;
 }
 
 function viewSuporteUsuario() {

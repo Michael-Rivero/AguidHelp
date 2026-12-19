@@ -134,8 +134,7 @@ function rotear() {
     $("#app").classList.add("app-publico");
     ocultarBarra("#topbar");
     ocultarBarra("#tabbar");
-    const suporteFlutuante = $("#suporteFlutuante");
-    if (suporteFlutuante) { suporteFlutuante.hidden = true; suporteFlutuante.style.display = "none"; }
+    renderSuporteFlutuante();
   } else {
     document.body.classList.remove("rota-publica");
     $("#app").classList.remove("app-publico");
@@ -158,7 +157,7 @@ function rotear() {
 
 /* ---------- Atualização automática do PWA ---------- */
 let atualizacaoPwaEmCurso = false;
-const VERSAO_APP = "81";
+const VERSAO_APP = "82";
 async function conferirVersaoPublicada() {
   if (atualizacaoPwaEmCurso || !navigator.onLine) return;
   try {
@@ -190,7 +189,7 @@ if ("serviceWorker" in navigator) {
     window.location.reload();
   });
   window.addEventListener("load", () => {
-  navigator.serviceWorker.register("sw.js?v=81", { updateViaCache: "none" }).then((registro) => {
+  navigator.serviceWorker.register("sw.js?v=82", { updateViaCache: "none" }).then((registro) => {
       registro.update();
       conferirVersaoPublicada();
     }).catch(() => {});
