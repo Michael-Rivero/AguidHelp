@@ -133,6 +133,43 @@ function viewAjudaAcesso() {
   };
 }
 
+function viewAjudaCadastro() {
+  sessao = null;
+  encerrarDemoAdministrativa();
+  limparSessao();
+  $("#app").innerHTML = `${barraPublica()}<div class="login-wrap">
+    <button class="btn btn-ghost btn-back-login" id="cadAjudaVoltar"><svg class="icone-seta-voltar" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m7 7-7-7 7-7" /></svg><span>Cadastro</span></button>
+    <div class="card"><h3 class="public-titulo">Ajuda com o cadastro</h3><p class="card-sub" style="margin:8px 0 14px">Veja as respostas mais comuns ou escreva sua dúvida para o Atendimento.</p>
+      <details class="meus-chamados"><summary>Quais dados preciso informar?</summary><p class="card-sub">Nome e sobrenome, e-mail, telefone com WhatsApp, CPF válido e data de nascimento. O cadastro exige pelo menos 18 anos.</p></details>
+      <details class="meus-chamados"><summary>Como deve ser a senha?</summary><p class="card-sub">Use pelo menos 8 caracteres, incluindo letra maiúscula, minúscula, número e símbolo. Cadastre também duas respostas para recuperar a senha.</p></details>
+      <details class="meus-chamados"><summary>O que muda para profissionais?</summary><p class="card-sub">Selecione sua área e os serviços oferecidos. Depois do cadastro, envie os documentos solicitados no Perfil para a análise da plataforma.</p></details>
+      <details class="meus-chamados"><summary>Quando posso começar a usar?</summary><p class="card-sub">Cliente e profissional aguardam a aprovação do cadastro. O profissional também precisa ter seus documentos aprovados para receber oportunidades.</p></details>
+    </div>
+    <div class="card"><h3>Não encontrou sua resposta?</h3><p class="card-sub" style="margin:8px 0 14px">Conte sua dúvida sem criar uma conta. Não informe senha ou CPF nesta mensagem.</p>
+      <div class="field"><label for="cadAjudaNome">Seu nome</label><input id="cadAjudaNome" maxlength="100" placeholder="Como podemos chamar você?" /></div>
+      <div class="field"><label for="cadAjudaCanal">Canal para resposta</label><select id="cadAjudaCanal"><option value="email">E-mail</option><option value="whatsapp">WhatsApp</option><option value="sms">SMS</option></select></div>
+      <div class="field"><label for="cadAjudaContato">E-mail ou telefone</label><input id="cadAjudaContato" maxlength="120" autocomplete="off" placeholder="Onde podemos responder?" /></div>
+      <div class="field"><label for="cadAjudaPergunta">Sua dúvida sobre o cadastro</label><textarea id="cadAjudaPergunta" maxlength="1000" placeholder="Conte em qual campo precisa de ajuda."></textarea></div>
+      <button class="btn btn-pri btn-lg" id="cadAjudaEnviar">Enviar dúvida</button>
+      <p class="card-sub" style="margin-top:12px">Demonstração: o pedido aparece ao Atendimento neste mesmo navegador. A equipe responde pelo canal informado por conta própria.</p>
+    </div></div>`;
+  $("#cadAjudaVoltar").onclick = () => navegar("/cadastro");
+  $("#cadAjudaEnviar").onclick = () => {
+    const nome = $("#cadAjudaNome").value.trim();
+    const canal = $("#cadAjudaCanal").value;
+    const contato = $("#cadAjudaContato").value.trim().toLowerCase();
+    const pergunta = $("#cadAjudaPergunta").value.trim();
+    if (nome.length < 2) { toast("Informe seu nome.", "erro"); return; }
+    if ((canal === "email" && !validarEmail(contato)) || (canal !== "email" && !validarTelefoneWhatsApp(formatarTelefone(contato)))) { toast("Informe um contato válido para o canal escolhido.", "erro"); return; }
+    if (pergunta.length < 10) { toast("Descreva sua dúvida sobre o cadastro.", "erro"); return; }
+    const duvida = { id: uid("dc"), nome, canal, contato: canal === "email" ? contato : formatarTelefone(contato), pergunta, area: "atendimento", estado: "aberto", criadoEm: new Date().toISOString() };
+    moduloAtendimento().duvidasCadastro.push(duvida);
+    DB.salvarBase();
+    $("#app").innerHTML = `${barraPublica()}<div class="login-wrap"><div class="card"><h3>Dúvida enviada</h3><p class="card-sub">Protocolo <b>${escaparTextoDemo(duvida.id)}</b>. A equipe responderá pelo canal informado por conta própria.</p><p class="card-sub" style="margin-top:12px">Nesta demonstração, o pedido fica disponível ao Atendimento somente neste navegador.</p><button class="btn btn-pri btn-lg" id="cadAjudaFim" style="margin-top:14px">Voltar ao Cadastro</button></div></div>`;
+    $("#cadAjudaFim").onclick = () => navegar("/cadastro");
+  };
+}
+
 function cardPerguntasRecuperacao() {
   const conta = usuarioAtual();
   return `<div class="card config-card"><div class="config-titulo"><span class="config-titulo-icone">🔑</span><div><h3>Recuperação de senha</h3><p class="card-sub">${conta?.recuperacao && !conta.recuperacaoPendente ? "Perguntas cadastradas. Você pode atualizá-las aqui." : "Cadastre duas respostas para poder recuperar sua senha."}</p></div></div>

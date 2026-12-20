@@ -85,7 +85,7 @@ function moduloAtendimento() {
       ["cli-ana", "Alterar o horário da limpeza", "operacoes", "aberto", "Posso alterar o horário da próxima limpeza?"],
       ["prof-carlos", "Consultar o prazo de repasse", "financeiro", "encaminhado", "Gostaria de confirmar o prazo do meu repasse."],
     ];
-    dados.atendimento = { conversas: [], chamados: [], solicitacoesAcesso: [] };
+    dados.atendimento = { conversas: [], chamados: [], solicitacoesAcesso: [], duvidasCadastro: [], suporteEquipe: [] };
     for (const [usuarioId, assunto, area, estado, texto] of modelo) {
       const pessoa = pessoasSuporte().find((u) => u.id === usuarioId);
       if (!pessoa) continue;
@@ -99,6 +99,8 @@ function moduloAtendimento() {
     if (!conversa.area) conversa.area = "atendimento";
   });
   if (!dados.atendimento.solicitacoesAcesso) dados.atendimento.solicitacoesAcesso = [];
+  if (!dados.atendimento.duvidasCadastro) dados.atendimento.duvidasCadastro = [];
+  if (!dados.atendimento.suporteEquipe) dados.atendimento.suporteEquipe = [];
   return dados.atendimento;
 }
 
@@ -158,12 +160,17 @@ function renderSuporteFlutuante() {
   const botao = $("#suporteFlutuante");
   if (!botao) return;
   const rota = hashAtual();
-  const acessoPublico = rota === "/login" || rota === "/cadastro";
-  const acessoUsuario = !acessoPublico && rota !== "/sair" && !!sessao && ["cliente", "profissional"].includes(sessao.perfil);
-  const visivel = acessoPublico || acessoUsuario;
+  const publica = ["/login", "/cadastro", "/recuperar", "/ajuda-acesso", "/ajuda-cadastro"].includes(rota);
+  const acessoPublico = ["/login", "/cadastro", "/recuperar"].includes(rota);
+  const acessoUsuario = !publica && rota !== "/sair" && !!sessao && ["cliente", "profissional"].includes(sessao.perfil);
+  const acessoEquipe = !publica && rota !== "/sair" && sessao?.perfil === "admin" && !!contaEquipeDemo;
+  const visivel = acessoPublico || acessoUsuario || acessoEquipe;
   botao.hidden = !visivel;
   botao.style.display = visivel ? "flex" : "none";
-  botao.onclick = acessoPublico ? () => navegar("/ajuda-acesso") : acessoUsuario ? () => abrirConversaSuporte(usuarioAtual()) : null;
+  const descricao = rota === "/cadastro" ? "Ajuda com o cadastro" : acessoEquipe ? "Falar com o Administrador" : "Falar com o suporte";
+  botao.setAttribute("aria-label", descricao);
+  botao.title = descricao;
+  botao.onclick = rota === "/cadastro" ? () => navegar("/ajuda-cadastro") : (rota === "/login" || rota === "/recuperar") ? () => navegar("/ajuda-acesso") : acessoUsuario ? () => abrirConversaSuporte(usuarioAtual()) : acessoEquipe ? () => abrirSuporteEquipe(contaEquipeDemo) : null;
 }
 
 function viewSuporteUsuario() {
@@ -192,7 +199,9 @@ function viewSuporteAdmin(filtro = "todos") {
   if (!podeVerSuporte()) return;
   const modulo = moduloAtendimento();
   const conversas = modulo.conversas;
+  const conversasEquipe = !contaEquipeDemo ? modulo.suporteEquipe.slice().sort((a, b) => (b.mensagens.at(-1)?.data || "").localeCompare(a.mensagens.at(-1)?.data || "")) : [];
   const pedidosAcesso = modulo.solicitacoesAcesso.filter((pedido) => pedido.estado !== "concluido" && (!contaEquipeDemo || pedido.area === contaEquipeDemo.area));
+  const duvidasCadastro = modulo.duvidasCadastro.filter((duvida) => duvida.estado !== "finalizado" && (!contaEquipeDemo || duvida.area === contaEquipeDemo.area));
   const pessoas = pessoasSuporte().filter((pessoa) => filtro === "todos" || pessoa.perfil === filtro);
   const paraExibir = conversas
     .filter((c) => pessoas.some((u) => u.id === c.usuarioId) && c.mensagens.length && podeAtenderConversa(c))
@@ -201,6 +210,12 @@ function viewSuporteAdmin(filtro = "todos") {
   $("#app").innerHTML = `
     <h2>Mensagens de suporte</h2>
     <p class="card-sub">Caixa de entrada compartilhada entre Atendimento e Administrador.</p>
+    ${!contaEquipeDemo ? `<div class="card"><h3>Suporte interno da equipe</h3><p class="card-sub" style="margin:8px 0">Conversa privada entre cada área administrativa e o Administrador.</p>
+      ${conversasEquipe.length ? conversasEquipe.map((conversa) => { const membro = DB.dados().admin.find((u) => u.id === conversa.usuarioId); return `<button class="item suporte-conversa" type="button" data-suporte-equipe="${texto(conversa.id)}"><span class="item-corpo"><b>${texto(membro?.nome || "Equipe")}</b><span class="item-sub">${texto(conversa.id)} · ${texto(conversa.mensagens.at(-1)?.texto || "Sem mensagem")}</span></span><span class="chip ${conversa.estado === "finalizado" ? "chip-verde" : "chip-ambar"}">${conversa.estado === "finalizado" ? "Finalizado" : "Aberto"}</span></button>`; }).join("") : '<p class="card-sub">Nenhuma mensagem interna.</p>'}
+    </div>` : ""}
+    <div class="card"><h3>Dúvidas sobre cadastro</h3><p class="card-sub" style="margin:8px 0">Perguntas enviadas antes de criar uma conta. A resposta é entregue pela equipe usando o canal informado.</p>
+      ${duvidasCadastro.length ? duvidasCadastro.map((duvida) => `<button class="item suporte-conversa" type="button" data-duvida-cadastro="${texto(duvida.id)}"><span class="item-corpo"><b>${texto(duvida.id)} · ${texto(duvida.nome)}</b><span class="item-sub">${texto(duvida.contato)} · ${texto(duvida.pergunta)}</span></span><span class="chip chip-ambar">${duvida.area === "cadastros" ? "Cadastros" : "Atendimento"}</span></button>`).join("") : '<p class="card-sub">Nenhuma dúvida sobre cadastro nesta área.</p>'}
+    </div>
     <div class="card"><h3>Ajuda para acessar a conta</h3><p class="card-sub" style="margin:8px 0">Solicitações sem login registradas neste navegador. O Atendimento confirma a identidade antes de encaminhar à Administração.</p>
       ${pedidosAcesso.length ? pedidosAcesso.map((pedido) => `<button class="item suporte-conversa" type="button" data-pedido-acesso="${texto(pedido.id)}"><span class="item-corpo"><b>${texto(pedido.id)} · ${texto(pedido.canal === "email" ? "E-mail" : pedido.canal === "sms" ? "SMS" : "WhatsApp")}</b><span class="item-sub">${texto(pedido.contato)} · ${texto(pedido.mensagem)}</span></span><span class="chip chip-ambar">${pedido.validadoEm ? "Identidade conferida" : "Aguardando conferência"}</span></button>`).join("") : '<p class="card-sub">Nenhum pedido de acesso nesta área.</p>'}
     </div>
@@ -226,6 +241,12 @@ function viewSuporteAdmin(filtro = "todos") {
   $("#filtroSuporte").value = filtro;
   $("#filtroSuporte").onchange = (evento) => viewSuporteAdmin(evento.target.value);
   const atualizar = () => viewSuporteAdmin(filtro);
+  $$('[data-suporte-equipe]').forEach((botao) => botao.onclick = () => {
+    const conversa = modulo.suporteEquipe.find((item) => item.id === botao.dataset.suporteEquipe);
+    const membro = DB.dados().admin.find((u) => u.id === conversa?.usuarioId);
+    if (membro) abrirSuporteEquipe(membro, atualizar, conversa);
+  });
+  $$('[data-duvida-cadastro]').forEach((botao) => botao.onclick = () => abrirDuvidaCadastro(modulo.duvidasCadastro.find((item) => item.id === botao.dataset.duvidaCadastro), atualizar));
   $$('[data-pedido-acesso]').forEach((botao) => botao.onclick = () => abrirPedidoAcesso(modulo.solicitacoesAcesso.find((item) => item.id === botao.dataset.pedidoAcesso), atualizar));
   $$("[data-conversa-suporte]").forEach((botao) => {
     botao.onclick = () => abrirConversaSuporte(pessoas.find((u) => u.id === botao.dataset.conversaSuporte), atualizar);
@@ -236,6 +257,38 @@ function viewSuporteAdmin(filtro = "todos") {
       <select id="pessoaConversaSuporte">${pessoas.map((u) => `<option value="${texto(u.id)}">${texto(rotuloPessoaSuporte(u))}</option>`).join("")}</select></div>
       <div class="modal-acoes"><button type="button" class="btn btn-pri btn-sm" id="selecionarConversaSuporte">Abrir conversa</button></div>`);
     $("#selecionarConversaSuporte").onclick = () => abrirConversaSuporte(pessoas.find((u) => u.id === $("#pessoaConversaSuporte").value), atualizar);
+  };
+}
+
+function abrirDuvidaCadastro(duvida, atualizar = () => {}) {
+  if (!duvida || (contaEquipeDemo && duvida.area !== contaEquipeDemo.area)) return;
+  const texto = escaparTextoDemo;
+  abrirModal(`<h3>Dúvida de cadastro ${texto(duvida.id)}</h3>
+    <p class="card-sub">${texto(duvida.nome)} · ${texto(duvida.canal === "email" ? "E-mail" : duvida.canal === "sms" ? "SMS" : "WhatsApp")}: <b>${texto(duvida.contato)}</b></p>
+    <p style="margin:12px 0">${texto(duvida.pergunta)}</p>
+    <div class="field"><label for="respostaDuvidaCadastro">Resposta para registrar</label><textarea id="respostaDuvidaCadastro" maxlength="1500" placeholder="Oriente a pessoa sobre o cadastro."></textarea></div>
+    <label class="cadastro-opcao"><input id="respostaDuvidaEnviada" type="checkbox" /><span>Enviei a resposta pelo canal informado</span></label>
+    <div class="modal-acoes"><button type="button" class="btn btn-contorno btn-sm" id="fecharDuvidaCadastro">Fechar</button>${duvida.area === "atendimento" ? '<button type="button" class="btn btn-contorno btn-sm" id="encaminharDuvidaCadastro">Encaminhar a Cadastros</button>' : ""}<button type="button" class="btn btn-pri btn-sm" id="salvarDuvidaCadastro">Registrar e finalizar</button></div>`);
+  $("#fecharDuvidaCadastro").onclick = fecharModal;
+  if ($("#encaminharDuvidaCadastro")) $("#encaminharDuvidaCadastro").onclick = () => {
+    duvida.area = "cadastros";
+    duvida.encaminhadaEm = new Date().toISOString();
+    DB.salvarBase();
+    fecharModal();
+    atualizar();
+    toast("Dúvida encaminhada à área de Cadastros.", "ok");
+  };
+  $("#salvarDuvidaCadastro").onclick = () => {
+    const resposta = $("#respostaDuvidaCadastro").value.trim();
+    if (resposta.length < 10 || !$("#respostaDuvidaEnviada").checked) { toast("Escreva a resposta e confirme seu envio pelo canal informado.", "erro"); return; }
+    duvida.resposta = resposta;
+    duvida.estado = "finalizado";
+    duvida.respondidoPor = autorAtendimento();
+    duvida.finalizadoEm = new Date().toISOString();
+    DB.salvarBase();
+    fecharModal();
+    atualizar();
+    toast("Resposta registrada e dúvida finalizada.", "ok");
   };
 }
 
@@ -364,6 +417,60 @@ function abrirConversaSuporte(pessoa, atualizar = () => {}) {
     atualizar();
     abrirConversaSuporte(pessoa, atualizar);
     $("#textoSuporte").focus();
+  };
+}
+
+function abrirSuporteEquipe(membro, atualizar = () => {}, conversaSelecionada = null) {
+  const administrador = sessao?.perfil === "admin" && !contaEquipeDemo;
+  const proprioMembro = sessao?.perfil === "admin" && contaEquipeDemo?.id === membro?.id;
+  if (!membro || (!administrador && !proprioMembro)) return;
+  const conversas = moduloAtendimento().suporteEquipe;
+  const conversa = conversaSelecionada || conversas.find((item) => item.usuarioId === membro.id && item.estado !== "finalizado") || {
+    id: uid("eq"), usuarioId: membro.id, estado: "aberto", mensagens: [],
+  };
+  if (conversa.usuarioId !== membro.id) return;
+  const texto = escaparTextoDemo;
+  const origem = administrador ? "administrador" : "equipe";
+  const encerrada = conversa.estado === "finalizado";
+  abrirModal(`<h3>${administrador ? texto(membro.nome) + " · suporte interno" : "Suporte direto com o Administrador"}</h3>
+    <p class="card-sub">Protocolo ${texto(conversa.id)} · ${encerrada ? "Finalizado" : "Em atendimento"}</p>
+    <p class="card-sub">Esta conversa fica visível apenas para ${texto(membro.nome)} e o Administrador.</p>
+    <div id="historicoSuporteEquipe" class="chat-box" role="log" aria-label="Histórico do suporte interno">
+      ${conversa.mensagens.map((mensagem) => `<div class="msg ${mensagem.origem === origem ? "minha" : "deles"}"><b>${texto(mensagem.origem === "administrador" ? "Administrador" : mensagem.origem === "equipe" ? membro.nome : "Sistema")}</b><div>${texto(mensagem.texto)}</div><time class="mt" datetime="${texto(mensagem.data)}">${DATA_SUPORTE.format(new Date(mensagem.data))}</time></div>`).join("") || '<p class="card-sub">Envie a primeira mensagem ao Administrador.</p>'}
+    </div>
+    <form id="formSuporteEquipe" class="suporte-form">
+      <div class="field"><label for="textoSuporteEquipe">Mensagem</label><textarea id="textoSuporteEquipe" maxlength="1500" required ${encerrada ? "disabled" : ""}></textarea></div>
+      <div class="modal-acoes"><button type="button" class="btn btn-contorno btn-sm" id="fecharSuporteEquipe">Fechar</button>
+        ${administrador && !encerrada ? '<button type="button" class="btn btn-verde btn-sm" id="finalizarSuporteEquipe">Finalizar</button>' : ""}
+        <button type="submit" class="btn btn-pri btn-sm" ${encerrada ? "disabled" : ""}>Enviar</button></div>
+    </form>`);
+  const historico = $("#historicoSuporteEquipe");
+  historico.scrollTop = historico.scrollHeight;
+  $("#fecharSuporteEquipe").onclick = fecharModal;
+  if (administrador && !encerrada) $("#finalizarSuporteEquipe").onclick = () => {
+    const data = new Date().toISOString();
+    conversa.estado = "finalizado";
+    conversa.finalizadoEm = data;
+    conversa.mensagens.push({ origem: "sistema", texto: "Atendimento interno finalizado pelo Administrador.", data });
+    if (!conversas.includes(conversa)) conversas.push(conversa);
+    DB.salvarBase();
+    fecharModal();
+    atualizar();
+    toast("Atendimento interno finalizado.", "ok");
+  };
+  $("#formSuporteEquipe").onsubmit = (evento) => {
+    evento.preventDefault();
+    if (encerrada) return;
+    const mensagem = $("#textoSuporteEquipe").value.trim();
+    if (!mensagem) return;
+    const data = new Date().toISOString();
+    if (!conversa.iniciadoEm) conversa.iniciadoEm = data;
+    if (!conversas.includes(conversa)) conversas.push(conversa);
+    conversa.mensagens.push({ origem, texto: mensagem, data });
+    DB.salvarBase();
+    atualizar();
+    abrirSuporteEquipe(membro, atualizar, conversa);
+    $("#textoSuporteEquipe").focus();
   };
 }
 
