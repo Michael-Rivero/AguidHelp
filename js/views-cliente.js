@@ -275,14 +275,15 @@ function viewClienteServico(id) {
   const app = $("#app");
   const dados = DB.dados();
   const s = dados.servicos.find((x) => x.id === id);
-  if (!s) { toast("Serviço não encontrado.", "erro"); navegar("/cliente/pedidos"); return; }
   const u = usuarioAtual();
+  if (!s || s.idCliente !== u?.id) { toast("Serviço não encontrado.", "erro"); navegar("/cliente/pedidos"); return; }
   const prof = dados.usuarios.profissionais.find((x) => x.id === s.idProfissional);
 
   app.innerHTML = `
     <button class="btn btn-ghost btn-sm" onclick="navegar('/cliente/pedidos')">← Meus pedidos</button>
     <h2 style="margin:8px 0 4px">${s.tipo} — ${fmtDataCurta(s.data)} às ${formatarHorario(s.hora)}</h2>
     <div style="margin-bottom:12px">${chipStatus(s.status)} ${s.recorrencia !== "unica" ? `<span class="chip chip-pri">🔁 ${s.recorrencia}</span>` : ""}</div>
+    ${s.status === "cancelado" ? `<div class="aviso aviso-alerta">Serviço cancelado. ${s.reembolsoStatus === "pendente" ? "O reembolso está pendente de análise." : ""} ${s.cancelamentos?.length ? "Justificativa: " + escaparTextoDemo(s.cancelamentos.at(-1).motivo) : ""}</div>` : ""}
 
     <div class="grid-2 servico-detalhes">
       <div class="card">
@@ -291,6 +292,8 @@ function viewClienteServico(id) {
         <div class="linha"><span>Duração</span><b>${horaHoras(s.duracaoMin)}</b></div>
         <div class="linha"><span>Adicionais</span><b>${s.adicionais.length ? s.adicionais.join(", ") : "—"}</b></div>
         <div class="linha"><span>Valor pago</span><b class="montante">${fmtBrl(s.valor)}</b></div>
+        ${diasDoContrato(s).length > 1 ? `<div class="linha"><span>Dias do contrato</span><b>${diasDoContrato(s).map(fmtDataCurta).join(", ")}</b></div>` : ""}
+        ${s.pagamentoStatus === "ajuste_pendente" ? '<p class="aviso aviso-alerta">Há um pagamento adicional pendente pelos dias incluídos. Contate o Suporte para concluir.</p>' : ""}
         ${prof ? `<div class="linha"><span>Profissional</span><b>${prof.nome} ${prof.avaliacaoMedia ? estrelasHtml(prof.avaliacaoMedia) : ""}</b></div>` : ""}
       </div>
       <div class="card">
@@ -317,11 +320,13 @@ function viewClienteServico(id) {
 
     <div class="flex servico-acoes" style="margin-top:6px">
       ${chatServicoAberto(s) ? `<button class="btn btn-contorno" id="bChat">💬 Falar com o Profissional</button>` : ""}
+      ${["oportunidade", "aceito"].includes(s.status) && !s.checkinAt ? '<button class="btn btn-contorno" id="bCancelarServicoCliente">Cancelar com justificativa</button>' : ""}
       ${s.operacaoConfirmadaEm ? `<span class="card-sub">Chat encerrado por Operações após a finalização.</span>` : ""}
     </div>`;
 
   if ($("#bAvaliar")) $("#bAvaliar").onclick = () => abrirAvaliacao(s);
   if ($("#bChat")) $("#bChat").onclick = () => abrirChat(s);
+  if ($("#bCancelarServicoCliente")) $("#bCancelarServicoCliente").onclick = () => abrirCancelamentoServico(s, "cliente", () => viewClienteServico(id));
   if ($("#bAtualizarEvidencias")) $("#bAtualizarEvidencias").onclick = async () => {
     if (CLOUD.connected) await CLOUD.pull();
     viewClienteServico(id);

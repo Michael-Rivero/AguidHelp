@@ -70,7 +70,7 @@ function viewAdminDashboard() {
       </div>
     </div>`;
 
-  if (!contaEquipeDemo) $$(".admin-active-services [data-servico]").forEach((el) => el.onclick = () => navegar("/admin/monitoramento"));
+  if (!contaEquipeDemo || ["operacoes", "administracao"].includes(contaEquipeDemo.area)) $$(".admin-active-services [data-servico]").forEach((el) => el.onclick = () => navegar(`/admin/servico/${el.dataset.servico}`));
 }
 
 /* ---------- Gestão de usuários ---------- */
@@ -429,15 +429,16 @@ function viewAdminMonitoramento() {
     </div>
     <div class="lista">
       ${ativos.length ? ativos.map((s) => `
-        <div class="item">
+        <button class="item operacao-item" type="button" data-admin-servico="${escaparTextoDemo(s.id)}">
           <span class="item-icone">${s.status === "em_andamento" ? "🧽" : "📅"}</span>
           <div class="item-corpo">
             <div class="item-titulo">${s.tipo} — ${s.nomeCliente}</div>
             <div class="item-sub">${formatarEndereco(s.endereco)} <span class="tag">lat ${s.endereco.lat?.toFixed(4)} / lng ${s.endereco.lng?.toFixed(4)}</span></div>
           </div>
           <div>${chipStatus(s.status)}</div>
-        </div>`).join("") : `<div class="card vazio">Nenhum serviço ativo no momento.</div>`}
+        </button>`).join("") : `<div class="card vazio">Nenhum serviço ativo no momento.</div>`}
     </div>
+    <section class="card" style="margin-top:14px"><div class="flex-between"><div><h3>Todos os agendamentos</h3><p class="card-sub">Abra qualquer serviço para consultar e resolver alterações administrativas.</p></div><span class="tag">${dados.servicos.length}</span></div><div class="operacao-lista">${dados.servicos.map((s) => `<button class="operacao-resumo" type="button" data-admin-servico="${escaparTextoDemo(s.id)}"><span><b>${escaparTextoDemo(s.tipo)} · ${escaparTextoDemo(s.id)}</b><small>${escaparTextoDemo(s.nomeCliente || "Cliente")} · ${escaparTextoDemo(fmtDataCurta(s.data))} às ${escaparTextoDemo(formatarHorario(s.hora))}</small></span>${chipStatus(s.status)}</button>`).join("") || '<p class="card-sub">Nenhum serviço cadastrado.</p>'}</div></section>
     ${aguardandoConfirmacao.length ? `<section class="card" style="margin-top:14px"><h3>Finalizações aguardando confirmação</h3><p class="card-sub">Confira checklist, foto e avaliações das duas partes antes de encerrar o chat do serviço.</p><div class="lista">${aguardandoConfirmacao.map((s) => {
       const pendencias = pendenciasFinalizacao(s);
       return `<div class="card"><h3>${escaparTextoDemo(s.tipo)} — ${escaparTextoDemo(s.nomeCliente)}</h3><p class="card-sub">${formatarEndereco(s.endereco)} · ${s.id}</p><h4 style="margin-top:12px">Fotos e evidências</h4>${evidenciasServicoHtml(s)}${s.observacoes ? `<p class="card-sub"><b>Observações:</b> ${escaparTextoDemo(s.observacoes)}</p>` : ""}<p class="card-sub">Avaliação do cliente: ${s.avaliacao ? `${s.avaliacao.nota}/5` : "pendente"} · Avaliação do profissional: ${s.avaliacaoProfissional ? `${s.avaliacaoProfissional.nota}/5` : "pendente"}</p>${pendencias.length ? `<p class="aviso aviso-info">Falta: ${pendencias.join(", ")}.</p>` : `<label class="flex" style="margin:14px 0"><input type="checkbox" data-revisao-operacao="${s.id}" /> Conferi o serviço e as evidências</label><button class="btn btn-pri btn-sm" data-confirmar-operacao="${s.id}" disabled>Confirmar finalização</button>`}</div>`;
@@ -447,6 +448,7 @@ function viewAdminMonitoramento() {
     viewAdminMonitoramento();
     toast(CLOUD.lastError || "Dados atualizados.", CLOUD.lastError ? "erro" : "ok");
   };
+  $$("[data-admin-servico]").forEach((botao) => botao.onclick = () => navegar(`/admin/servico/${botao.dataset.adminServico}`));
   $$('[data-revisao-operacao]').forEach((campo) => campo.onchange = () => {
     const botao = $$('[data-confirmar-operacao]').find((item) => item.dataset.confirmarOperacao === campo.dataset.revisaoOperacao);
     if (botao) botao.disabled = !campo.checked;

@@ -43,6 +43,7 @@ const ROTAS = {
   "/admin/comunicacao": { fn: () => viewComunicacaoEquipe(), perfil: "admin" },
   "/admin/moderacao": { fn: () => viewAdminModeracao(), perfil: "admin" },
   "/admin/monitoramento": { fn: () => viewAdminMonitoramento(), perfil: "admin" },
+  "/admin/servico": { fn: (id) => viewAdminServico(id), perfil: "admin" },
   "/admin/repasses": { fn: () => viewAdminRepasses(), perfil: "admin" },
   "/admin/config": { fn: () => viewAdminConfig(), perfil: "admin" },
   "/admin/equipe": { fn: () => viewAdminEquipe(), perfil: "admin" },
@@ -167,7 +168,7 @@ function rotear() {
 
 /* ---------- Atualização automática do PWA ---------- */
 let atualizacaoPwaEmCurso = false;
-const VERSAO_APP = "84";
+const VERSAO_APP = "85";
 async function conferirVersaoPublicada() {
   if (atualizacaoPwaEmCurso || !navigator.onLine) return;
   try {
@@ -199,7 +200,7 @@ if ("serviceWorker" in navigator) {
     window.location.reload();
   });
   window.addEventListener("load", () => {
-  navigator.serviceWorker.register("sw.js?v=84", { updateViaCache: "none" }).then((registro) => {
+  navigator.serviceWorker.register("sw.js?v=85", { updateViaCache: "none" }).then((registro) => {
       registro.update();
       conferirVersaoPublicada();
     }).catch(() => {});

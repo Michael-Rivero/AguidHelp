@@ -424,7 +424,7 @@ function tituloTelaAtual() {
     "/profissional/mural": "Oportunidades", "/profissional/servicos": "Agendamentos", "/profissional/financeiro": "Financeiro",
     "/profissional/educacao": "Educação", "/profissional/mensagens": "Mensagens", "/profissional/conta": "Configurações", "/profissional/config": "Configurações",
     "/profissional/servico": "Serviço", "/admin/dashboard": "Início", "/admin/usuarios": "Usuários",
-    "/admin/moderacao": "Aprovações", "/admin/monitoramento": "Monitoramento", "/admin/repasses": "Repasses",
+    "/admin/moderacao": "Aprovações", "/admin/monitoramento": "Monitoramento", "/admin/servico": "Serviço", "/admin/comunicacao": "Equipe", "/admin/repasses": "Repasses",
     "/admin/config": "Configurações", "/admin/equipe": "Equipe", "/admin/chamados": "Chamados",
     "/admin/encaminhamentos": "Chamados", "/admin/suporte": "Suporte",
   };
@@ -600,6 +600,7 @@ function documentosProfissionalAprovados(p) {
 
 function pendenciasFinalizacao(s) {
   const pendencias = [];
+  if (s.diasContrato?.length > 1 && (!s.checkoutAt || s.checkoutAt.slice(0, 10) < [...s.diasContrato].sort().at(-1))) pendencias.push("último dia do contrato");
   if (s.pagamentoStatus !== "confirmado") pendencias.push("pagamento do cliente");
   if (!s.checkinAt || !s.checkoutAt || !["concluido", "avaliado"].includes(s.status)) pendencias.push("check-in e check-out");
   if (!s.checklist?.length || s.checklist.some((item) => !item.feita)) pendencias.push("checklist completo");

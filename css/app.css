@@ -695,6 +695,23 @@ body.splash-ativo.rota-publica .public-brandbar .brand-logo { opacity:0; transfo
 .comunicacao-form { display:flex; gap:9px; align-items:flex-end; padding:12px; border-top:1px solid var(--borda); }
 .comunicacao-form textarea { flex:1; min-width:0; resize:vertical; }
 .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+.operacao-item { width:100%; border:1px solid var(--borda); text-align:left; cursor:pointer; }
+.operacao-cabecalho { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; margin:12px 0 16px; }
+.operacao-cabecalho h2 { margin:4px 0; }
+.operacao-grade { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+.operacao-grade .card { min-width:0; }
+.operacao-grade .linha b { overflow-wrap:anywhere; text-align:right; }
+.operacao-lista { display:grid; gap:8px; margin-top:14px; max-height:520px; overflow-y:auto; }
+.operacao-resumo { display:flex; justify-content:space-between; align-items:center; gap:10px; width:100%; padding:12px; border:1px solid var(--borda); border-radius:12px; background:#fff; text-align:left; cursor:pointer; }
+.operacao-resumo:hover,.operacao-item:hover { background:var(--pri-claro); }
+.operacao-resumo span:first-child { min-width:0; }
+.operacao-resumo b,.operacao-resumo small { display:block; overflow-wrap:anywhere; }
+.operacao-resumo small { color:var(--texto-suave); margin-top:3px; }
+.operacao-acoes,.operacao-dias { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
+.operacao-historico { display:grid; gap:8px; margin-top:12px; }
+.operacao-historico > div { border-left:3px solid var(--pri); padding:5px 10px; background:#f7faff; border-radius:0 9px 9px 0; }
+.operacao-historico small { display:block; color:var(--texto-suave); margin-top:3px; }
+@media(max-width:700px) { .operacao-grade { grid-template-columns:1fr; } .operacao-cabecalho { flex-wrap:wrap; } }
 @media(max-width:700px) {
   .gestao-resumo { gap:6px; }
   .gestao-resumo .card { padding:10px; }

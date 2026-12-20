@@ -64,6 +64,7 @@ function atalhosEquipeDemo() {
 
 function rotaPermitidaEquipeDemo(rota) {
   if (rota === "/admin/encaminhamentos") rota = ATALHO_CHAMADOS.hash;
+  if (rota.startsWith("/admin/servico/") && ["operacoes", "administracao"].includes(contaEquipeDemo.area)) return true;
   return rota === "/sair" || rota === "/nova-senha" || (rota === ATALHO_VOLTAR_EQUIPE.hash && sessao?.id === "adm-1") || atalhosEquipeDemo().some((item) => item.hash === rota);
 }
 

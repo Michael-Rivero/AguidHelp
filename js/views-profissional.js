@@ -268,7 +268,7 @@ function viewProfMural() {
     app.innerHTML = `<div class="card vazio">🔒 O mural de oportunidades fica disponível após a aprovação do cadastro.</div>`;
     return;
   }
-  const ops = dados.servicos.filter((s) => s.status === "oportunidade" && s.pagamentoStatus === "confirmado");
+  const ops = dados.servicos.filter((s) => s.status === "oportunidade" && s.pagamentoStatus === "confirmado" && !(s.recusasProfissionais || []).some((r) => r.profissionalId === u.id));
   const render = () => {
     app.innerHTML = `
       <h2>🗂️ Oportunidades disponíveis</h2>
@@ -302,11 +302,17 @@ function viewProfMural() {
     });
     $$("[data-recusa]").forEach((b) => b.onclick = () => {
       const s = ops.find((x) => x.id === b.dataset.recusa);
-      confirmar(`<h3>Recusar oportunidade?</h3><p class="card-sub">O serviço será cancelado para todos os profissionais.</p>`, () => {
-        s.status = "cancelado";
-        s.timeline = s.timeline || []; s.timeline.push({ status: "cancelado", data: hojeISO(0), hora: agoraHora() });
-        DB.salvar(); render(); toast("Oportunidade recusada.");
-      });
+      abrirModal(`<h3>Recusar oportunidade?</h3><p class="card-sub">Ela continuará disponível para outros profissionais. Sua justificativa ficará registrada para análise.</p><form id="formRecusarOportunidade"><div class="field"><label for="motivoRecusaOportunidade">Justificativa</label><textarea id="motivoRecusaOportunidade" required maxlength="400"></textarea></div><div class="modal-acoes"><button type="button" class="btn btn-contorno btn-sm" id="voltarRecusaOportunidade">Voltar</button><button type="submit" class="btn btn-pri btn-sm">Recusar</button></div></form>`);
+      $("#voltarRecusaOportunidade").onclick = fecharModal;
+      $("#formRecusarOportunidade").onsubmit = (evento) => {
+        evento.preventDefault();
+        const motivo = $("#motivoRecusaOportunidade").value.trim();
+        if (!motivo || !s || s.status !== "oportunidade") return;
+        s.recusasProfissionais = s.recusasProfissionais || [];
+        s.recusasProfissionais.push({ profissionalId: u.id, motivo, data: new Date().toISOString(), impactoAvaliacao: "pendente de análise" });
+        dados.logs.unshift({ id: uid("log"), data: `${hojeISO(0)} ${agoraHora()}`, msg: `${u.nome} recusou a oportunidade ${s.id}. Justificativa: ${motivo}` });
+        DB.salvar(); ops.splice(ops.indexOf(s), 1); fecharModal(); render(); toast("Recusa registrada.", "ok");
+      };
     });
   };
   render();
@@ -351,8 +357,8 @@ function viewProfServico(id) {
   const app = $("#app");
   const dados = DB.dados();
   const s = dados.servicos.find((x) => x.id === id);
-  if (!s) { toast("Serviço não encontrado.", "erro"); navegar("/profissional/servicos"); return; }
   const u = usuarioAtual();
+  if (!s || s.idProfissional !== u?.id) { toast("Serviço não encontrado.", "erro"); navegar("/profissional/servicos"); return; }
   const cfg = dados.config;
   const cheque = s.checklist && s.checklist.length ? s.checklist : cfg.checklist[s.tipo] ? cfg.checklist[s.tipo].map((t) => ({ tarefa: t, feita: false })) : [];
   const render = () => {
@@ -363,6 +369,7 @@ function viewProfServico(id) {
       <button class="btn btn-ghost btn-sm" onclick="navegar('/profissional/servicos')">← Meus serviços</button>
       <h2 style="margin:8px 0 4px">${s.tipo} — ${fmtDataCurta(s.data)} às ${formatarHorario(s.hora)}</h2>
       <div style="margin-bottom:12px">${chipStatus(s.status)} ${s.recorrencia !== "unica" ? `<span class="chip chip-pri">🔁 ${s.recorrencia}</span>` : ""}</div>
+      ${s.cancelamentos?.length ? `<p class="card-sub">Última alteração: ${escaparTextoDemo(s.cancelamentos.at(-1).motivo)}</p>` : ""}
 
       <div class="grid-2 servico-detalhes">
         <div class="card">
@@ -371,6 +378,7 @@ function viewProfServico(id) {
           <div class="linha"><span>Endereço</span><b>${formatarEndereco(s.endereco)}</b></div>
           <div class="linha"><span>Duração prevista</span><b>${horaHoras(s.duracaoMin)}</b></div>
           <div class="linha"><span>Valor</span><b class="montante pos">${fmtBrl(liquidoDe(s))}</b></div>
+          ${diasDoContrato(s).length > 1 ? `<div class="linha"><span>Dias do contrato</span><b>${diasDoContrato(s).map(fmtDataCurta).join(", ")}</b></div>` : ""}
           ${s.checkinAt ? `<div class="linha"><span>Check-in</span><b>${s.checkinAt}</b></div>` : ""}
           ${s.checkoutAt ? `<div class="linha"><span>Check-out</span><b>${s.checkoutAt}</b></div>` : ""}
           ${s.observacoes ? `<div class="aviso aviso-info" style="margin-top:8px">📝 ${s.observacoes}</div>` : ""}
@@ -382,12 +390,14 @@ function viewProfServico(id) {
               : `<div class="kpi-valor" style="color:var(--pri)">${s.status === "concluido" || s.status === "avaliado" ? "✅ Concluído" : "Aguardando início"}</div>`}
           </div>
           ${s.status === "aceito" ? `
-            <button class="btn btn-pri btn-lg" id="bCheckin">📍 Realizar check-in</button>
+            <button class="btn btn-pri btn-lg" id="bCheckin" ${s.pagamentoStatus === "ajuste_pendente" ? "disabled" : ""}>📍 Realizar check-in</button>
+            ${s.pagamentoStatus === "ajuste_pendente" ? '<p class="card-sub">Aguarde a confirmação do pagamento adicional do cliente.</p>' : ""}
             <p class="card-sub" style="text-align:center;margin-top:8px">Valida a presença via geolocalização do dispositivo.</p>` : ""}
           ${s.status === "em_andamento" ? `
             <div class="barra verde" style="margin-bottom:8px"><span style="width:${pctCheck}%"></span></div>
             <div class="card-sub" style="margin-bottom:10px">Checklist: ${feitas}/${cheque.length} tarefas</div>
-            <button class="btn btn-verde btn-lg" id="bCheckout" ${pctCheck < 100 ? "disabled" : ""}>✅ Finalizar (check-out)</button>
+            <button class="btn btn-verde btn-lg" id="bCheckout" ${pctCheck < 100 || s.pagamentoStatus === "ajuste_pendente" || (diasDoContrato(s).length > 1 && diasDoContrato(s).at(-1) > hojeISO(0)) ? "disabled" : ""}>✅ Finalizar (check-out)</button>
+            ${diasDoContrato(s).length > 1 && diasDoContrato(s).at(-1) > hojeISO(0) ? `<p class="card-sub">Check-out final disponível no último dia do contrato: ${fmtDataLonga(diasDoContrato(s).at(-1))}.</p>` : ""}
             ${pctCheck < 100 ? `<p class="card-sub" style="text-align:center;margin-top:6px">Complete o checklist de qualidade para liberar o check-out.</p>` : ""}` : ""}
         </div>
       </div>
@@ -417,11 +427,13 @@ function viewProfServico(id) {
 
       <div class="flex servico-acoes" style="margin-top:6px">
         ${chatServicoAberto(s) ? `<button class="btn btn-contorno" id="bChat">💬 Falar com o Cliente</button>` : `<span class="card-sub">Chat encerrado ou ainda não liberado.</span>`}
+        ${s.status === "aceito" && !s.checkinAt ? '<button class="btn btn-contorno" id="bCancelarParticipacao">Cancelar participação com justificativa</button>' : ""}
       </div>`;
 
     if ($("#bCheckin")) $("#bCheckin").onclick = () => fazerCheckin(s, render);
     if ($("#bCheckout")) $("#bCheckout").onclick = () => fazerCheckout(s, cheque, feitas, render);
     if ($("#bChat")) $("#bChat").onclick = () => abrirChat(s);
+    if ($("#bCancelarParticipacao")) $("#bCancelarParticipacao").onclick = () => abrirCancelamentoServico(s, "profissional", () => navegar("/profissional/servicos"));
     if ($("#bAvaliarCliente")) $("#bAvaliarCliente").onclick = () => abrirAvaliacaoCliente(s, render);
     if ($("#bFoto")) $("#bFoto").onclick = () => {
       const opcoes = $("#opcoesFoto");
@@ -486,6 +498,7 @@ function abrirAvaliacaoCliente(s, render) {
 }
 
 function fazerCheckin(s, render) {
+  if (s.pagamentoStatus === "ajuste_pendente") { toast("Aguarde o pagamento adicional do cliente.", "erro"); return; }
   const concluir = (info) => {
     s.status = "em_andamento";
     s.checkinAt = `${hojeISO(0)} ${agoraHora()}`;
@@ -510,6 +523,8 @@ function fazerCheckin(s, render) {
 }
 
 function fazerCheckout(s, cheque, feitas, render) {
+  if (s.pagamentoStatus === "ajuste_pendente") { toast("O contrato ainda tem pagamento adicional pendente.", "erro"); return; }
+  if (diasDoContrato(s).length > 1 && diasDoContrato(s).at(-1) > hojeISO(0)) { toast("O check-out final só é permitido no último dia do contrato.", "erro"); return; }
   const pct = cheque.length ? Math.round((feitas / cheque.length) * 100) : 100;
   if (pct < 100) { toast("Complete o checklist de qualidade para finalizar.", "erro"); return; }
   confirmar(`<h3>Finalizar o serviço?</h3><p class="card-sub">Depois do check-out, cliente e profissional avaliam o atendimento. Operações confere as evidências antes de liberar o repasse de ${fmtBrl(liquidoDe(s))}.</p>`, () => {
