@@ -39,7 +39,8 @@ const ROTAS = {
 
   // Admin
   "/admin/dashboard": { fn: () => viewAdminDashboard(), perfil: "admin" },
-  "/admin/usuarios": { fn: () => viewAdminUsuarios(), perfil: "admin" },
+  "/admin/usuarios": { fn: () => viewGestaoUsuarios(), perfil: "admin" },
+  "/admin/comunicacao": { fn: () => viewComunicacaoEquipe(), perfil: "admin" },
   "/admin/moderacao": { fn: () => viewAdminModeracao(), perfil: "admin" },
   "/admin/monitoramento": { fn: () => viewAdminMonitoramento(), perfil: "admin" },
   "/admin/repasses": { fn: () => viewAdminRepasses(), perfil: "admin" },
@@ -116,6 +117,14 @@ function rotear() {
     voltarParaEquipe();
     return;
   }
+  if (sessao && base !== "/sair" && !rota.publico) {
+    const conta = usuarioAtual();
+    if (!conta || conta.excluido || (conta.acessoEstado && conta.acessoEstado !== "ativa")) {
+      toast("Esta conta está restrita ou pausada. Fale com o suporte.", "erro");
+      if (contaEquipeDemo && sessao.id === "adm-1") voltarParaEquipe(); else sair();
+      return;
+    }
+  }
   if (!rota.publico) {
     if (!sessao) { navegar("/login"); return; }
     if (rota.perfil && sessao.perfil !== rota.perfil) {
@@ -158,7 +167,7 @@ function rotear() {
 
 /* ---------- Atualização automática do PWA ---------- */
 let atualizacaoPwaEmCurso = false;
-const VERSAO_APP = "83";
+const VERSAO_APP = "84";
 async function conferirVersaoPublicada() {
   if (atualizacaoPwaEmCurso || !navigator.onLine) return;
   try {
@@ -190,7 +199,7 @@ if ("serviceWorker" in navigator) {
     window.location.reload();
   });
   window.addEventListener("load", () => {
-  navigator.serviceWorker.register("sw.js?v=83", { updateViaCache: "none" }).then((registro) => {
+  navigator.serviceWorker.register("sw.js?v=84", { updateViaCache: "none" }).then((registro) => {
       registro.update();
       conferirVersaoPublicada();
     }).catch(() => {});

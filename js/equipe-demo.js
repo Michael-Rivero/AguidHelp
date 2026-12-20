@@ -4,6 +4,7 @@ const ATALHO_EQUIPE = { icone: ICONES.equipe, label: "Equipe", hash: "/admin/equ
 const ATALHO_VOLTAR_EQUIPE = { icone: "↩", label: "Voltar à equipe", hash: "/admin/equipe/voltar" };
 const ATALHO_CHAMADOS = { icone: "📋", label: "Chamados", hash: "/admin/chamados" };
 const ATALHO_SUPORTE = { icone: ICONES.suporte, label: "Suporte", hash: "/admin/suporte" };
+const ATALHO_COMUNICACAO = { icone: ICONES.mensagens, label: "Equipe · mensagens", hash: "/admin/comunicacao" };
 const AREAS_EQUIPE = {
   administracao: {
     nome: "Administração", pessoa: "Helena Duarte", icone: ICONES.admin,
@@ -58,7 +59,7 @@ const CHAVE_DEMO_EQUIPE = "aguidhelp:demo-equipe";
 let contaEquipeDemo = null;
 
 function atalhosEquipeDemo() {
-  return AREAS_EQUIPE[contaEquipeDemo.area].atalhos;
+  return [...AREAS_EQUIPE[contaEquipeDemo.area].atalhos, ATALHO_COMUNICACAO];
 }
 
 function rotaPermitidaEquipeDemo(rota) {
@@ -83,7 +84,7 @@ function voltarParaEquipe() {
 function ativarContaEquipeDemo(id) {
   if (sessao?.perfil !== "admin" || sessao.id !== "adm-1" || !Object.hasOwn(AREAS_EQUIPE, id)) return false;
   const conta = DB.dados().admin.find((usuario) => usuario.id === `adm-${id}`);
-  if (!conta) return false;
+  if (!conta || conta.excluido || (conta.acessoEstado && conta.acessoEstado !== "ativa")) return false;
   DB.iniciarDemonstracao();
   contaEquipeDemo = conta;
   return true;
@@ -110,7 +111,7 @@ function viewAdminEquipe() {
           <div class="flex"><span class="item-icone" aria-hidden="true">${area.icone}</span><div><h3>${area.nome}</h3><p class="card-sub">${area.pessoa}</p></div></div>
           <p class="card-sub">${id}@aguidhelp.com${DB.dados().admin.find((usuario) => usuario.id === `adm-${id}`)?.senha === "Equipe@2026" ? " · senha inicial Equipe@2026" : ""}</p>
           <p>${area.resumo}</p>
-          <button type="button" class="btn btn-contorno btn-sm" data-area-demo="${id}" aria-label="Iniciar como ${area.pessoa}, ${area.nome}">Iniciar</button>
+          <button type="button" class="btn btn-contorno btn-sm" data-area-demo="${id}" aria-label="Iniciar como ${area.pessoa}, ${area.nome}" ${(() => { const conta = DB.dados().admin.find((u) => u.id === `adm-${id}`); return !conta || conta.excluido || (conta.acessoEstado && conta.acessoEstado !== "ativa") ? "disabled" : ""; })()}>Iniciar</button>
         </section>`).join("")}
     </div>`;
   $$("[data-area-demo]").forEach((botao) => {
@@ -186,7 +187,7 @@ function ligarDecisoesCadastroDemo(dados, render) {
       if (tipo === "Profissional" && destino === "aprovado") {
         pessoa.selos = [...new Set([...(pessoa.selos || []), "Perfil verificado"])];
       }
-      registrarAcaoEquipe(dados, `${mensagem} ${escaparTextoDemo(pessoa.nome)}${motivo ? " · " + escaparTextoDemo(motivo) : ""}`);
+      registrarGestaoUsuario(pessoa, mensagem, motivo);
       DB.salvarBase();
       fecharModal();
       render();

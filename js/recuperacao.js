@@ -230,7 +230,7 @@ function podeRedefinirAcessoAdministrativo() {
 }
 
 function podeCorrigirDadosCadastrais() {
-  return sessao?.perfil === "admin" && (!contaEquipeDemo || contaEquipeDemo.area === "atendimento");
+  return sessao?.perfil === "admin" && (!contaEquipeDemo || ["atendimento", "cadastros", "administracao"].includes(contaEquipeDemo.area));
 }
 
 function viewTrocaSenhaObrigatoria() {
@@ -280,8 +280,7 @@ function abrirRedefinicaoAdministrativa(usuario, aoRedefinir = null) {
       usuario.senhaTemporariaUsada = false;
     }
     if (limpar) { delete usuario.recuperacao; usuario.recuperacaoPendente = true; }
-    const dados = DB.dados();
-    dados.logs.unshift({ id: uid("log"), data: `${hojeISO(0)} ${agoraHora()}`, msg: `Acesso de ${usuario.nome} redefinido por ${contaEquipeDemo ? "Administração" : "Administrador"}.` });
+    registrarGestaoUsuario(usuario, "Acesso redefinido", `${gerar ? "Senha provisória" : ""}${gerar && limpar ? " e " : ""}${limpar ? "perguntas de segurança" : ""}`);
     DB.salvar();
     if (aoRedefinir) aoRedefinir({ senha: gerar, perguntas: limpar });
     if (gerar) {

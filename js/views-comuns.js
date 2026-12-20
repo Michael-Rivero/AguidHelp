@@ -142,6 +142,7 @@ function entrar(id, perfil, acessoDemo = false) {
   else if (perfil === "profissional") u = dados.usuarios.profissionais.find((x) => x.id === id);
   else u = dados.admin.find((x) => x.id === id);
   if (!u) { toast("Usuário não encontrado.", "erro"); return; }
+  if (u.excluido || (u.acessoEstado && u.acessoEstado !== "ativa")) { toast("Esta conta está restrita ou pausada. Fale com o suporte.", "erro"); return; }
   if (u.senhaTemporaria && (u.senhaTemporariaUsada || acessoDemo)) { toast("Conclua a redefinição com a senha provisória recebida pelo Suporte.", "erro"); return; }
   if (u.senhaTemporaria) { u.senhaTemporariaUsada = true; DB.salvar(); }
   sessao = { id: u.id, perfil };
@@ -380,6 +381,7 @@ function montarMenus() {
       ATALHO_EQUIPE,
       ATALHO_CHAMADOS,
       ATALHO_SUPORTE,
+      ATALHO_COMUNICACAO,
       { icone: ICONES.usuarios, label: "Usuários", hash: "/admin/usuarios" },
       { icone: ICONES.moderacao, label: "Aprovações", hash: "/admin/moderacao" },
       { icone: ICONES.monitor, label: "Monitoramento", hash: "/admin/monitoramento" },

@@ -163,14 +163,14 @@ function renderSuporteFlutuante() {
   const publica = ["/login", "/cadastro", "/recuperar", "/ajuda-acesso", "/ajuda-cadastro"].includes(rota);
   const acessoPublico = ["/login", "/cadastro", "/recuperar"].includes(rota);
   const acessoUsuario = !publica && rota !== "/sair" && !!sessao && ["cliente", "profissional"].includes(sessao.perfil);
-  const acessoEquipe = !publica && rota !== "/sair" && sessao?.perfil === "admin" && !!contaEquipeDemo;
+  const acessoEquipe = !publica && rota !== "/sair" && rota !== "/admin/comunicacao" && sessao?.perfil === "admin";
   const visivel = acessoPublico || acessoUsuario || acessoEquipe;
   botao.hidden = !visivel;
   botao.style.display = visivel ? "flex" : "none";
-  const descricao = rota === "/cadastro" ? "Ajuda com o cadastro" : acessoEquipe ? "Falar com o Administrador" : "Falar com o suporte";
+  const descricao = rota === "/cadastro" ? "Ajuda com o cadastro" : acessoEquipe ? "Mensagens da equipe" : "Falar com o suporte";
   botao.setAttribute("aria-label", descricao);
   botao.title = descricao;
-  botao.onclick = rota === "/cadastro" ? () => navegar("/ajuda-cadastro") : (rota === "/login" || rota === "/recuperar") ? () => navegar("/ajuda-acesso") : acessoUsuario ? () => abrirConversaSuporte(usuarioAtual()) : acessoEquipe ? () => abrirSuporteEquipe(contaEquipeDemo) : null;
+  botao.onclick = rota === "/cadastro" ? () => navegar("/ajuda-cadastro") : (rota === "/login" || rota === "/recuperar") ? () => navegar("/ajuda-acesso") : acessoUsuario ? () => abrirConversaSuporte(usuarioAtual()) : acessoEquipe ? () => navegar("/admin/comunicacao") : null;
 }
 
 function viewSuporteUsuario() {
@@ -199,7 +199,6 @@ function viewSuporteAdmin(filtro = "todos") {
   if (!podeVerSuporte()) return;
   const modulo = moduloAtendimento();
   const conversas = modulo.conversas;
-  const conversasEquipe = !contaEquipeDemo ? modulo.suporteEquipe.slice().sort((a, b) => (b.mensagens.at(-1)?.data || "").localeCompare(a.mensagens.at(-1)?.data || "")) : [];
   const pedidosAcesso = modulo.solicitacoesAcesso.filter((pedido) => pedido.estado !== "concluido" && (!contaEquipeDemo || pedido.area === contaEquipeDemo.area));
   const duvidasCadastro = modulo.duvidasCadastro.filter((duvida) => duvida.estado !== "finalizado" && (!contaEquipeDemo || duvida.area === contaEquipeDemo.area));
   const pessoas = pessoasSuporte().filter((pessoa) => filtro === "todos" || pessoa.perfil === filtro);
@@ -210,9 +209,7 @@ function viewSuporteAdmin(filtro = "todos") {
   $("#app").innerHTML = `
     <h2>Mensagens de suporte</h2>
     <p class="card-sub">Caixa de entrada compartilhada entre Atendimento e Administrador.</p>
-    ${!contaEquipeDemo ? `<div class="card"><h3>Suporte interno da equipe</h3><p class="card-sub" style="margin:8px 0">Conversa privada entre cada área administrativa e o Administrador.</p>
-      ${conversasEquipe.length ? conversasEquipe.map((conversa) => { const membro = DB.dados().admin.find((u) => u.id === conversa.usuarioId); return `<button class="item suporte-conversa" type="button" data-suporte-equipe="${texto(conversa.id)}"><span class="item-corpo"><b>${texto(membro?.nome || "Equipe")}</b><span class="item-sub">${texto(conversa.id)} · ${texto(conversa.mensagens.at(-1)?.texto || "Sem mensagem")}</span></span><span class="chip ${conversa.estado === "finalizado" ? "chip-verde" : "chip-ambar"}">${conversa.estado === "finalizado" ? "Finalizado" : "Aberto"}</span></button>`; }).join("") : '<p class="card-sub">Nenhuma mensagem interna.</p>'}
-    </div>` : ""}
+    <div class="card suporte-cabecalho"><div><h3>Comunicação interna</h3><p class="card-sub">Grupo de toda a equipe e conversas privadas entre membros.</p></div><a class="btn btn-contorno btn-sm" href="#/admin/comunicacao">Abrir mensagens da equipe</a></div>
     <div class="card"><h3>Dúvidas sobre cadastro</h3><p class="card-sub" style="margin:8px 0">Perguntas enviadas antes de criar uma conta. A resposta é entregue pela equipe usando o canal informado.</p>
       ${duvidasCadastro.length ? duvidasCadastro.map((duvida) => `<button class="item suporte-conversa" type="button" data-duvida-cadastro="${texto(duvida.id)}"><span class="item-corpo"><b>${texto(duvida.id)} · ${texto(duvida.nome)}</b><span class="item-sub">${texto(duvida.contato)} · ${texto(duvida.pergunta)}</span></span><span class="chip chip-ambar">${duvida.area === "cadastros" ? "Cadastros" : "Atendimento"}</span></button>`).join("") : '<p class="card-sub">Nenhuma dúvida sobre cadastro nesta área.</p>'}
     </div>
@@ -241,11 +238,6 @@ function viewSuporteAdmin(filtro = "todos") {
   $("#filtroSuporte").value = filtro;
   $("#filtroSuporte").onchange = (evento) => viewSuporteAdmin(evento.target.value);
   const atualizar = () => viewSuporteAdmin(filtro);
-  $$('[data-suporte-equipe]').forEach((botao) => botao.onclick = () => {
-    const conversa = modulo.suporteEquipe.find((item) => item.id === botao.dataset.suporteEquipe);
-    const membro = DB.dados().admin.find((u) => u.id === conversa?.usuarioId);
-    if (membro) abrirSuporteEquipe(membro, atualizar, conversa);
-  });
   $$('[data-duvida-cadastro]').forEach((botao) => botao.onclick = () => abrirDuvidaCadastro(modulo.duvidasCadastro.find((item) => item.id === botao.dataset.duvidaCadastro), atualizar));
   $$('[data-pedido-acesso]').forEach((botao) => botao.onclick = () => abrirPedidoAcesso(modulo.solicitacoesAcesso.find((item) => item.id === botao.dataset.pedidoAcesso), atualizar));
   $$("[data-conversa-suporte]").forEach((botao) => {

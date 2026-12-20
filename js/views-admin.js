@@ -312,7 +312,7 @@ function abrirCorrecaoCadastral(usuario, tipo, atualizar = () => {}, protocoloIn
     usuario.emailVerificado = true;
     if (telefone) usuario.telefoneVerificado = true;
     if (tipo === "Cliente" && campos.includes("nome")) dados.servicos.filter((s) => s.idCliente === usuario.id).forEach((s) => { s.nomeCliente = nome; });
-    dados.logs.unshift({ id: uid("log"), data: `${hojeISO(0)} ${agoraHora()}`, msg: `Dados de ${tipo.toLowerCase()} corrigidos por ${autorAtendimento()}. Protocolo ${protocolo}. Campos: ${campos.join(", ")}.` });
+    registrarGestaoUsuario(usuario, `Dados de ${tipo.toLowerCase()} corrigidos · campos: ${campos.join(", ")}`, `Protocolo ${protocolo}`);
     DB.salvar();
     fecharModal();
     atualizar();
@@ -349,7 +349,6 @@ function viewAdminModeracao() {
                     ${!p.excluido ? `<button class="btn btn-ghost btn-sm" data-docs="${p.id}">📄</button>
                     ${contaEquipeDemo ? botoesDecisaoCadastroDemo(p, "Profissional") : `${p.status !== "aprovado" ? `<button class="btn btn-verde btn-sm" data-aprov="${p.id}">Aprovar</button>` : ""}
                     ${p.status !== "reprovado" ? `<button class="btn btn-vermelho btn-sm" data-reprov="${p.id}">Reprovar</button>` : ""}`}` : `<span class="card-sub">Sem ações</span>`}
-                    ${!p.excluido && !contaEquipeDemo ? `<button class="btn btn-vermelho btn-sm" data-remover-cadastro="${p.id}">Excluir dados</button>` : ""}
                   </div>
                 </td>
               </tr>`).join("")}
@@ -370,7 +369,7 @@ function viewAdminModeracao() {
       $("#dFecha").onclick = fecharModal;
       if ($("#dAprovaTodos")) $("#dAprovaTodos").onclick = () => {
         p.documentos.forEach((d) => { if (d.status === "em_analise") d.status = "aprovado"; });
-        if (contaEquipeDemo) registrarAcaoEquipe(dados, `Documentos em análise aprovados para ${escaparTextoDemo(p.nome)}.`);
+        registrarGestaoUsuario(p, "Documentos em análise aprovados");
         DB.salvar(); fecharModal(); render(); toast("Documentos aprovados.");
       };
     });
@@ -381,7 +380,7 @@ function viewAdminModeracao() {
         if (!documentosProfissionalAprovados(p)) { toast("Aprove os quatro documentos obrigatórios primeiro.", "erro"); return; }
         p.status = "aprovado";
         p.selos = ["Perfil verificado"];
-        dados.logs.unshift({ id: uid("log"), data: `${hojeISO(0)} ${agoraHora()}`, msg: `${p.nome} aprovado(a) pela curadoria.` });
+        registrarGestaoUsuario(p, "Cadastro aprovado pela curadoria");
         DB.salvar(); render(); toast(`${p.nome} aprovado! ✅`);
       });
     });
@@ -405,31 +404,9 @@ function viewAdminModeracao() {
       $("#rConfirma").onclick = () => {
         p.status = "reprovado";
         p.motivoRecusa = $("#rMotivo").value;
-        dados.logs.unshift({ id: uid("log"), data: `${hojeISO(0)} ${agoraHora()}`, msg: `${p.nome} reprovado(a): ${p.motivoRecusa}` });
+        registrarGestaoUsuario(p, "Cadastro reprovado pela curadoria", p.motivoRecusa);
         DB.salvar(); fecharModal(); render(); toast("Cadastro reprovado.");
       };
-    });
-    $$('[data-remover-cadastro]').forEach((b) => b.onclick = () => {
-      const p = lista.find((x) => x.id === b.dataset.removerCadastro);
-      if (!p) return;
-      const relacionados = dados.servicos.filter((s) => s.idProfissional === p.id);
-      const texto = relacionados.length
-        ? `Os dados pessoais serão apagados e ${relacionados.length} serviço(s) permanecerão apenas como histórico anonimizado. O mesmo CPF poderá ser cadastrado novamente.`
-        : "Todos os dados pessoais serão apagados e o cadastro será removido. O mesmo CPF poderá ser cadastrado novamente.";
-      confirmar(`<h3>Excluir dados pessoais de ${p.nome}?</h3><p class="card-sub">${texto}</p>`, () => {
-        if (relacionados.length) {
-          anonimizarDadosUsuario(dados, p, "Profissional");
-          toast("Dados pessoais apagados; histórico anonimizado.", "ok");
-        } else {
-          removerDadosAtendimento(dados, p.id);
-          const indice = dados.usuarios.profissionais.findIndex((x) => x.id === p.id);
-          if (indice >= 0) dados.usuarios.profissionais.splice(indice, 1);
-          toast("Dados pessoais apagados e cadastro removido.", "ok");
-        }
-        dados.logs.unshift({ id: uid("log"), data: `${hojeISO(0)} ${agoraHora()}`, msg: "Profissional: dados pessoais excluídos pela administração; histórico preservado de forma anonimizada." });
-        DB.salvar();
-        render();
-      });
     });
   };
   render();
