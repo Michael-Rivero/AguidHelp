@@ -291,7 +291,8 @@ function viewClienteServico(id) {
         <div class="linha"><span>Local</span><b>${formatarEndereco(s.endereco)}</b></div>
         <div class="linha"><span>Duração</span><b>${horaHoras(s.duracaoMin)}</b></div>
         <div class="linha"><span>Adicionais</span><b>${s.adicionais.length ? s.adicionais.join(", ") : "—"}</b></div>
-        <div class="linha"><span>Valor pago</span><b class="montante">${fmtBrl(s.valor)}</b></div>
+        <div class="linha"><span>Valor do contrato após ajustes</span><b class="montante">${fmtBrl(s.valor)}</b></div>
+        ${s.diarias?.length ? `<div class="linha"><span>Valor contratado</span><b>${fmtBrl(s.valorContratado || s.valor)}</b></div>${s.reembolsoPendente ? `<p class="aviso aviso-alerta">Devolução de ${fmtBrl(s.reembolsoPendente)} pendente.</p>` : ""}${s.reembolsoConcluido ? `<p class="aviso aviso-info">Devolução registrada: ${fmtBrl(s.reembolsoConcluido)}.</p>` : ""}` : ""}
         ${diasDoContrato(s).length > 1 ? `<div class="linha"><span>Dias do contrato</span><b>${diasDoContrato(s).map(fmtDataCurta).join(", ")}</b></div>` : ""}
         ${s.pagamentoStatus === "ajuste_pendente" ? '<p class="aviso aviso-alerta">Há um pagamento adicional pendente pelos dias incluídos. Contate o Suporte para concluir.</p>' : ""}
         ${prof ? `<div class="linha"><span>Profissional</span><b>${prof.nome} ${prof.avaliacaoMedia ? estrelasHtml(prof.avaliacaoMedia) : ""}</b></div>` : ""}
@@ -301,6 +302,8 @@ function viewClienteServico(id) {
         ${timelineServico(s)}
       </div>
     </div>
+
+    ${s.diarias?.length ? fichaDiarias(s) : ""}
 
     ${["aceito", "em_andamento", "concluido", "avaliado"].includes(s.status) ? `<div class="card"><div class="flex-between"><h3>📸 Evidências do serviço</h3><button type="button" class="btn btn-ghost btn-sm" id="bAtualizarEvidencias">Atualizar</button></div>${evidenciasServicoHtml(s)}${s.observacoes ? `<p class="card-sub"><b>Observações:</b> ${escaparTextoDemo(s.observacoes)}</p>` : ""}</div>` : ""}
 
@@ -366,7 +369,7 @@ function abrirAvaliacao(s) {
 
     // Recalcula reputação do profissional (RF13 → RF10)
     const dados = DB.dados();
-    const aval = dados.servicos.filter((x) => x.idProfissional === prof.id && x.avaliacao);
+    const aval = prof ? dados.servicos.filter((x) => (x.diarias?.length ? x.diarias.some((d) => d.idProfissional === prof.id && d.status === "concluida") : x.idProfissional === prof.id) && x.avaliacao) : [];
     if (prof) {
       prof.avaliacoesN = aval.length;
       prof.avaliacaoMedia = aval.reduce((t, x) => t + x.avaliacao.nota, 0) / (aval.length || 1);

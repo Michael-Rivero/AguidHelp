@@ -441,7 +441,7 @@ function viewAdminMonitoramento() {
     <section class="card" style="margin-top:14px"><div class="flex-between"><div><h3>Todos os agendamentos</h3><p class="card-sub">Abra qualquer serviço para consultar e resolver alterações administrativas.</p></div><span class="tag">${dados.servicos.length}</span></div><div class="operacao-lista">${dados.servicos.map((s) => `<button class="operacao-resumo" type="button" data-admin-servico="${escaparTextoDemo(s.id)}"><span><b>${escaparTextoDemo(s.tipo)} · ${escaparTextoDemo(s.id)}</b><small>${escaparTextoDemo(s.nomeCliente || "Cliente")} · ${escaparTextoDemo(fmtDataCurta(s.data))} às ${escaparTextoDemo(formatarHorario(s.hora))}</small></span>${chipStatus(s.status)}</button>`).join("") || '<p class="card-sub">Nenhum serviço cadastrado.</p>'}</div></section>
     ${aguardandoConfirmacao.length ? `<section class="card" style="margin-top:14px"><h3>Finalizações aguardando confirmação</h3><p class="card-sub">Confira checklist, foto e avaliações das duas partes antes de encerrar o chat do serviço.</p><div class="lista">${aguardandoConfirmacao.map((s) => {
       const pendencias = pendenciasFinalizacao(s);
-      return `<div class="card"><h3>${escaparTextoDemo(s.tipo)} — ${escaparTextoDemo(s.nomeCliente)}</h3><p class="card-sub">${formatarEndereco(s.endereco)} · ${s.id}</p><h4 style="margin-top:12px">Fotos e evidências</h4>${evidenciasServicoHtml(s)}${s.observacoes ? `<p class="card-sub"><b>Observações:</b> ${escaparTextoDemo(s.observacoes)}</p>` : ""}<p class="card-sub">Avaliação do cliente: ${s.avaliacao ? `${s.avaliacao.nota}/5` : "pendente"} · Avaliação do profissional: ${s.avaliacaoProfissional ? `${s.avaliacaoProfissional.nota}/5` : "pendente"}</p>${pendencias.length ? `<p class="aviso aviso-info">Falta: ${pendencias.join(", ")}.</p>` : `<label class="flex" style="margin:14px 0"><input type="checkbox" data-revisao-operacao="${s.id}" /> Conferi o serviço e as evidências</label><button class="btn btn-pri btn-sm" data-confirmar-operacao="${s.id}" disabled>Confirmar finalização</button>`}</div>`;
+      return `<div class="card"><h3>${escaparTextoDemo(s.tipo)} — ${escaparTextoDemo(s.nomeCliente)}</h3><p class="card-sub">${formatarEndereco(s.endereco)} · ${s.id}</p>${s.diarias?.length ? fichaDiarias(s) : `<h4 style="margin-top:12px">Fotos e evidências</h4>${evidenciasServicoHtml(s)}`}${s.observacoes ? `<p class="card-sub"><b>Observações:</b> ${escaparTextoDemo(s.observacoes)}</p>` : ""}<p class="card-sub">Avaliação do cliente: ${s.avaliacao ? `${s.avaliacao.nota}/5` : "pendente"} · Avaliação do profissional: ${s.avaliacaoProfissional ? `${s.avaliacaoProfissional.nota}/5` : "pendente"}</p>${pendencias.length ? `<p class="aviso aviso-info">Falta: ${pendencias.join(", ")}.</p>` : `<label class="flex" style="margin:14px 0"><input type="checkbox" data-revisao-operacao="${s.id}" /> Conferi o serviço e as evidências</label><button class="btn btn-pri btn-sm" data-confirmar-operacao="${s.id}" disabled>Confirmar finalização</button>`}</div>`;
     }).join("")}</div></section>` : ""}`;
   $("#bRecarregar").onclick = async () => {
     if (CLOUD.connected) await CLOUD.pull();
@@ -473,10 +473,10 @@ function viewAdminRepasses() {
   const app = $("#app");
   const dados = DB.dados();
   const render = () => {
-    const concluidos = dados.servicos.filter((s) => s.idProfissional && ["concluido", "avaliado"].includes(s.status) && !s.repasseEm);
+    const concluidos = dados.servicos.filter((s) => (s.diarias?.length ? profissionaisDaDiaria(s).length : s.idProfissional) && ["concluido", "avaliado"].includes(s.status) && !s.repasseEm);
     const aptos = concluidos.filter(prontoParaRepasse);
-    const totalApto = aptos.reduce((soma, s) => soma + liquidoDe(s), 0);
-    const totalEmValidacao = concluidos.filter((s) => !prontoParaRepasse(s)).reduce((soma, s) => soma + liquidoDe(s), 0);
+    const totalApto = aptos.reduce((soma, s) => soma + liquidoDoContrato(s), 0);
+    const totalEmValidacao = concluidos.filter((s) => !prontoParaRepasse(s)).reduce((soma, s) => soma + liquidoDoContrato(s), 0);
 
     app.innerHTML = `
       <h2>🔄 Conciliação e repasses</h2>
@@ -492,12 +492,19 @@ function viewAdminRepasses() {
           const p = dados.usuarios.profissionais.find((u) => u.id === s.idProfissional);
           const pendencias = pendenciasFinalizacao(s);
           const situacao = pendencias.length ? `Falta: ${pendencias.join(", ")}` : !s.operacaoConfirmadaEm ? "Aguardando Operações" : "Apto";
-          return `<tr><td><b>${s.id}</b><div class="card-sub">${s.tipo}</div></td><td>${p ? escaparTextoDemo(p.nome) : "—"}</td><td class="montante">${fmtBrl(liquidoDe(s))}</td><td>${situacao}</td><td><button class="btn btn-verde btn-sm" data-repasse="${s.id}" ${prontoParaRepasse(s) ? "" : "disabled"}>Repassar</button></td></tr>`;
+          return `<tr><td><b>${s.id}</b><div class="card-sub">${s.tipo}</div></td><td>${s.diarias?.length ? profissionaisDaDiaria(s).map((id) => escaparTextoDemo(dados.usuarios.profissionais.find((u) => u.id === id)?.nome || id)).join(", ") : p ? escaparTextoDemo(p.nome) : "—"}</td><td class="montante">${fmtBrl(liquidoDoContrato(s))}</td><td>${situacao}</td><td><button class="btn btn-verde btn-sm" data-repasse="${s.id}" ${prontoParaRepasse(s) ? "" : "disabled"}>Repassar</button></td></tr>`;
         }).join("") || '<tr><td colspan="5">Nenhum serviço concluído aguardando repasse.</td></tr>'}</tbody>
       </table></div>`;
 
     const repassar = (s) => {
       if (!prontoParaRepasse(s)) { toast("O serviço ainda tem validações pendentes.", "erro"); return; }
+      if (s.diarias?.length) {
+        const repasses = s.diarias.filter((d) => d.status === "concluida" && d.idProfissional).map((d) => ({ data: d.data, profissionalId: d.idProfissional, valor: liquidoDaDiaria(d) }));
+        if (!repasses.length || repasses.some((r) => !dados.usuarios.profissionais.some((p) => p.id === r.profissionalId))) return;
+        s.repasseEm = `${hojeISO(0)} ${agoraHora()}`; s.repassesDiarias = repasses;
+        repasses.forEach((r) => { const p = dados.usuarios.profissionais.find((u) => u.id === r.profissionalId); p.saldoDisponivel = Math.round((Number(p.saldoDisponivel || 0) + r.valor) * 100) / 100; p.extrato = p.extrato || []; p.extrato.unshift({ data: hojeISO(0), desc: `Repasse da diária ${r.data} · ${s.id} (simulado)`, valor: r.valor }); });
+        registrarAcaoEquipe(dados, `Repasses por diária do serviço ${s.id}: ${fmtBrl(liquidoDoContrato(s))}.`); DB.salvar(); render(); return;
+      }
       const p = dados.usuarios.profissionais.find((u) => u.id === s.idProfissional);
       if (!p) return;
       const valor = Math.round(liquidoDe(s) * 100) / 100;
@@ -515,7 +522,7 @@ function viewAdminRepasses() {
     $$("[data-repasse]").forEach((botao) => botao.onclick = () => {
       const s = dados.servicos.find((item) => item.id === botao.dataset.repasse);
       if (!s || !prontoParaRepasse(s)) return;
-      confirmar(`<h3>Repassar ${s.id}?</h3><p class="card-sub">Valor: ${fmtBrl(liquidoDe(s))}.</p>`, () => repassar(s));
+      confirmar(`<h3>Repassar ${s.id}?</h3><p class="card-sub">Valor: ${fmtBrl(liquidoDoContrato(s))}.</p>`, () => repassar(s));
     });
   };
   render();

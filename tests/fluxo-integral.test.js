@@ -32,7 +32,7 @@ const contexto = {
   toast() {}, confirmar: (_texto, acao) => acao(),
 };
 vm.createContext(contexto);
-for (const arquivo of ["views-comuns.js", "views-cliente.js", "views-profissional.js", "views-admin.js"]) {
+for (const arquivo of ["views-comuns.js", "views-cliente.js", "views-profissional.js", "views-admin.js", "diarias-servico.js"]) {
   vm.runInContext(fs.readFileSync(path.join(__dirname, "../js", arquivo), "utf8"), contexto);
 }
 

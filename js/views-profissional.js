@@ -268,12 +268,14 @@ function viewProfMural() {
     app.innerHTML = `<div class="card vazio">🔒 O mural de oportunidades fica disponível após a aprovação do cadastro.</div>`;
     return;
   }
-  const ops = dados.servicos.filter((s) => s.status === "oportunidade" && s.pagamentoStatus === "confirmado" && !(s.recusasProfissionais || []).some((r) => r.profissionalId === u.id));
+  const ops = dados.servicos.filter((s) => !s.diarias?.length && s.status === "oportunidade" && s.pagamentoStatus === "confirmado" && !(s.recusasProfissionais || []).some((r) => r.profissionalId === u.id));
+  const vagasDiarias = dados.servicos.flatMap((s) => (s.diarias || []).filter((d) => s.pagamentoStatus === "confirmado" && (!u.areas?.length || u.areas.includes(s.tipo)) && ["publicada", "convite"].includes(d.status) && !d.idProfissional && (d.status === "publicada" || d.convites?.includes(u.id)) && !d.recusas?.some((r) => r.profissionalId === u.id)).map((d) => ({ s, d })));
   const render = () => {
     app.innerHTML = `
       <h2>🗂️ Oportunidades disponíveis</h2>
       <p class="card-sub" style="margin-bottom:14px">Encontre serviços disponíveis na sua região e escolha os que deseja aceitar.</p>
       <div class="lista">
+        ${vagasDiarias.map(({ s, d }) => `<div class="card"><h3>${escaparTextoDemo(s.tipo)} · diária de ${escaparTextoDemo(fmtDataLonga(d.data))}</h3><p class="card-sub">${d.status === "convite" ? "Convite especial da plataforma" : "Diária publicada por Operações"} · ${escaparTextoDemo(formatarEndereco(s.endereco))}</p><div class="linha"><span>Valor líquido</span><b>${fmtBrl(liquidoDaDiaria(d))}</b></div><div class="flex"><button class="btn btn-verde btn-sm" data-aceitar-diaria="${s.id}|${d.data}">Aceitar diária</button><button class="btn btn-contorno btn-sm" data-recusar-diaria="${s.id}|${d.data}">Recusar</button></div></div>`).join("")}
         ${ops.length ? ops.map((s) => `
           <div class="card">
             <div class="flex-between" style="margin-bottom:8px">
@@ -289,8 +291,18 @@ function viewProfMural() {
               <button class="btn btn-verde" style="flex:1" data-aceita="${s.id}">✓ Aceitar</button>
               <button class="btn btn-contorno" style="flex:1" data-recusa="${s.id}">✕ Recusar</button>
             </div>
-          </div>`).join("") : `<div class="card vazio">Nenhuma oportunidade no momento. Novas ofertas chegam quando clientes agendam! 🧹</div>`}
+            </div>`).join("") : !vagasDiarias.length ? `<div class="card vazio">Nenhuma oportunidade no momento. Novas ofertas chegam quando clientes agendam! 🧹</div>` : ""}
       </div>`;
+
+    $$('[data-aceitar-diaria]').forEach((b) => b.onclick = () => {
+      const [id, data] = b.dataset.aceitarDiaria.split("|"); const s = dados.servicos.find((x) => x.id === id); const d = s?.diarias?.find((x) => x.data === data);
+      if (!d || d.idProfissional || !["publicada", "convite"].includes(d.status)) return;
+      d.idProfissional = u.id; d.status = "aceita"; resumoDiarias(s); registrarMudancaServico(s, `Diária ${data} aceita por ${u.nome}`); DB.salvar(); viewProfMural();
+    });
+    $$('[data-recusar-diaria]').forEach((b) => b.onclick = () => {
+      const [id, data] = b.dataset.recusarDiaria.split("|"); const s = dados.servicos.find((x) => x.id === id); const d = s?.diarias?.find((x) => x.data === data);
+      if (!d) return; d.recusas = d.recusas || []; d.recusas.push({ profissionalId: u.id, data: new Date().toISOString() }); registrarMudancaServico(s, `Convite da diária ${data} recusado por ${u.nome}`); DB.salvar(); viewProfMural();
+    });
 
     $$("[data-aceita]").forEach((b) => b.onclick = () => {
       const s = ops.find((x) => x.id === b.dataset.aceita);
@@ -323,7 +335,7 @@ function viewProfServicos() {
   const app = $("#app");
   const u = usuarioAtual();
   const dados = DB.dados();
-  const meus = dados.servicos.filter((s) => s.idProfissional === u.id).sort((a, b) => (b.data + b.hora).localeCompare(a.data + a.hora));
+  const meus = dados.servicos.filter((s) => s.diarias?.length ? s.diarias.some((d) => d.idProfissional === u.id) : s.idProfissional === u.id).sort((a, b) => (b.data + b.hora).localeCompare(a.data + a.hora));
   app.innerHTML = `
     <h2>📅 Agendamentos e serviços</h2>
     <p class="card-sub" style="margin-bottom:14px">Agenda de serviços aceitos e histórico.</p>
@@ -358,7 +370,8 @@ function viewProfServico(id) {
   const dados = DB.dados();
   const s = dados.servicos.find((x) => x.id === id);
   const u = usuarioAtual();
-  if (!s || s.idProfissional !== u?.id) { toast("Serviço não encontrado.", "erro"); navegar("/profissional/servicos"); return; }
+  if (!s || (s.diarias?.length ? !s.diarias.some((d) => d.idProfissional === u?.id) : s.idProfissional !== u?.id)) { toast("Serviço não encontrado.", "erro"); navegar("/profissional/servicos"); return; }
+  if (s.diarias?.length) { viewProfServicoDiario(s, u); return; }
   const cfg = dados.config;
   const cheque = s.checklist && s.checklist.length ? s.checklist : cfg.checklist[s.tipo] ? cfg.checklist[s.tipo].map((t) => ({ tarefa: t, feita: false })) : [];
   const render = () => {
@@ -545,10 +558,12 @@ function viewProfFinanceiro() {
   const app = $("#app");
   const u = usuarioAtual();
   const dados = DB.dados();
-  const meus = dados.servicos.filter((s) => s.idProfissional === u.id);
-  const totalBruto = meus.filter((s) => ["concluido", "avaliado"].includes(s.status)).reduce((t, s) => t + brutoDe(s), 0);
-  const totalLiquido = meus.filter((s) => ["concluido", "avaliado"].includes(s.status)).reduce((t, s) => t + liquidoDe(s), 0);
-  const totalPendente = meus.filter((s) => ["concluido", "avaliado"].includes(s.status) && !s.repasseEm).reduce((t, s) => t + liquidoDe(s), 0);
+  const meus = dados.servicos.filter((s) => s.diarias?.length ? s.diarias.some((d) => d.idProfissional === u.id) : s.idProfissional === u.id);
+  const ganhoMeu = (s) => s.diarias?.length ? s.diarias.filter((d) => d.status === "concluida" && d.idProfissional === u.id).reduce((n, d) => n + liquidoDaDiaria(d), 0) : liquidoDe(s);
+  const brutoMeu = (s) => s.diarias?.length ? s.diarias.filter((d) => d.status === "concluida" && d.idProfissional === u.id).reduce((n, d) => n + Number(d.valor || 0), 0) : brutoDe(s);
+  const totalBruto = meus.filter((s) => ["concluido", "avaliado"].includes(s.status)).reduce((t, s) => t + brutoMeu(s), 0);
+  const totalLiquido = meus.filter((s) => ["concluido", "avaliado"].includes(s.status)).reduce((t, s) => t + ganhoMeu(s), 0);
+  const totalPendente = meus.filter((s) => ["concluido", "avaliado"].includes(s.status) && !s.repasseEm).reduce((t, s) => t + ganhoMeu(s), 0);
 
   const render = () => {
     app.innerHTML = `

@@ -600,6 +600,17 @@ function documentosProfissionalAprovados(p) {
 
 function pendenciasFinalizacao(s) {
   const pendencias = [];
+  if (s.diarias?.length) {
+    if (s.pagamentoStatus !== "confirmado") pendencias.push("pagamento do cliente");
+    if (s.diarias.some((d) => !["concluida", "sem_cobertura"].includes(d.status))) pendencias.push("diárias ainda abertas");
+    if (s.diarias.some((d) => d.status === "concluida" && (!d.checkinAt || !d.checkoutAt))) pendencias.push("check-in e check-out por dia");
+    if (s.diarias.some((d) => d.status === "concluida" && (!d.checklist?.length || d.checklist.some((x) => !x.feita)))) pendencias.push("checklist por dia");
+    if (s.diarias.some((d) => d.status === "concluida" && !(d.evidencias || []).some((x) => typeof x === "object" && x.imagem))) pendencias.push("foto por dia");
+    if (s.diarias.some((d) => d.status === "concluida" && !d.avaliacaoProfissional)) pendencias.push("avaliação do profissional por dia");
+    if (!s.avaliacao) pendencias.push("avaliação do cliente");
+    if (s.reembolsoPendente) pendencias.push("devolução ao cliente");
+    return pendencias;
+  }
   if (s.diasContrato?.length > 1 && (!s.checkoutAt || s.checkoutAt.slice(0, 10) < [...s.diasContrato].sort().at(-1))) pendencias.push("último dia do contrato");
   if (s.pagamentoStatus !== "confirmado") pendencias.push("pagamento do cliente");
   if (!s.checkinAt || !s.checkoutAt || !["concluido", "avaliado"].includes(s.status)) pendencias.push("check-in e check-out");

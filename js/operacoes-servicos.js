@@ -85,7 +85,8 @@ function viewAdminServico(id) {
       </section>
       <section class="card"><h3>📍 Dados do serviço</h3><div class="linha"><span>Endereço</span><b>${t(formatarEndereco(s.endereco))}</b></div><div class="linha"><span>Escopo</span><b>${t(s.comodos ? s.comodos + " cômodos" : s.areaM2 ? s.areaM2 + " m²" : "—")}</b></div><div class="linha"><span>Adicionais</span><b>${t((s.adicionais || []).join(", ") || "—")}</b></div><p class="card-sub">Observações: ${t(s.observacoes || "Nenhuma")}</p><div class="linha"><span>Check-in</span><b>${t(s.checkinAt || "Pendente")}</b></div><div class="linha"><span>Check-out</span><b>${t(s.checkoutAt || "Pendente")}</b></div></section>
     </div>
-    ${s.reembolsoStatus === "pendente" ? '<div class="aviso aviso-alerta">Cancelamento pré-pago: reembolso pendente de análise pelo Financeiro e Suporte.</div>' : ""}
+    ${painelDiariasAdmin(s, profissionais)}
+    ${s.reembolsoStatus === "pendente" && !s.diarias?.length ? '<div class="aviso aviso-alerta">Cancelamento pré-pago: reembolso pendente de análise pelo Financeiro e Suporte.</div>' : ""}
     ${s.cancelamentos?.length ? `<section class="card"><h3>Ocorrências e justificativas</h3><div class="operacao-historico">${s.cancelamentos.map((c) => `<div><b>${t(c.autor)} · ${t(c.por)}</b><small>${DATA_SUPORTE.format(new Date(c.data))} · impacto na avaliação pendente de análise</small><p>${t(c.motivo)}</p></div>`).join("")}</div></section>` : ""}
     ${s.chat?.length || s.chatsAnteriores?.length ? `<section class="card"><details><summary>Mensagens do serviço e histórico anterior</summary><div class="operacao-historico">${(s.chat || []).map((m) => `<div><b>${t(m.de || "Participante")}</b><small>${t(m.hora || "")}</small><p>${t(m.texto)}</p></div>`).join("")}${(s.chatsAnteriores || []).flatMap((c) => (c.mensagens || []).map((m) => `<div><b>${t(m.de || "Participante anterior")}</b><small>${t(m.hora || "")} · conversa anterior</small><p>${t(m.texto)}</p></div>`)).join("")}</div></details></section>` : ""}
     <section class="card"><h3>Gerenciar serviço</h3><p class="card-sub">Mudanças são registradas com nome, data e motivo. Cliente e profissional recebem a informação atualizada na ficha do serviço.</p>
@@ -101,6 +102,7 @@ function viewAdminServico(id) {
     </section>
     <section class="card"><h3>Histórico administrativo</h3><div class="operacao-historico">${(s.historicoAdministrativo || []).map((r) => `<div><b>${t(r.acao)}</b><small>${t(r.autor)} · ${DATA_SUPORTE.format(new Date(r.data))}</small>${r.motivo ? `<p>${t(r.motivo)}</p>` : ""}</div>`).join("") || '<p class="card-sub">Nenhuma alteração administrativa.</p>'}</div></section>`;
   $("#voltarMonitoramento").onclick = () => navegar("/admin/monitoramento");
+  ligarPainelDiariasAdmin(s, profissionais, () => viewAdminServico(id));
   if ($("#confirmarPagamentoAjuste")) $("#confirmarPagamentoAjuste").onclick = () => {
     abrirModal(`<h3>Confirmar pagamento adicional</h3><p class="card-sub">Confirme somente após verificar que o cliente pagou ${fmtBrl(s.valorAdicionalPendente || 0)} pelos dias acrescentados.</p><label class="cadastro-opcao"><input id="pagamentoAdicionalConferido" type="checkbox"> Pagamento prévio conferido</label><div class="modal-acoes"><button class="btn btn-contorno btn-sm" id="voltarPagamentoAjuste">Voltar</button><button class="btn btn-pri btn-sm" id="salvarPagamentoAjuste">Confirmar</button></div>`);
     $("#voltarPagamentoAjuste").onclick = fecharModal;
@@ -129,7 +131,7 @@ function viewAdminServico(id) {
       if (!data || !hora || duracao < 60 || duracao > 1440 || !rua || !motivo) return;
       if (data !== s.data && diasDoContrato(s).includes(data)) { toast("Esta data já pertence ao contrato.", "erro"); return; }
       if (iniciada && (data !== s.data || hora !== s.hora || rua !== s.endereco.rua)) { toast("Depois do check-in, altere apenas a duração e as orientações.", "erro"); return; }
-      if (data !== s.data) s.diasContrato = diasDoContrato(s).map((dia) => dia === s.data ? data : dia).sort();
+      if (data !== s.data) { s.diasContrato = diasDoContrato(s).map((dia) => dia === s.data ? data : dia).sort(); if (s.diarias?.length) s.diarias.find((d) => d.data === s.data).data = data; }
       s.data = data; s.hora = hora; s.duracaoMin = duracao; s.endereco.rua = rua; s.observacoes = observacoes;
       registrarMudancaServico(s, "Agendamento e detalhes atualizados", motivo);
       fecharModal(); viewAdminServico(id);
@@ -147,6 +149,7 @@ function viewAdminServico(id) {
       const novo = $("#novoProfissionalAdmin").value, motivo = $("#motivoProfissionalAdmin").value.trim();
       if (!motivo || novo === (s.idProfissional || "")) return;
       s.idProfissional = novo || null; s.status = novo ? "aceito" : "oportunidade";
+      if (s.diarias?.length) { s.diarias.filter((d) => !d.checkinAt && !d.checkoutAt).forEach((d) => { d.idProfissional = novo || null; d.status = novo ? "aceita" : "publicada"; }); resumoDiarias(s); }
       if (s.chat?.length) {
         s.chatsAnteriores = s.chatsAnteriores || [];
         s.chatsAnteriores.push({ profissionalId: profissional?.id || null, mensagens: s.chat, encerradoEm: new Date().toISOString() });
@@ -164,12 +167,16 @@ function viewAdminServico(id) {
       evento.preventDefault();
       const dia = $("#novoDiaContrato").value, motivo = $("#motivoNovoDia").value.trim();
       if (!dia || dia <= dias.at(-1) || dia < hojeISO(0) || dias.includes(dia) || !motivo || encerrada) { toast("Escolha uma nova data após o último dia do contrato.", "erro"); return; }
+      garantirDiarias(s);
       const diaria = Number(s.valorDiariaBase || s.valor);
       s.valorDiariaBase = diaria;
       s.diasContrato = [...dias, dia].sort();
+      s.diarias.push({ data: dia, valor: diaria, idProfissional: s.idProfissional || null, status: s.idProfissional ? "aceita" : "publicada", checkinAt: null, checkoutAt: null, checklist: [], evidencias: [], observacoes: "", convites: [], recusas: [] });
       s.valor = Math.round((Number(s.valor) + diaria) * 100) / 100;
+      s.valorContratado = s.valor;
       s.valorAdicionalPendente = Math.round((Number(s.valorAdicionalPendente || 0) + diaria) * 100) / 100;
       s.pagamentoStatus = "ajuste_pendente";
+      resumoDiarias(s);
       registrarMudancaServico(s, `Dia ${dia} adicionado ao contrato`, motivo);
       fecharModal(); viewAdminServico(id);
     };
@@ -181,14 +188,19 @@ function viewAdminServico(id) {
       evento.preventDefault();
       const dia = $("#diaRemovidoContrato").value, motivo = $("#motivoRemoverDia").value.trim();
       if (!dia || !dias.includes(dia) || dias.length < 2 || !motivo || (iniciada && dia <= hojeISO(0))) return;
+      garantirDiarias(s);
+      if (s.diarias.find((d) => d.data === dia)?.checkinAt) { toast("Diária iniciada não pode ser removida.", "erro"); return; }
       const diaria = Number(s.valorDiariaBase || s.valor / dias.length);
       s.diasContrato = dias.filter((item) => item !== dia);
+      s.diarias = s.diarias.filter((item) => item.data !== dia);
       s.data = s.diasContrato[0];
       s.valor = Math.max(0, Math.round((Number(s.valor) - diaria) * 100) / 100);
       if (s.valorAdicionalPendente >= diaria) {
         s.valorAdicionalPendente = Math.round((s.valorAdicionalPendente - diaria) * 100) / 100;
         if (!s.valorAdicionalPendente) s.pagamentoStatus = "confirmado";
       } else s.reembolsoPendente = Math.round((Number(s.reembolsoPendente || 0) + diaria) * 100) / 100;
+      if (s.reembolsoPendente) s.reembolsoStatus = "pendente";
+      resumoDiarias(s);
       registrarMudancaServico(s, `Dia ${dia} removido do contrato`, motivo);
       fecharModal(); viewAdminServico(id);
     };
